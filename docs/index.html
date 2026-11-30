@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>论文日报</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.6/purify.min.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap top-inner">
+      <div>
+        <h1 id="site-title">论文日报</h1>
+        <div class="sub" id="updated"></div>
+      </div>
+      <select id="date-select" aria-label="选择日期"></select>
+    </div>
+  </header>
+
+  <div class="wrap layout">
+    <aside class="sidebar">
+      <div class="side-title">日期</div>
+      <ul id="date-list"></ul>
+    </aside>
+
+    <main>
+      <section class="toolbar">
+        <div class="seg" id="mode">
+          <button data-mode="deep">精读</button>
+          <button data-mode="relevant" class="on">相关</button>
+          <button data-mode="all">全部</button>
+        </div>
+        <input id="search" type="search" placeholder="搜索标题 / 摘要 / 作者">
+        <div class="chips" id="tags"></div>
+      </section>
+      <div class="stats" id="stats"></div>
+      <div id="list"></div>
+    </main>
+  </div>
+
+  <div class="reader" id="reader" hidden>
+    <div class="reader-box">
+      <div class="reader-head">
+        <button id="reader-close" aria-label="关闭">← 返回</button>
+        <div class="reader-links" id="reader-links"></div>
+      </div>
+      <article id="reader-body" class="md"></article>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

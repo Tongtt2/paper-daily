@@ -1,0 +1,118 @@
+# ============================================================
+#  Paper Daily 配置文件 —— 改这里就能调整关注方向、来源和 LLM
+# ============================================================
+
+site:
+  title: "LLM4GIS 论文日报"
+  timezone: "Asia/Shanghai"
+
+# 给 LLM 看的"研究兴趣画像"，筛选和精读都会用到。写得越具体，筛得越准。
+interests: |
+  我的大方向是 LLM4GIS：把大语言模型用到 GIS / 地理信息科学研究中。
+  【核心方向，最高优先级】
+  1. LLM 的地学代码生成：让 LLM 生成 GIS / 空间分析代码（Python、GeoPandas、GDAL、ArcPy、QGIS、Google Earth Engine 等），
+     包括相关数据集、benchmark、评测方法、智能体框架、错误修复与自我纠错。
+  2. GeoSQL / 空间 SQL 生成：自然语言到 PostGIS / SpatiaLite / 空间数据库 SQL 的生成，空间数据库问答，
+     空间函数与拓扑/几何推理，相关 benchmark 构建与评测（这是我当前正在做的具体工作）。
+  【次要方向，中高优先级】
+  3. 通用 Text-to-SQL / NL2SQL 的新进展：schema linking、推理增强、强化学习训练、agent 工作流、SQL 自我纠错、
+     新 benchmark 与评测方法。重点判断其方法能否借鉴/迁移到 GeoSQL。
+  4. 多模态大模型用于地学：多模态模型做地学代码生成、地图理解/问答、地图生成与制图、地图+代码。
+  5. AutoResearch / AI Scientist / 科研智能体在地学、空间分析等具体科学任务上的应用。
+  6. 更广义的 LLM4GIS：GeoAI 智能体、地理空间推理能力评测、地理知识问答、LLM 驱动的空间数据分析。
+  【不感兴趣 / 低分】
+  - 不涉及 LLM 的纯遥感影像分类/分割/检测、纯传统 GIS 方法研究。
+  - 与地理无关、且对 Text-to-SQL / 代码生成没有借鉴价值的通用 NLP / CV 论文。
+
+# 筛选时 LLM 只能从这些标签里选（前端可按标签过滤）
+tags:
+  - "GeoSQL/空间SQL"
+  - "Text-to-SQL"
+  - "地学代码生成"
+  - "LLM4GIS"
+  - "多模态/地图"
+  - "AutoResearch/科研智能体"
+  - "Benchmark/评测"
+  - "空间推理"
+  - "其他"
+
+screening:
+  batch_size: 8                 # 每次调用 LLM 同时筛几篇（省钱）
+  max_screen_per_run: 150       # 每次运行最多筛选多少篇
+  relevant_threshold: 7         # >= 该分数才可能被选为"今日推荐"
+  max_relevant_per_day: 15      # 每天最多推荐几篇（按分数取前 N）
+  deep_read_threshold: 8        # >= 该分数会做全文精读
+  max_deep_reads_per_day: 5     # 每天最多精读几篇（控制费用）
+
+# OpenAI 兼容接口。环境变量优先：LLM_API_KEY / LLM_BASE_URL / LLM_SCREEN_MODEL / LLM_DEEP_MODEL
+# 例：DeepSeek  https://api.deepseek.com            deepseek-chat
+#     通义千问  https://dashscope.aliyuncs.com/compatible-mode/v1   qwen-plus / qwen-max
+#     Kimi      https://api.moonshot.cn/v1           kimi-k2-0905-preview
+#     OpenAI    https://api.openai.com/v1            gpt-4.1-mini
+llm:
+  base_url: "https://api.deepseek.com"
+  screen_model: "deepseek-chat"    # 筛选用便宜快速的模型
+  deep_model: "deepseek-chat"      # 精读可换更强的模型
+  screen_max_tokens: 2000
+  deep_max_tokens: 6000
+  temperature: 0.2
+
+fulltext:
+  max_chars: 80000                # 送入精读的全文最大字符数（太长会截断）
+  max_pdf_mb: 30
+
+sources:
+  lookback_days: 4                # 回看几天（arXiv 公告有延迟，配合去重不会重复）
+
+  arxiv:
+    enabled: true
+    max_results: 300
+    categories: [cs.DB, cs.CL, cs.AI, cs.SE, cs.CV, cs.IR, cs.LG, cs.MA, cs.HC]
+    # 摘要中出现任一关键词才会被拉取（arXiv API 检索语法，短语会自动加引号）
+    keywords:
+      - "text-to-SQL"
+      - "text2sql"
+      - "NL2SQL"
+      - "SQL generation"
+      - "spatial SQL"
+      - "spatial database"
+      - "spatial query"
+      - "PostGIS"
+      - "geospatial"
+      - "GIS"
+      - "geographic"
+      - "geography"
+      - "geoscience"
+      - "GeoAI"
+      - "earth observation"
+      - "remote sensing"
+      - "cartography"
+      - "cartographic"
+      - "thematic map"
+      - "map understanding"
+      - "spatial reasoning"
+      - "spatial analysis"
+      - "urban"
+      - "AI scientist"
+      - "automated scientific discovery"
+
+  rss:
+    enabled: true
+    feeds:
+      - { name: "IJGIS", url: "https://www.tandfonline.com/feed/rss/tgis20" }   # Int. J. Geographical Information Science
+      - { name: "IJDE",  url: "https://www.tandfonline.com/feed/rss/tjde20" }   # Int. J. Digital Earth
+      - { name: "GSIS",  url: "https://www.tandfonline.com/feed/rss/tgsi20" }   # Geo-spatial Information Science
+      - { name: "CEUS",  url: "https://rss.sciencedirect.com/publication/science/01989715" }  # Computers, Environment and Urban Systems
+      - { name: "SCS",   url: "https://rss.sciencedirect.com/publication/science/22106707" }  # Sustainable Cities and Society
+
+  openalex:
+    enabled: true
+    per_query: 25
+    queries:
+      - "text-to-SQL large language model"
+      - "spatial SQL large language model"
+      - "geospatial code generation large language model"
+      - "GIS large language model agent"
+      - "LLM geographic information system"
+      - "multimodal large language model map"
+      - "GeoAI large language model"
