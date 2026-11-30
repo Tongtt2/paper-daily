@@ -93,7 +93,13 @@ def main():
 
     # 1. 抓取 + 去重
     papers = dedupe(fetch_all(cfg["sources"], since), seen)
-    kws = (cfg["sources"].get("arxiv", {}).get("keywords") or []) + EXTRA_KEYWORDS
+    rss_kws = [k.lower() for k in (cfg["sources"].get("rss", {}).get("require_keywords") or [])]
+    if rss_kws:
+        n0 = len(papers)
+        papers = [p for p in papers if p.source != "rss"
+                  or any(k in f"{p.title} {p.abstract}".lower() for k in rss_kws)]
+        print(f"[main] 期刊关键词预过滤：去掉 {n0 - len(papers)} 篇", flush=True)
+    kws =(cfg["sources"].get("arxiv", {}).get("keywords") or []) + EXTRA_KEYWORDS
     for p in papers:
         p.keyword_hits = keyword_hits(p, kws)
     # arXiv / OpenAlex 已经按关键词检索过，优先于期刊 RSS 进入筛选名额

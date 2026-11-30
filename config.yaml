@@ -38,7 +38,7 @@ tags:
 
 screening:
   batch_size: 8                 # 每次调用 LLM 同时筛几篇（省钱）
-  max_screen_per_run: 150       # 每次运行最多筛选多少篇
+  max_screen_per_run: 40        # 每次运行最多送给 LLM 筛选多少篇（按关键词命中多少排序取前 N）
   relevant_threshold: 7         # >= 该分数才可能被选为"今日推荐"
   max_relevant_per_day: 15      # 每天最多推荐几篇（按分数取前 N）
   deep_read_threshold: 8        # >= 该分数会做全文精读
@@ -98,6 +98,22 @@ sources:
 
   rss:
     enabled: true
+    # 期刊论文的标题/摘要必须命中下列任一关键词（不区分大小写）才会送去 LLM 筛选，其余直接丢弃
+    require_keywords:
+      - "large language model"
+      - "language model"
+      - "LLM"
+      - "GPT"
+      - "ChatGPT"
+      - "generative AI"
+      - "foundation model"
+      - "agent"
+      - "text-to-SQL"
+      - "SQL"
+      - "code generation"
+      - "multimodal"
+      - "vision-language"
+      - "natural language"
     feeds:
       - { name: "IJGIS", url: "https://www.tandfonline.com/feed/rss/tgis20" }   # Int. J. Geographical Information Science
       - { name: "IJDE",  url: "https://www.tandfonline.com/feed/rss/tjde20" }   # Int. J. Digital Earth
@@ -107,7 +123,7 @@ sources:
 
   openalex:
     enabled: true
-    per_query: 25
+    per_query: 10
     queries:
       - "text-to-SQL large language model"
       - "spatial SQL large language model"
