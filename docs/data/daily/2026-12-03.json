@@ -1,0 +1,1087 @@
+{
+ "date": "2026-12-03",
+ "papers": [
+  {
+   "id": "arxiv:2612.00323",
+   "title": "GLIMPSE: Grounding LLM Agents In Live Map Services through Probing, Sampling, and Execution",
+   "abstract": "Public map services change over time, and their catalog descriptions often omit the field names and values needed to answer a spatial question. We present GLIMPSE, a system in which large language model agents search a catalog of 730 ArcGIS layers, inspect live schemas, sample stored values, and test filters. A deterministic verifier guides revisions to each spatial query plan. We evaluate GLIMPSE on GeoPlan-Bench, a benchmark of 291 requests, including 255 generated from executed reference plans. On the 286 answerable requests, GLIMPSE achieves execution accuracy ranging from 86.7 to 88.8 percent. A single-pass retrieval-augmented generation baseline achieves 11.2 percent with its original model and 26.6 percent with gpt-5.5. With the same model and dense retriever, accuracy rises from 26.6 to 88.8 percent when agents can inspect and query the services. By contrast, verifier feedback without tools does not significantly improve the original baseline. Removing value sampling reduces accuracy from 87.4 to 72.7 percent for gpt-5.4-mini. On this benchmark, checking what a service actually stores is more useful than revising a plan from error feedback alone.",
+   "authors": [
+    "Marzieh Mehdizadeh",
+    "Nathan Brown",
+    "Ricardo Castro Garcia"
+   ],
+   "url": "https://arxiv.org/abs/2612.00323",
+   "pdf_url": "https://arxiv.org/pdf/2612.00323v1",
+   "doi": "",
+   "venue": "arXiv cs.AI",
+   "source": "arxiv",
+   "published": "2026-11-30",
+   "keyword_hits": 14,
+   "score": 9.0,
+   "relevant": true,
+   "reason": "直接命中空间查询生成与空间数据库问答，其schema探查、值采样、确定性验证器与GeoPlan-Bench对GeoSQL极有借鉴价值。",
+   "tags": [
+    "GeoSQL/空间SQL",
+    "LLM4GIS",
+    "Benchmark/评测"
+   ],
+   "tldr": "LLM智能体探查ArcGIS在线图层schema与取值并生成空间查询，在291题基准上达88.8%执行准确率。",
+   "deep_read": "## 一句话总结\nGLIMPSE 把\"自然语言 → ArcGIS 图层操作计划\"从单次 RAG 生成改造成**闭环 grounding 的 agent 工作流**：agent 用工具检索目录、实时查看图层 schema、采样存储值、对每条 WHERE 子句做真实执行测试，再由确定性 verifier 驱动有限轮修复；在自建的 291 条 GeoPlan-Bench 上把执行准确率从 11.2%/26.6%（RAG）提升到 86.7–88.8%，且用 gpt-5.4-mini 时单查询成本（$0.034）低于 2025 年的 gpt-4o RAG 系统。\n\n## 研究问题与动机\n**任务**：分析师对 ArcGIS 公共服务提出空间查询（如\"研究区内、洪水区外的商业建筑\"），系统需在数百个图层中找到正确图层、拿到精确字段名与存储编码值、组合空间过滤，输出可执行的 JSON 操作计划（`result_output` 目标图层 + 若干 `intersects / disjoint / within_distance` 空间约束）。\n\n**2025 年 RAG 原型的失败机制**（作者归因为同一个根因：生成器只能依赖检索到的摘要，必须\"猜\"事实）：\n1. **图层选择不能只靠相似度**：图层是 jurisdiction → service → layer → field → coded value 的层级结构，近重复图层多，正确图层往往不是摘要最相似的那个，需要看字段和数据才能区分。\n2. **决定性事实不在索引里**：正确计划依赖精确字段名和存储的字面编码值（如 vacant land 的 code），摘要里没有，但服务在查询时可返回。\n3. **目录漂移**：抓取 13 个月后 51.8% 的图层 URL 失效（其中 374/378 来自一个退役的县服务器；其他辖区 5.3% 失效）。向量索引对失效无感知，RAG 会持续对死端点生成计划。\n\n三类具体错误：字面量幻觉（用普通类别名代替存储 code，查询能执行但返回 0 要素——\"静默失败\"）、字段幻觉（不存在的字段名导致服务拒绝）、过期/错误图层（死服务、近重复图层无法区分）。\n\n**核心研究问题**：增益到底来自检索器、模型、verifier 反馈，还是\"闭环\"本身？作者用三组受控实验回答。\n\n## 方法详解\n### 整体框架\nGLIMPSE 是 Microsoft Agent Framework（MAF）WorkflowBuilder 上的四节点图（三节点包 LLM agent，一节点是确定性执行器），边传递类型化 `RunState`。三个 agent 以 Foundry prompt agent 形式版本化托管（`arcgis-intent`、`arcgis-catalog-scout`、`arcgis-plan-composer`），模型/指令/响应 schema 在 Foundry，Python 工具在客户端执行；同一套定义也可本地运行（用于消融）。\n\n流程：请求 → **Intent agent**（gpt-5.4-mini，低推理强度，无工具，Pydantic 约束输出 `SpatialIntent`：目标、目标上的属性过滤、有序空间约束列表）→ **地点解析**（预置的市镇→县/FIPS 查表，仅作发现上下文，非通用地理编码）→ **Catalog scout**（gpt-5.5）把目标与每个约束绑定到目录图层 → **Plan composer**（gpt-5.5）写计划 → **确定性 verifier** 检查并触发 ≤2 轮修复 → 确定性执行器（ArcGIS REST 查询 + GeoPandas 谓词，EPSG:5070 求值，约束图层超 3 万要素时切换服务端逐要素测试）。\n\n### 关键模块\n**Catalog scout 的五个工具**（全部作用于与 RAG 相同的 730 图层快照）：\n- `list_services(jurisdiction)` / `list_service_layers(service)`：浏览层级；\n- `grep_catalog(terms)`：对名称、service/group 路径、关键词、摘要做确定性加权关键词匹配；\n- `resolve_place`：市镇 → 县与 FIPS；\n- `inspect_layer(id)`：返回**实时**可用性、要素数、字段 schema 及 coded-value 域。\n\n指令要求：用多种词汇搜索、对每个最终选择做 inspect、拒绝报告为离线的图层、宁可返回 partial/unsupported 也不替换成无关图层。\n\n**Plan composer 的三个工具**：`inspect_layer`、`distinct_values(id, field, where)`（最多 60 个存储值）、`test_where(id, where)`（实时 CountOnly 查询，返回计数或服务端错误）。硬性要求：写任何字符串字面量前必须先采样值，每条 WHERE 子句必须测试。**计划用 catalog ID 引用图层，URL 事后确定性填充**，因此 URL 不可能被幻觉。\n\n**Verifier 与修复**：确定性检查计划结构、目录成员资格、图层唯一性、距离单位，并实时执行每条 WHERE 子句、标记匹配 0 要素的目标过滤；问题回传 composer 做最多两轮修订（Reflexion 式修复，但反馈是符号化的而非模型自生成）。作者明确说明：这些检查只保证结构有效与可执行，**不保证所选图层与地理范围符合用户意图**——非空可执行的查询仍可能地理上错误。\n\n**可选 web discovery**：`search_arcgis_online`、`list_remote_service_layers`、`register_external_layer`（验证 URL 后以新稳定 ID 注册进目录，保持 ID-grounded）。安全护栏：仅 https、标准端口、无凭证、主机解析到公网地址、拒绝重定向到非公网主机（防 SSRF）；搜索结果视为不可信数据。\n\n**领域知识保持不变**：FIPS 过滤、FEMA SFHA 语义、city boundary 优先 corporate limits 等规则沿用 2025 年 prompt，因此增益不来自新领域知识。\n\n### 计划语言的语义\n计划 `P = ⟨s0, s1, …, sn⟩`，`s0 = result_output(ℓ0, w0)` 选目标图层与 SQL 谓词；后续每步 `si = (opi, ℓi, wi[, di])` 对满足 `wi` 的 `ℓi` 要素施加空间过滤。计划语义为：目标要素集合 = `{f ∈ ℓ0 | w0(f) ∧ ⋀_{i≥1} opi(f, {g ∈ ℓi | wi(g)}; di)}`。计划语言、JSON 编码、操作集与 2025 原型完全一致，以保证比较是架构性的而非表示性的。\n\n## 数据集与实验\n### GeoPlan-Bench（291 条，286 条可答）\n- **手写集（36 条）**：三县 A/B/C 分别 20/12/4 条；31 条可答，分三档复杂度：T1 单图层+属性过滤（10）、T2 加一个空间约束（15）、T3 两个以上约束混合三种谓词（6）。5 条不可答：3 条因目录漂移（C 县相关图层全部离线）、2 条因目录无此数据（宽带可用性、家庭收入）。\n- **生成集（255 条）**：A 县 128、B 县 127；T1/T2/T3 = 66/118/71；其中 50 条涉及需按县 scoping 的国家图层（Census Tracts、USA Structures、FEMA flood hazard）。\n- **执行验证式生成**（关键设计）：从 29 个目标概念 + 58 个约束概念分层采样计划 → 用确定性执行器执行，只保留成功、返回 1–3000 要素、且**每一步都严格缩小结果**（无冗余约束）的计划（679 个候选中 314 个空结果、82 个有冗余步、26 个失败/过大，保留 257）→ 枚举等价读法（编码 vs 解码属性、B 县两个权威地块图层、县 vs FEMA 洪水图层、等价 FIPS 写法）形成最多 6 个备选参考（88 条请求共 172 个备选）→ 由 gpt-4.1 按 10 种分析师风格改写措辞，确定性检查拒绝丢失数字/专名或泄露字段名、code、SQL 的改写（255 条全部通过），人工复核再删 2 条歧义。生成过程从不调用被评测系统，答案由执行而非模型决定。\n\n### 评价指标\n- **EX（execution accuracy）**：返回要素 ID 集合与最佳参考的 Jaccard ≥ 0.9 且目标图层一致的可答请求占比（借鉴 text-to-SQL 的执行评测）；\n- Jacc.（平均最佳 Jaccard）、Layer F1（计划 URL 集合）、Valid（WHERE 全部可执行）、Live URL（只引用可达服务）、Abstain（不可答请求正确给出 partial/unsupported）、Drift rec.（3 条漂移请求得到完整可执行计划）。\n\n### 主要结果（291 条全量，286 可答）\n| 系统 | EX | Valid | Live URL | $/query |\n|---|---|---|---|---|\n| RAG + gpt-4o（2025 系统） | 11.2% | 51.0% | 71.7% | 0.0448 |\n| RAG + gpt-5.5 | 26.6% | 73.1% | 95.8% | 0.2565 |\n| GLIMPSE + gpt-5.5（navigation scout） | 86.7% | 100% | 100% | 0.1550 |\n| GLIMPSE + gpt-5.5（retrieval scout） | 88.8% | 100% | 100% | 0.2290 |\n| GLIMPSE + gpt-5.4-mini | 87.4% | 100% | 100% | 0.0335 |\n\n- GLIMPSE vs RAG(gpt-5.5)：173 vs 1 条不一致，p < 0.001；所有 agentic 计划均 Valid 且只引用活服务，5 条不可答全部正确 abstain。\n- 增益在各复杂度档、各子集均成立；在生成集上最大（24.7% → 86.3–89.0%），在需国家图层 scoping 的 50 条上为 18.0% → 76.0–80.0%。\"更强模型只补上约五分之一差距，闭环补上其余\"。\n\n### 消融与因果分解（核心发现）\n1. **检索器不是关键**：把 RAG 自己的 dense retriever 放进闭环，从 26.6% → 88.8%（180 vs 2，p < 0.001）；与 navigation 无显著差异（86.7% vs 88.8%，p = 0.18），Layer F1 相近（0.868 vs 0.863），286 条中 272 条一致。dense 每次搜索返回 20 条摘要，token 与成本高 48%。\n2. **只有反馈、没有工具无用**：把 verifier 反馈给 RAG 生成器（无工具、≤2 轮修复），11.2% → 11.9%（p = 0.5），Valid 反而从 51% 降到 36%；207/291 被标记，修复后 200 条仍有问题，还引入了不存在的字段。\"闭环提供的是观察，不只是反馈。\"\n3. **逐步移除（gpt-5.4-mini）**：去掉 value sampling 损失最大（87.4% → 72.7%，p<0.001；T3 61.0%；静默偏小结果从 11 升到 37，对可答请求误 abstain 从 8 升到 20）；去掉 live inspection → 80.8%（T3 68.8%）；去掉 verifier 循环 → 83.2%（4.5% 计划不可执行，T1 影响最大）；去掉 WHERE testing 影响最小（85.0%，p = 0.30）。单步移除各损失 2–15 分，而整个闭环相对同模型单次 RAG 约值 60 分，各步部分互相替代。\n4. **交互量剂量-响应**：工具调用上限 0/2/4/8/16/无上限对应 EX 0.0%/1.7%/19.2%/45.5%/69.2%/87.4%；8 次调用时小模型已超过 gpt-5.5 RAG 且成本为其 1/8。\n5. **模型与成本**：闭环内 gpt-5.4-mini 与 gpt-5.5 统计不可区分（87.4% vs 86.7%，p = 0.83），成本 $0.034 vs $0.155；中位延迟 28.5s vs RAG gpt-5.5 的 63.9s。\n6. **web discovery**（仅手写集）：93.5%，找回全部 3 条漂移请求（从 C 县官方 ArcGIS Online 账号注册重发布的图层），但无参考，只报\"recovered\"而非\"correct\"。\n7. **错误分析**：RAG(gpt-5.5) 210 条失败中 70 条是静默空结果、60 条 WHERE 不可执行、46 条非空但错误、21 条错目标图层、12 条死图层；GLIMPSE 38 条失败中仅 1 条静默空结果，残余失败是语义性的（22 条结果规模错、8 条错图层、6 条 FEMA 服务端错误）。\n8. **jurisdictional scoping 失败**：两个 gpt-5.5 agent 在国家图层请求上比县图层低 11–13 分，错误分三类：替换为本地图层（如用县建筑足迹代替 USA Structures，EX 按参考图层内要素 ID 比对无法给分）、过度 scoping（城市 vs 县边界、多加 effective-date 过滤）、不足 scoping（漏 FIPS）。\n\n## 创新点与贡献\n1. **案例研究**：完整描述 2025 RAG 原型并机制化分析其失败（字面量幻觉、字段幻觉、过期/错误图层），把\"目录漂移\"量化为评测风险（13 个月 51.8% URL 失效，剔除单县事件后 5.3%）。\n2. **GLIMPSE 方法**：无向量索引的工具化 agent 方法——目录搜索、实时 schema 与值 grounding、ID-grounded 计划（URL 确定性填充）、verifier 驱动修复、可选 web discovery；核心概念\"closed-loop grounding\"（search → inspect → sample → test → revise）。\n3. **GeoPlan-Bench**：291 条、参考由执行验证、多备选参考、生成过程无模型决定答案的 benchmark；把 text-to-SQL 的执行准确率评测迁移到\"活服务联邦\"场景。\n4. **因果分解**：固定检索器、给无工具管线同样的 verifier 反馈、逐步移除 grounding 步骤、工具调用预算剂量-响应，配合配对精确检验与 Holm 校正——把增益定位到\"闭环\"而非检索器或模型，并指出 value sampling 是单步价值最大者。\n\n## 局限性与可疑之处\n**作者承认的**：benchmark 由作者撰写（概念反映作者想问什么）；地点解析是配置查表，不评估任意地名、缺上下文请求、歧义澄清、跨县市镇；verifier 不独立验证地理范围正确性；EX 只在参考目标图层内比要素 ID，无法给等价图层（如县建筑足迹 vs USA Structures）记分，系统性低估所有系统；FEMA 服务在评分期对重空间查询返回错误（约影响 2% 请求）；目录仅 730 图层/13 服务器，未验证检索方法在 1–2 个数量级更大目录上的可扩展性；消融只用 gpt-5.4-mini、修复基线只用 gpt-4o；工具预算同时限制发现，低端不能隔离 grounding；手写集备选参考是在看过两系统输出后补充的（但所有改动对所有系统一致应用）；2025 prompt 内嵌 vacant-land code 与示例请求，对手写集偏向基线；单次运行、非确定性，故报 Wilson 区间与配对检验。\n\n**审稿人视角的补充问题**：\n1. **\"闭环\"与\"工具集\"未完全解耦**：navigation vs retrieval 的对比只换了搜索工具，但 inspect/sample/test 三个工具在两组中都存在；因此\"检索器不重要\"的结论成立范围是\"当 agent 能 inspect 和 sample 时\"，不能推广为\"检索质量不重要\"。作者对此表述基本克制，但标题式结论容易被误读。\n2. **verifier 的贡献被工具混淆**：verifier 的检查本身要实时执行 WHERE，而\"无工具 + verifier 反馈\"的对照里 RAG 拿不到执行结果，只能拿到\"这条过滤匹配 0 要素\"的符号信号——这更像是在证明\"没有观测的反馈无用\"，而非 verifier 设计本身的价值。verifier 循环移除只降 4.2 分且 p=0.058（Holm 后 0.576），证据强度有限。\n3. **生成集的分布偏置**：生成请求只来自 A、B 两县，且由\"每步严格缩小结果\"的过滤产生，天然排除了冗余约束、空结果、需要放宽条件的真实查询；真实分析师请求中\"约束互相冲突导致空集\"很常见，benchmark 对此零覆盖。手写集仅 36 条（31 可答），T3 只有 6 条，分档数字的置信区间很宽。\n4. **成本比较不完全公平**：GLIMPSE 的 $0.034 依赖 gpt-5.4-mini 与 prompt cache，而 RAG 基线用 gpt-4o/gpt-5.5；\"比 2025 系统更便宜\"成立，但\"闭环本身更便宜\"未证明（同模型下 GLIMPSE gpt-5.5 是 $0.155，高于 RAG gpt-4o 的 $0.045）。\n5. **地理正确性缺口**：作者自己承认 verifier 不校验地理范围，而 jurisdictional scoping 恰是国家图层请求的主要失败模式（76–80% vs 89–90%）。这意味着\"100% Valid + 100% Live URL\"的漂亮数字与\"地理上正确\"之间有实质缝隙，论文对此的量化（按失败类型计数）有，但没有独立的范围正确性指标。\n6. **可复现性**：依赖 Foundry 托管 agent、Azure 定价、以及评分期缓存的服务快照；作者提到 2025 资源已禁用 key 认证、需迁移到 Entra ID——这类\"运维漂移\"对复现的影响与数据漂移同级，但只在一段 deployment notes 中提及。\n7. **\"无向量索引\"的表述略强**：retrieval scout 变体证明 dense 检索在闭环内同样有效，因此方法的本质不是\"抛弃向量索引\"，而是\"把任何检索结果都置于实时验证之下\"。这一点在 Discussion 中说清了，但标题与摘要的 framing 有张力。\n\n## 对我的研究的启发\n1. **GeoSQL 的\"闭环 grounding\"直接可迁移，且比本文场景更自然**：本文的 `inspect_layer` / `distinct_values` / `test_where` 对应到 PostGIS 就是 `information_schema` / `pg_catalog` 探查、`SELECT DISTINCT col FROM t LIMIT k` 值采样、以及 `EXPLAIN` 或 `SELECT count(*) ... LIMIT 1` 的试执行。可以构造一个 **schema-and-value grounding agent**：在生成 SQL 前强制探查目标表/列的枚举值、几何列 SRID 与几何类型、空间索引存在性，生成后用 `EXPLAIN` + 试执行（含 `ST_IsValid` 检查）驱动 ≤2 轮确定性修复。本文最有价值的可迁移结论是\"**去掉 value sampling 损失 15 分、且造成静默偏小结果**\"——GeoSQL 里对应的正是\"用 'residential' 而非 'R1'/'R-1' 这类 zoning code 字面量\"，这几乎是 GeoSQL benchmark 里最常见的静默失败模式，值得作为独立消融项设计。\n2. **benchmark 构造方式值得照搬：执行验证 + 多备选参考 + 确定性改写检查**。GeoSQL 的参考 SQL 若由 LLM 写，会继承模型错误；本文的做法是\"从概念采样计划 → 执行 → 只保留每步严格缩小且结果非空的计划 → 枚举等价读法（编码 vs 解码、等价 FIPS/名称写法、两个权威表）→ 模板改写 + 确定性检查拒绝泄露字段名/code/SQL\"。这套流水线可以直接改写成 NL→PostGIS SQL 的生成器：概念 = (表, 名词, 基于存储 code 的属性过滤) + (区域/地物, 距离)，执行器 = PostGIS，等价读法 = `ST_Intersects` vs `ST_Within`、`ST_DWithin` vs buffer+intersects、两种等价 schema。特别值得借鉴的是**\"每步严格缩小结果\"过滤**，它能自动剔除冗余谓词，保证参考 SQL 的每个子句都有判别力。\n3. **把\"反馈 vs 观察\"的对照实验搬进 GeoSQL 论文**：本文最锋利的实验是\"给无工具生成器同样的 verifier 反馈，准确率 11.2% → 11.9%，Valid 反而下降\"。GeoSQL 领域已有工作报告\"execution-based review 带来 11 分提升\"（文中引用的多 agent spatial text-to-SQL 框架），本文恰好细化了这个结论：**review 有用当且仅当 review agent 能查询数据**。如果你的 GeoSQL 系统要做 self-correction，应当把\"错误信息回灌给生成器\"与\"让 agent 自己去数据库里查证\"设为两个对照臂，这既是一个干净的消融，也是对现有文献结论的修正性贡献。\n4. **两个可直接立项的改造方向**：(a) **自愈目录 / 自愈 schema**：本文的 web discovery + `register_external_layer` 对应到空间数据库场景是\"当表/列不存在或被重命名时，agent 通过元数据搜索（如 OSM/Overture/公开数据门户）发现等价数据源并注册为视图\"，可做成 GeoSQL 系统在真实漂移数据库上的鲁棒性模块；(b) **地理 scoping 作为独立子任务与独立指标**：本文发现国家图层按县 scoping 是最大残余失败源（76–80% vs 89–90%），且 EX 无法给\"等价图层\"记分。GeoSQL 里对应的是\"查询范围是市/县/流域/自定义多边形\"以及\"用行政边界表过滤 vs 用几何常量过滤\"的等价性——建议在 benchmark 里显式设一个 scoping 子集，并设计**图层/表级等价性感知的评分**（表集合 F1 + 要素级 Jaccard 的组合），而不是只比要素 ID。此外，本文\"工具调用预算剂量-响应曲线\"（0→87.4%）是一个很适合放进 GeoSQL agent 论文的成本-精度分析范式，比单点报准确率更有说服力。\n\n## 值得关注的相关工作\n- **GeoSQL-Eval**（文中 [6]）：跨 82 个主题数据库评测 PostGIS 查询生成——与你的 GeoSQL 工作最直接相关，应精读其数据库构造与评分方式。\n- **多 agent spatial text-to-SQL 框架**（文中 [8]）：报告 execution-based review 带来 11 分提升，是本文\"反馈 vs 观察\"结论的直接对话对象。\n- **Text-to-OverpassQL**（文中 [27]）：NL → OpenStreetMap 查询、按执行评分，是\"空间查询语言 + 执行评测\"的另一条参照线。\n- **LLM-Find**（文中 [21]）：从预定义源列表中选择数据源、读 per-source handbook、写并调试检索代码——与本文的目录发现问题同构，但走的是\"handbook + 代码调试\"路线。\n- **OGD4All**（文中 [26]）：430 个苏黎世开放政务数据集的语义检索 + agentic 代码生成，199 题 benchmark 含不可答问题——其\"含不可答题\"的设计与本文的 Abstain 指标可对照。\n- **SWE-agent**（文中 [7, 29]）：agent–computer interface 设计（search/open/inspect）驱动仓库级任务性能，是本文 catalog 工具设计的直接思想来源，也是\"工具接口设计 > 检索器\"这一论点的原始出处。",
+   "fulltext_used": true
+  },
+  {
+   "id": "doi:10.21203/rs.3.rs-11907784/v1",
+   "title": "GEONEX: Evaluating and Improving Geospatial Reasoning in Large Language Models through Deterministic Spatial Grounding",
+   "abstract": "Large language models (LLMs) can produce plausible geographical answers without reliable spatial calculation. This study examines whether reference retrieval and deterministic geospatial operations improve question answering using a fixed benchmark and Phi-4 Mini Instruct. GEONEX integrates Natural Earth reference data, a spatial computation engine and a reproducible evaluation pipeline. A 200-question benchmark spans nine categories, with 45 development questions and 155 held-out questions. The held-out experiment evaluates three configurations on identical questions, yielding 465 observations. Confirmed accuracy rises from 32.3% for standalone inference to 49.0% with reference context and 94.2% with spatial tools. The spatial configuration improves on standalone inference by 61.9 percentage points (95% paired bootstrap interval 52.9–70.3). Mean latency increases from 4.54 to 10.97 seconds. A separate development-only tool control achieves 18/18 correct responses, indicating that deterministic operations themselves can solve the selected tasks. False-premise detection remains imperfect, and unsupported claims were not comprehensively annotated. The results support tool-mediated spatial reasoning within this benchmark, not general geographical accuracy or elinination of hallucinations.",
+   "authors": [
+    "Amit Singh"
+   ],
+   "url": "https://doi.org/10.21203/rs.3.rs-11907784/v1",
+   "pdf_url": "https://www.researchsquare.com/article/rs-11907784/latest.pdf",
+   "doi": "10.21203/rs.3.rs-11907784/v1",
+   "venue": "Research Square",
+   "source": "openalex",
+   "published": "2026-11-30",
+   "keyword_hits": 15,
+   "score": 8.0,
+   "relevant": true,
+   "reason": "工具介导的空间推理与基准构建思路可直接迁移到GeoSQL：确定性空间算子+可复现评测管线值得借鉴。",
+   "tags": [
+    "LLM4GIS",
+    "空间推理",
+    "Benchmark/评测"
+   ],
+   "tldr": "构建200题地理空间推理基准，用确定性空间计算工具提升LLM问答准确率至94.2%。",
+   "deep_read": "## 一句话总结\nGEONEX 用 Natural Earth 参考数据 + 确定性空间计算引擎（PyProj/Shapely/GeoPandas）为 Phi-4 Mini Instruct 做\"空间接地\"，在 155 题 held-out 地理问答基准上把确认正确率从 32.3%（纯模型）→ 49.0%（检索上下文）→ 94.2%（空间工具），但作者诚实地指出：开发集上\"纯确定性工具\"对照也拿到 18/18，说明增益主要来自计算而非模型推理，且 false-premise 检测反而变差。\n\n## 研究问题与动机\n- **核心问题**：LLM 能说出\"像模像样\"的地理答案，却做不可靠的空间计算（定位、椭球距离、方位、包含关系）。流畅文本 ≠ 空间结果正确。\n- **问题拆解**（RQ1–RQ4）：① 提供地理参考上下文是否提升确认正确率？② 确定性空间接地是否进一步提升（尤其计算类任务）？③ 延迟/token/可靠性代价如何？④ 哪些类别仍难，评测器能合法断言什么？\n- **现有不足**：作者把问题归为知识缺失、实体混淆、数学推理不当、无依据断言四类；RAG 提供外部资料、tool-use 交织外部动作，但缺少在**同一 held-out 集上对\"检索 vs 计算\"两种接地的配对比较**，也缺少对\"增益到底来自模型还是来自工具\"的诚实拆解。\n- **定位**：不是新基座模型，也不是发明测地计算，而是**配置级实证比较 + 可复现流水线**。\n\n## 方法详解\n**整体框架**（三配置 + 共享评测器）：\n- **A. Standalone**：模型直接回答，无外部上下文。\n- **B. Context-grounded**：注入相关 Natural Earth 记录（坐标、名称、国家等），但不给预算好的空间答案。\n- **C. Spatial-grounded**：模型可选择受支持的空间操作并给出**经校验的参数**，由确定性引擎计算，结果用于组织回答。\n\n**空间引擎技术细节**：\n- 数据：Natural Earth 1:10m，Populated Places v5.1.2（7,342 点）+ Admin 0 Countries v5.1.1（258 边界要素），附加争议多边形/边界线用于过滤；输入归档 SHA-256 固定，处理为 EPSG:4326 GeoPackage。\n- 计算：PyProj 做 **WGS84 椭球测地距离**（最短地表距离，非路网距离/时间）与**初始测地方位角**，映射到八方位罗盘；Shapely/GeoPandas 做坐标查找、最近邻比较、多边形包含判断；距离单位 km。\n- 关键约束：**歧义地名必须显式消解或请求澄清**，不得任意选择；边界判断绑定固定多边形版本；工具参数受校验，工具输出及其来源可与生成解释文本分离（可追溯性）。\n- 工程：Python/FastAPI 后端（参考引擎、模型客户端、实验 runner、SQLite 结果库）+ Next.js/MapLibre 前端（playground、benchmark explorer、错误分析）；LM Studio 本地推理，checkpoint 支持断点续跑；Vercel 部署为**录制回放**而非在线推理。\n\n**评测设计**（值得注意的严谨处）：\n- 容差：坐标 25 km、距离 max(10 km, 5%)、方向八方位一致、包含/歧义/false-premise 用类别匹配或 rubric；未决案例人工复核。\n- 主指标 = 确认正确 / 全部尝试（含未决）；次指标 scorable accuracy 排除未决；Wilson 95% CI；配对差异用 10,000 次 bootstrap（seed 20261128）+ 精确双侧 McNemar 检验；冻结配置有 SHA-256。\n\n## 数据集与实验\n**Benchmark v1**：200 题（seed 42），9 类分层——Boundaries 20、Coordinates 25、Direction 25、False premises 20、Distance 25、Ambiguity 20、Nearest 25、Comparison 20、Containment 20；dev 45（每类 5）+ held-out 155。覆盖 377 个地点、122 个国家标签、10 个国家首都；难度标签 24 easy / 99 medium / 77 hard（设计标签，非人工校准）。防泄漏：prompt 开发仅限 dev 集、held-out 前冻结设置；但作者明说这是**程序性 holdout，非密码学隔离**。\n\n**实验设置**：phi-4-mini-instruct，temperature 0，max 256 tokens，timeout 120s，并发 1；每配置 155 题，共 465 条观测。\n\n**主要结果（held-out）**：\n\n| 配置 | 确认正确 | 95% CI | Scorable |\n|---|---|---|---|\n| Standalone | 50/155 (32.3%) | 25.4–40.0% | 36.0% |\n| Context | 76/155 (49.0%) | 41.3–56.8% | 62.3% |\n| Spatial | 146/155 (94.2%) | 89.3–96.9% | 96.1% |\n\n- 配对增益：A→B +16.8pp（p=0.00107）；A→C +61.9pp（95% CI 52.9–70.3，p≈1.25e-23）；B→C +45.2pp（p≈3.09e-20）。\n- 代价：平均延迟 4.54 → 6.12 → 10.97 s（空间配置约 2.42×）；token 27,736 → 56,548 → 138,177（约 4.98×）。\n- **类别级**：Spatial 在 Boundaries/Coordinates/Ambiguity/Comparison/Containment 五类 100%；Direction 19/20、Distance 19/20、Nearest 18/20；**False premises 例外**——standalone 13/15 > spatial 10/15 > context 6/15。\n- **关键消融/对照**：dev 集 18 题（每类 2 题）上，spatial 与 **tool-only 确定性对照均为 18/18**（tool-only 延迟 0.018 s、0 token）。这是\"负证据\"：所选 dev 任务纯靠确定性操作即可解，不能把增益全归给 LLM 推理。held-out 未报告 tool-only 对照。\n- 错误分析：standalone 有 36 个数值错误 + 44 个推理错误；context 5 数值 + 33 推理；spatial 有 4 条无效工具参数观测。scorable 空间回答中显式地理事实错误为 0/152（Wilson 上界 2.5%），但作者明确**不主张零幻觉**。\n\n## 创新点与贡献\n1. **配置级配对实证**：在同一 held-out 集上把\"检索接地\"与\"确定性计算接地\"分开度量，量化出计算类任务（Distance/Direction）才是工具的真正价值区，而坐标查找检索即可全对——这个\"检索 vs 计算\"的分解比单一总准确率更有信息量。\n2. **诚实的确定性对照**：主动报告 tool-only 18/18，指出 LLM 的角色可能是**解释、实体消解、面向用户的表述**而非算术，这在普遍夸大 LLM 推理能力的文献中少见。\n3. **可复现流水线**：版本化参考数据（SHA-256 固定）、分层 benchmark、冻结评测配置、bootstrap + McNemar 统计、checkpoint 实验、录制式 demo。\n4. **错误分类学雏形**：区分显式地理事实错误 vs 数值/空间推理错误 vs 无效工具参数，并明确\"未决 ≠ 幻觉\"。\n\n## 局限性与可疑之处\n**作者自认**：单模型、单参考语料、单 split；题目由同一数据集生成，参考依赖与共享实现假设可能**偏袒 spatial 配置**；benchmark 非真实用户查询调查；内陆过滤与边界概化限制海岸/争议区覆盖；类别样本小；未决结果未解决、无 unsupported-claim 人工标注；token/延迟预算不等；配对重采样假设可能被地理/模板相关性削弱。未来需独立撰写的题目与参考计算、多模型/量化、held-out tool-only 对照、跨 gazetteer 与边界惯例评测。\n\n**审稿人视角的额外问题**：\n- **最致命的循环性**：benchmark 的参考答案很可能就由同一套确定性引擎/同一份 Natural Earth 生成，spatial 配置等于\"用答案生成器答题\"。94.2% 更像是**管线自洽性检验**，而非 LLM 空间推理能力评测。作者虽承认\"reference dependence\"，但没有做\"独立第三方参考计算\"的对照，这是结论强度的硬伤。\n- **tool-only held-out 缺失**：dev 上 tool-only = spatial = 100%，却未在 155 题上跑 tool-only。若 held-out tool-only 也接近 94%，则 LLM 的边际贡献几乎为零，整篇论文的叙事应改写为\"确定性引擎 + 薄语言层\"。这是最容易补、也最该补的实验。\n- **False-premise 退化未解释**：spatial 反而比 standalone 差（10 vs 13），作者只说\"需分离前提校验与证据选择\"，但没给出机制假设（例如工具调用诱导模型\"先算再说\"、忽略前提不成立）。这恰是 agent 可靠性的核心问题。\n- **统计口径**：主指标把未决计入分母，而三配置未决数差异巨大（16/33/3），导致 scorable 与 confirmed 的排序信息不一致（context 62.3% vs spatial 96.1% 差距被压缩）；配对 McNemar 在未决处理上如何编码未说明。\n- **可复现性打折**：作者自述\"raw observation-level outputs were not independently re-scored\"、\"not all of these are established by the aggregate evidence\"、无 ORCID/机构/通讯邮箱、AI 辅助写作——作为 Research Square 预印本（且标注 2026-11-30，时间戳本身可疑），证据链完整性需谨慎对待。\n- **单模型 + 小样本**：phi-4-mini 一个 3.8B 级小模型，结论能否外推到前沿模型未知；每类 15–20 题，类别级百分比（如 19/20=95%）的 CI 很宽。\n\n## 对我的研究的启发\n1. **GeoSQL 评测应做\"检索 vs 计算\"的配置分解**：GEONEX 的 A/B/C 三配置可直接迁移为 GeoSQL 的 (a) 纯 LLM 生成 SQL、(b) 注入 schema + 样例值（schema linking 上下文）、(c) 注入**可执行的 PostGIS 函数签名/空间谓词语义卡 + 执行反馈**。这样能回答\"GeoSQL 的瓶颈是 schema linking 还是空间函数语义/拓扑推理\"，而不是只报一个执行准确率。具体做法：在同一 held-out 题集上跑三配置，配对 bootstrap + McNemar，并**按空间操作类型分层**（ST_Distance/ST_DWithin/ST_Contains/ST_Intersects/方位/最近邻），复现\"Distance/Direction 类靠计算、坐标类靠检索\"的结论是否在 SQL 侧成立。\n2. **必须加\"oracle SQL / 模板 SQL\"对照，防止自洽性陷阱**：GEONEX 的 tool-only 18/18 是绝佳警示。GeoSQL benchmark 若由同一套 SQL 模板生成参考答案，模型高分可能只是\"复述模板\"。建议：(i) 用**独立撰写的参考 SQL**（不同作者、不同写法，如 ST_DWithin vs ST_Distance < r）交叉验证等价性；(ii) 报告 **gold-SQL 执行通过率**作为上界，把模型分数与上界之差作为真正的\"生成能力\"指标；(iii) 在 held-out 上跑 template-only 基线。\n3. **把 false-premise 作为 GeoSQL 的一等公民**：GEONEX 显示工具接地会让模型\"先算再说\"、忽略前提不成立。GeoSQL 中对应的是**不可回答/前提错误的空间查询**（如\"找出与某内陆国接壤的海港\"、\"计算两点的驾车距离\"——PostGIS 无路网）。可构造一个 false-premise 子集，评测模型是否会**拒绝生成 SQL / 请求澄清 / 指出函数不适用**，而不是硬编一个能跑但语义错的查询。这与 agent 自我纠错、clarification 研究直接衔接。\n4. **地学代码生成的\"确定性接地\"架构可复用**：GEONEX 的\"模型选操作 + 校验参数 + 引擎执行 + 结果与解释分离\"正是 LLM 生成 GeoPandas/GEE 代码的理想骨架。可改造为：模型输出结构化操作计划（函数名 + 参数 + CRS 假设），由**参数校验器 + 沙箱执行器**验证，失败则回传结构化错误给模型自纠（对应你关注的错误修复方向）。评测上借鉴其\"工具输出与生成文本可分离\"的设计，把**代码可执行率、执行结果正确率、解释文本忠实度**拆成三个指标分别报告，避免\"能跑就算对\"的混淆。\n5. **（附加）数据构造**：GEONEX 的分层 9 类 + 难度标签 + 泄漏控制（dev/held-out 实体不相交、opaque ID 对模型隐藏）可直接搬到 GeoSQL benchmark 构建；其\"shared place names 188 names / 430 records\"的歧义统计也提示应在 GeoSQL 中显式构造**同名地物 ly 消歧**题（如两个 Springfield 的 ST_Contains 判断）。\n\n## 值得关注的相关工作\n文中引用信息较简（仅编号 [1]–[9]，未给完整题录），可确认的线索：\n- **Natural Earth**（[1,2]）：1:10m 制图参考数据，Populated Places / Admin 0——地学 benchmark 常用的轻量底图数据源。\n- **RAG**（[3]）与 **tool-use / interleaved reasoning-action**（[4]）：GEONEX 三配置的理论来源，对应你关注的 agent 工作流与工具调用。\n- **椭球测地方法**（[5]）：WGS84 测地距离与初始方位角的标准算法（PyProj/GeographicLib 系）。\n- **Wilson 区间**（[6]）与 **McNemar 检验**（[7,8]）：小样本比例 CI 与配对正确率检验，GeoSQL 评测可直接采用。\n- **GEONEX README**（[9]）：github.com/AmitSingh2903/GEONEX，含 benchmark 构建与冻结配置，值得核对原始 artifact 可得性。\n\n（注：因原文仅给编号引用、未列参考文献表，以上为基于上下文可确认的指向；建议拿到正式版后补全题录再追读。）",
+   "fulltext_used": true
+  },
+  {
+   "id": "arxiv:2612.00941",
+   "title": "From Enterprise Pipelines to Agent Context: Distilling Compact Models for Schema Lineage",
+   "abstract": "Enterprise data pipelines encode operational knowledge in multilingual scripts, yet coding and data agents struggle to recover the long-range dependencies, transformations, and aggregations needed to interpret derived columns. We present a compact-model framework that converts production pipeline code into target-specific schema lineage for downstream agents. GPT-4.1 transforms expert annotations into reasoning traces and structured answers. Traces whose final answers score above 0.95 under the Schema Lineage Composite Evaluation (SLiCE) are used for supervised fine-tuning of Qwen2.5-Coder-7B, followed by group relative policy optimization with Graded SLiCE, a reward that retains hard validity constraints while providing component-level partial credit. The resulting 7B model reaches GPT-4o-level pipeline-macro SLiCE (0.5843 vs. 0.5764) under the same evaluator. Supplying its lineage to a text-to-SQL agent increases execution accuracy on lineage-dependent questions from 27.4% with matched metadata but no lineage to 75.0%. These results show that a compact, locally deployable task-specialized model can recover structured knowledge from enterprise code and make it useful to downstream agents. The project is available at https://github.com/YIWEI-CHEN/lineage-lm.",
+   "authors": [
+    "Yi-Wei Chen",
+    "Jiaqi Yin",
+    "Meng-Lung Lee",
+    "Xiya Liu"
+   ],
+   "url": "https://arxiv.org/abs/2612.00941",
+   "pdf_url": "https://arxiv.org/pdf/2612.00941v1",
+   "doi": "",
+   "venue": "arXiv cs.CL",
+   "source": "arxiv",
+   "published": "2026-12-01",
+   "keyword_hits": 8,
+   "score": 6.0,
+   "relevant": false,
+   "reason": "schema lineage增强Text-to-SQL的思路可迁移到GeoSQL的schema linking与空间元数据建模，但非地理场景。",
+   "tags": [
+    "Text-to-SQL",
+    "其他"
+   ],
+   "tldr": "蒸馏7B小模型从企业管道代码抽取schema lineage，供Text-to-SQL智能体使用并提升执行准确率。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.00896",
+   "title": "Recognition Gains, Compositional Gaps: Rethinking Spatial Reasoning in Vision-Language Models",
+   "abstract": "Spatial reasoning requires vision-language models to recognize spatial attributes and coordinate them to satisfy multiple constraints. However, individual-task accuracy offers limited insight into the relationship between recognition and composition, or whether recognition gains translate into better compositional reasoning. We introduce SpaReCo-Bench (Spatial Recognition and Composition), which organizes 14 tasks and 24,992 test questions around shared visual inputs to systematically evaluate spatial recognition and composition. The benchmark pairs attribute and joint-state judgments on the same views, varies target requirements within fixed candidate galleries, and specifies identical transformations through verbal instructions and demonstrations on other objects to test attribute composition, condition following, and transformation transfer. Evaluation of general-purpose and spatially tuned models reveals a disconnect between recognition and composition: correct attribute judgments can accompany incorrect joint answers, and correct object identification can coexist with state selections that violate the requirements. Spatial training corrects some compositional errors, but improvements in attribute recognition do not consistently yield correct joint judgments. By evaluating related answers on the same instances, SpaReCo-Bench exposes constraint violations hidden by individual-task accuracy and characterizes the gap between recognition gains and compositional success. Benchmark, dataset, and code will be available.",
+   "authors": [
+    "Minghong Wei",
+    "Pu Cao",
+    "Longteng Zhang",
+    "Qing Song",
+    "Lu Yang"
+   ],
+   "url": "https://arxiv.org/abs/2612.00896",
+   "pdf_url": "https://arxiv.org/pdf/2612.00896v1",
+   "doi": "",
+   "venue": "arXiv cs.CV",
+   "source": "arxiv",
+   "published": "2026-12-01",
+   "keyword_hits": 5,
+   "score": 5.5,
+   "relevant": false,
+   "reason": "属空间推理能力评测，与地理空间推理评测思路可借鉴，但不涉及SQL或地学代码生成，仅间接参考其benchmark设计。",
+   "tags": [
+    "空间推理",
+    "Benchmark/评测"
+   ],
+   "tldr": "提出SpaReCo-Bench，用14个任务2.5万题系统评测视觉语言模型的空间识别与组合推理差距。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.00848",
+   "title": "FusionArbiter: Evidence-Constrained Agentic Reasoning for Reliable Remote Sensing Image Fusion",
+   "abstract": "Remote sensing image fusion (RSIF) performance depends on sensor observations, model implementations, checkpoints, and evaluation protocols, yet high reconstruction quality alone does not establish the validity of experimental conclusions. The fundamental challenge lies not in variations across experimental conditions, but in transferring assumptions and evidence between settings without verifying their continued applicability. We propose FusionArbiter, an evidence-constrained agentic framework that transforms implementation-dependent assumptions into verifiable experimental decisions. A source-conditioned learner generates typed constraint programs with traceable evidence pointers and abstention, while evidence-grounded verification guides stage-aware action arbitration and dependency-aware reassessment. Result admissibility and comparability checks, together with checkpoint selection, further distinguish experimental eligibility from quality preference. Across eight fusion architectures and six datasets (all derived from real satellite data, including on-orbit data from the recently launched DFHY-HS satellite), FusionArbiter achieves 92.37\\% constraint-program accuracy and 95.00\\% verified workflow completion. Compared with full recomputation, dependency-aware reassessment reduces re-executed operations by 64.4\\%. Sensor- and metric-dependent model rankings further reveal the conditional nature of fusion performance comparisons. By establishing the evidential basis of experimental decisions, FusionArbiter advances RSIF beyond performance measurement toward verifiable and scientifically justified conclusions.",
+   "authors": [
+    "Chuang Liu",
+    "Xiao Wu",
+    "Mi Wang",
+    "Bin Ren",
+    "Ting-Zhu Huang",
+    "Liang-Jian Deng"
+   ],
+   "url": "https://arxiv.org/abs/2612.00848",
+   "pdf_url": "https://arxiv.org/pdf/2612.00848v1",
+   "doi": "",
+   "venue": "arXiv cs.CV",
+   "source": "arxiv",
+   "published": "2026-12-01",
+   "keyword_hits": 6,
+   "score": 5.0,
+   "relevant": false,
+   "reason": "科研智能体+实验验证思路可借鉴到地学代码生成评测，但非核心方向，价值中等。",
+   "tags": [
+    "AutoResearch/科研智能体",
+    "Benchmark/评测"
+   ],
+   "tldr": "提出证据约束的智能体框架，验证遥感图像融合实验决策的可信性。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.00626",
+   "title": "Seeing Hurricane Damage Before It Happens: Multimodal GeoAI for Street-Level Prediction and Visualization",
+   "abstract": "Hurricane damage varies sharply between neighboring streets. Street-view damage research nonetheless remains retrospective, and preparedness products such as Federal Emergency Management Agency (FEMA) flood maps are not designed to separate damage on adjacent streets. We present a three-stage GeoAI framework that uses pre-disaster street-view imagery, 10-m AlphaEarth foundation-model embeddings, National Hurricane Center forecasts, and geospatial context to predict damage severity (Stage A), generate a severity-conditioned post-disaster image of each street (Stage B), and rank streets for inspection (Stage C) before landfall. On Hurricane Milton (2,556 located pre- and post-event panoramas at Horseshoe Beach, Florida), pre-event information recovers 93% of the macro-F1 of a model that sees the post-disaster image, and the AlphaEarth embedding is the strongest single source. Street-segment rankings reach a Spearman $ρ$ of 0.79, whereas FEMA flood zones show no positive association with damage ($ρ$ = $-$0.27; 95% CI $-$0.57 to 0.06). On Hurricane Ian (4,078 samples across Lee County), pre-event models recover 86--93% of the post-disaster model on the 886 samples with pre-event street views and rank spatial blocks at $ρ$ = 0.83, against 0.47 for flood zones. Part of this skill follows the spatial gradient of damage. When whole units are held out by region with a 60-m buffer, the embedding still ranks units at $ρ$ = 0.61 and 0.64, and the continuous score of a model trained only on Ian ranks Milton's street segments at $ρ$ = 0.70--0.72, although its class assignments do not transfer. Severity conditioning raises the severity consistency of generated scenarios while keeping the depicted street. Learned pre-event rankings complement regulatory maps by prioritizing streets within the exposure that those maps define.",
+   "authors": [
+    "Yifan Yang",
+    "Lei Zou"
+   ],
+   "url": "https://arxiv.org/abs/2612.00626",
+   "pdf_url": "https://arxiv.org/pdf/2612.00626v1",
+   "doi": "",
+   "venue": "arXiv cs.CV",
+   "source": "arxiv",
+   "published": "2026-12-01",
+   "keyword_hits": 7,
+   "score": 4.0,
+   "relevant": false,
+   "reason": "属GeoAI+多模态地学应用，但无代码生成或SQL，仅可作LLM4GIS背景浏览。",
+   "tags": [
+    "LLM4GIS",
+    "多模态/地图"
+   ],
+   "tldr": "三阶段GeoAI框架用灾前街景与地理上下文预测并可视化飓风街道级损失。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.00948",
+   "title": "Humans in Space: Benchmarking Dynamic Human-Grounded Spatial Reasoning",
+   "abstract": "People continually reshape the spatial meaning of a scene: walking and turning change what lies ahead, carrying changes where objects are, and a glance can single out an object to be found later. Understanding real-world scenes therefore requires dynamic human-grounded spatial reasoning: tracking how such behavior reorganizes spatial relations over time and constrains future outcomes. We introduce HiSpace (Humans in Space), a benchmark of 6,000 questions over 23.3 hours of exocentric video from eleven datasets. Its 16 tasks span person-relative relations, object manipulation, paths, gaze, and future and counterfactual outcomes, with every answer computed from 3D human and scene annotations. Across 33 model configurations, the strongest scores 60.0 on a chance-normalized scale but only 26.4 when it must locate an object singled out by an earlier relation. Controlled diagnostics locate the bottleneck in recovering human states from video rather than in reasoning over them: given annotated states as a text trace instead of the video, open models score 65 to 74 without thinking, against at most 41 from video even with thinking. They recognize which way a person faces but not how the person turns, and asking for the same object displacement in the person's frame rather than the camera's consistently lowers accuracy. Supervising these states in fine-tuning outperforms answer-only training and strengthens reliance on the video. HiSpace makes dynamic human-grounded spatial reasoning a measurable target for multimodal large language models.",
+   "authors": [
+    "Jiacheng Hua",
+    "Yajing Gao",
+    "Junqiao Wang",
+    "Jiaqi Hua",
+    "Haixin Cao",
+    "Zihan Xiao",
+    "Chi Zhang",
+    "Sen Cui",
+    "Miao Liu"
+   ],
+   "url": "https://arxiv.org/abs/2612.00948",
+   "pdf_url": "https://arxiv.org/pdf/2612.00948v1",
+   "doi": "",
+   "venue": "arXiv cs.CV",
+   "source": "arxiv",
+   "published": "2026-12-01",
+   "keyword_hits": 8,
+   "score": 3.0,
+   "relevant": false,
+   "reason": "空间推理评测与多模态相关，但面向视频人物空间关系，非地学或SQL，仅概念上沾边。",
+   "tags": [
+    "空间推理",
+    "Benchmark/评测"
+   ],
+   "tldr": "提出HiSpace基准，评测多模态模型对视频中人物动态空间关系的推理能力。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.01396",
+   "title": "Epistemically Gated Chrono-Topological Visual Memory for Physical-World Multimodal Reasoning",
+   "abstract": "Multimodal Large Language Models (MLLMs) excel at interpreting visible content within isolated images but face an irreducible observational horizon in physical environments when reasoning about occluded objects, out-of-field-of-view (out-of-FoV) surroundings, or multi-year urban evolution. While Visual Place Recognition (VPR) offers a natural retrieval-augmented remedy, our systematic audit across 17 VPR backbones exposes three violated premises in naive top-1 appearance lookup: i) the Similarity-Complementarity Paradox, where appearance-maximizing retrieval returns visually redundant same-heading views; ii) Perceptual-Aliasing Poisoning, where false positives corrupt MLLM cross-attention while zero-shot models fail to interpret uncalibrated geometric cues; and iii) Geometric-Semantic Decoupling, where vision-language encoders suffer severe localization failure alongside cross-backbone similarity scale shifts. To resolve these tensions, we reformulate VPR into an epistemically gated chrono-topological visual memory comprising: Chrono-Topological Sub-Graph Expansion (CTSE), decoupling physical place anchoring from intent-guided angular and temporal traversal; a Scale-Invariant Neural Visual Conflict Resolution Gate, verifying cross-view 4*4 patch correlations independent of retriever similarity scales; and Conflict-Aware LoRA Calibration, physically suppressing unreliable retrievals while aligning multimodal reasoning. Evaluated on CHRONOVPR-VQA-our strictly blind-filtered benchmark of 30,113 places across six datasets-our plug-and-play framework yields +25.59% to +27.18% universal gains over naive VPR+MLLM across 17 methods, peaking at 73.75% accuracy with MegaLoc. Crucially, we uncover an Epistemic Compensation Law, compressing a 44.29-point retrieval Recall@1 spread into 2.59 points of downstream VQA variance and halving degradation under 80% aliasing corruption.",
+   "authors": [
+    "Zhenyu Li",
+    "Shuhan Dong",
+    "Ruotong Xu",
+    "Jinwei Qiao"
+   ],
+   "url": "https://arxiv.org/abs/2612.01396",
+   "pdf_url": "https://arxiv.org/pdf/2612.01396v1",
+   "doi": "",
+   "venue": "arXiv cs.CV",
+   "source": "arxiv",
+   "published": "2026-12-01",
+   "keyword_hits": 6,
+   "score": 3.0,
+   "relevant": false,
+   "reason": "涉及空间/时序推理与多模态，但面向视觉地点识别，与GeoSQL和地学代码生成关联弱。",
+   "tags": [
+    "多模态/地图",
+    "空间推理"
+   ],
+   "tldr": "为MLLM构建时序-拓扑视觉记忆与门控检索，增强物理世界遮挡与跨时推理。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "doi:10.56726/irjmets105202",
+   "title": "Multiple Humans, Multiple AIs, One Shared Context",
+   "abstract": "Large Language Models (LLMs) now act as active partners in work, but most of them are still used in separate, one-user, one-chat sessions. This paper presents the Shared Persistent Context (SPC), a design for a central workspace that updates in real time, so that many humans and many AI agents can work together on the same data. It is explained through the idea of a \"Magic Blueprint\". Because everyone sees and edits the same workspace, nobody has to copy and paste context between tools. The study identifies the technology needed for this: Yjs-based Conflict-Free Replicated Data Types (CRDTs) for fast synchronization, LangGraph for graphbased agent control that avoids endless conversation loops, and a pgvector-based hybrid search using Reciprocal Rank Fusion (RRF) for secure, long-term agent memory. The paper also studies how humans and AI work as a team (Human-AI Teaming, HAT). It shows that the SPC helps build Shared Mental Models (SMM) and reduces problems such as hallucination cascades and Indirect Prompt Injection (IPI). In short, the SPC moves digital work from scattered human-in-the-loop tools to smooth, secure and scalable human-machine teamwork.",
+   "authors": [],
+   "url": "https://doi.org/10.56726/irjmets105202",
+   "pdf_url": "https://doi.org/10.56726/irjmets105202",
+   "doi": "10.56726/irjmets105202",
+   "venue": "International Research Journal of Modernization in Engineering Technology and Science",
+   "source": "openalex",
+   "published": "2026-12-01",
+   "keyword_hits": 5,
+   "score": 3.0,
+   "relevant": false,
+   "reason": "多智能体协作框架，与AutoResearch/科研智能体略有交集，但无地理或SQL内容，借鉴有限。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "提出共享持久上下文工作区，支持多人与多AI智能体实时协作并共享记忆。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "doi:10.1029/2026ef009796",
+   "title": "A Community Data Commons for Equitable Earth Science",
+   "abstract": "Earth observation has entered an era of extraordinary data abundance, yet the analysis‐ready, well‐documented, reproducible data sets that climate, water, agriculture, and disaster research actually require remain scarce. Every research group that repeats the same preprocessing pays a last‐mile cost that falls hardest on the institutions and communities least able to afford it. Here we describe how a grassroots response to this gap, the Google Earth Engine Community Catalog, has grown over 6 years of unfunded, volunteer operation into critical scientific infrastructure: 4,400 curated, cloud‐ingested data sets totaling 585 TB across 16 thematic domains, serving nearly 4 million monthly data requests, with cumulative reach spanning 228 countries and territories and demand led by Brazil, the United States, and India. Drawing on this experience, we examine what a peer‐produced data commons reveals about equity in global science, including the hosting of Indigenous territory data and data sets built by and for local communities, and about the sustainability paradox facing community infrastructure that the scientific enterprise depends upon but does not fund. We distill five transferable lessons for building community data commons: treat curation as scientific labor, design for findability first, build loops rather than pipelines, meet communities where they are and share stewardship, and plan succession from the start. As Earth observation confronts both accelerating environmental change and accelerating data growth, community data commons are not a convenience; they are essential infrastructure for equitable and anticipatory science.",
+   "authors": [
+    "Samapriya Roy",
+    "Sayantan Majumdar",
+    "Tyson Lee Swetnam"
+   ],
+   "url": "https://doi.org/10.1029/2026ef009796",
+   "pdf_url": "",
+   "doi": "10.1029/2026ef009796",
+   "venue": "Earth s Future",
+   "source": "openalex",
+   "published": "2026-11-30",
+   "keyword_hits": 2,
+   "score": 3.0,
+   "relevant": false,
+   "reason": "属GEE数据基础设施，与地学代码生成仅间接相关，无SQL或LLM方法可借鉴。",
+   "tags": [
+    "LLM4GIS"
+   ],
+   "tldr": "介绍Google Earth Engine社区数据目录的运营经验与启示。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.00548",
+   "title": "CityPedia: Mask-Grounded Concept Acquisition for Urban Visual Analysis",
+   "abstract": "Urban cameras (traffic surveillance or in-vehicle dashcams) generate vast amounts of footage, creating a need for reusable representations that support retrieval and localization of new concepts without repeatedly processing the archive. Current methods either run over the archive again for each new question, or use image-level embeddings for retrieval only. CityPedia encodes each frame once into a sparse, spatially resolved visual encyclopedia that supports later queries without rerunning the image encoder. A sparse autoencoder decomposes patch tokens from a frozen vision-language model (VLM) into recurring visual atoms learned without labels. Visual examples connect these atoms to the concepts analysts wish to name and study. Given a few masked exemplars, a sparse head learns a weighted combination of atoms for each concept, while an atom co-occurrence graph improves exemplar efficiency. On three public urban datasets, CityPedia supports concept grounding and outperforms zero-shot retrieval using the same VLM's pooled embeddings on single-class and composite queries. On large-scale real-world footage from New York City traffic cameras, CityPedia enables urban analyses corroborated by third-party records and expert assessment, demonstrating the utility of its reusable representation for exploring city-scale visual archives.",
+   "authors": [
+    "Ruixuan Zhang",
+    "Juexiao Zhang",
+    "Zerun Liu",
+    "Kaan Ozbay",
+    "Chen Feng"
+   ],
+   "url": "https://arxiv.org/abs/2612.00548",
+   "pdf_url": "https://arxiv.org/pdf/2612.00548v1",
+   "doi": "",
+   "venue": "arXiv cs.CV",
+   "source": "arxiv",
+   "published": "2026-11-30",
+   "keyword_hits": 5,
+   "score": 2.5,
+   "relevant": false,
+   "reason": "城市视觉分析，涉及VLM但非地学代码生成或空间SQL，借鉴价值有限。",
+   "tags": [
+    "多模态/地图"
+   ],
+   "tldr": "CityPedia用稀疏自编码器将城市视频帧编码为可复用视觉概念库以支持检索定位。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "doi:10.64978/jaiae.2026.1201012",
+   "title": "From Satellite Alerts to Accountable Evidence: Explainable GeoAI, Uncertainty Governance, and Land-Rights Justice in Sustainable Oil Palm Landscapes",
+   "abstract": "Satellite-based geospatial artificial intelligence (GeoAI) is transforming oil palm monitoring, but a model-generated alert is not automatically reliable evidence of environmental wrongdoing or land-rights responsibility. This critical-integrative qualitative literature review synthesizes 58 journal publications published from 2020 to 2026 across remote sensing, uncertainty quantifi cation, explainable AI, land administration, environmental justice, certification, and algorithmic governance. The analysis distinguishes observation, classification, risk inference, causal attribution, and lawful determination. Five themes emerge: purpose-dependent mapping accuracy; cascading spatial and temporal uncertainty; the epistemic limits of post hoc explanations; unequal opportunities to contest automated findings; and the inadequacy of symbolic human oversight. The article proposes the Accountable GeoAI Evidence Framework (AGEF), a seven-stage workflow comprising alert registration, uncertainty disclosure, land-context review, independent verification, affected-party participation, reasoned human determination, and appeal with remediation. Cross-cutting safeguards include model versioning, land-rights recognition, data sovereignty, independent audit, and proportional evidence requirements. The review argues that environmental intelligence becomes defensible evidence only when technical reliability is joined to transparent inference and effective due process. The framework is a conceptual proposal, not an empirically validated legal standard. It provides an agenda for improving both conservation credibility and fairness in Indonesia, Malaysia, and other landscapes where geospatial monitoring affects livelihoods and land rights.",
+   "authors": [
+    "Loso Judijanto"
+   ],
+   "url": "https://doi.org/10.64978/jaiae.2026.1201012",
+   "pdf_url": "https://doi.org/10.64978/jaiae.2026.1201012",
+   "doi": "10.64978/jaiae.2026.1201012",
+   "venue": "Journal of Artificial Intelligence and AI Ethics",
+   "source": "openalex",
+   "published": "2026-12-01",
+   "keyword_hits": 9,
+   "score": 2.0,
+   "relevant": false,
+   "reason": "属GeoAI治理与伦理讨论，不涉及LLM代码生成或空间SQL，借鉴价值有限。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "综述可解释GeoAI与不确定性治理在油棕地权监测中的证据框架。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.00671",
+   "title": "Breaking Data Bottlenecks in Hyperspectral Remote Sensing: The OFA-HSI Dataset",
+   "abstract": "Hyperspectral remote sensing offers significant po- tential for Earth observation (EO). Its development remains con- strained by long-standing data limitations. Existing benchmark datasets are typically small and geographically restricted, while large-scale hyperspectral archives often lack reliable annotations and multimodal alignment. These limitations become increasingly critical in the era of foundation models (FMs), which rely on large-scale, diverse data for pre-training. Moreover, emerging multimodal and conditional generative paradigms further require structured semantic and language-level signals. This paper reviews the evolution of hyperspectral datasets and foundation models, identifying key data bottlenecks that limit current research. We argue that the lack of large-scale mul- timodal hyperspectral datasets remains a fundamental barrier. To address this issue, we propose the One-for-All Hyperspec- tral Image dataset (OFA-HSI), which integrates multi-resolution hyperspectral imagery, multispectral imagery (MSI), land-cover annotations, and text-based descriptions across diverse regions. OFA-HSI provides a unified data infrastructure for hyperspectral learning and supports the development of general-purpose mod- els for pre-training foundation models. We further establish a benchmarking framework to evaluate hyperspectral foundation models on multiple tasks. OFA-HSI is designed not merely as a hyperspectral archive but as a reusable data infrastructure connecting pretraining, adaptation, and downstream evaluation. The dataset (except EnMAP) and code will be publicly shared at [https://github.com/zhu-xlab/OFA-HSI].",
+   "authors": [
+    "Sirui Wang",
+    "Jiang He",
+    "Zhenghang Yuan",
+    "Shanwen Wang",
+    "Xin Sun",
+    "Xiao Xiang Zhu"
+   ],
+   "url": "https://arxiv.org/abs/2612.00671",
+   "pdf_url": "https://arxiv.org/pdf/2612.00671v1",
+   "doi": "",
+   "venue": "arXiv cs.CV",
+   "source": "arxiv",
+   "published": "2026-12-01",
+   "keyword_hits": 8,
+   "score": 2.0,
+   "relevant": false,
+   "reason": "属遥感数据与基础模型，不涉及LLM代码生成或空间SQL，与核心方向无关。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "发布大规模多模态高光谱遥感数据集OFA-HSI及基础模型评测框架。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "doi:10.35193/bseufbd.1973984",
+   "title": "Explainable Artificial Intelligence in Flood Susceptibility Mapping: A Systematic Review of Methods, Drivers, and Future Directions",
+   "abstract": "Reliable identification of flood-prone areas has become increasingly important under accelerating climate change and rapid urban expansion. In this context, Flood Susceptibility Mapping (FSM) has become a widely used geospatial tool for disaster risk reduction and spatial planning. Although Machine Learning (ML) models have substantially improved predictive performance, many advanced algorithms remain difficult to interpret, increasing interest in Explainable Artificial Intelligence (XAI) methods. This study presents a systematic review of XAI applications in FSM published between 2020 and 2026, based on 30 peer-reviewed studies. The literature was evaluated in terms of publication trends, geographic distribution, predictive models, explanation techniques, dominant conditioning factors, and future research priorities. The results show that dedicated XAI-based FSM studies increased markedly after 2023, highlighting the recent emergence of this field. Random Forest (RF) and XGBoost were the most frequently adopted models, while SHAP was the dominant explanation technique. The most recurrent influential variables were rainfall, slope, elevation, distance to river, and Land Use/Land Cover (LULC). Most published studies were concentrated in Asia, particularly China and India. Despite recent progress, key challenges remain regarding data quality, spatial autocorrelation, model transferability, and limited depth of interpretability analyses. Future studies should prioritize GeoXAI (Geospatial Explainable Artificial Intelligence) frameworks, climate-integrated susceptibility modelling, multi-regional validation, and real-time explainable flood warning systems. Overall, FSM research is shifting from accuracy-oriented black-box modelling toward more transparent, interpretable, and decision-relevant geospatial intelligence systems.",
+   "authors": [
+    "Ömer Faruk UZUN"
+   ],
+   "url": "https://doi.org/10.35193/bseufbd.1973984",
+   "pdf_url": "https://dergipark.org.tr/en/download/article-file/6123917",
+   "doi": "10.35193/bseufbd.1973984",
+   "venue": "Bilecik Şeyh Edebali Üniversitesi Fen Bilimleri Dergisi",
+   "source": "openalex",
+   "published": "2026-11-30",
+   "keyword_hits": 8,
+   "score": 2.0,
+   "relevant": false,
+   "reason": "属XAI+洪水制图综述，不涉及LLM、代码生成或空间SQL，与GeoSQL无借鉴价值。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "系统综述2020-2026年洪水易发性制图中的可解释AI方法、驱动因素与未来方向。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.00803",
+   "title": "Interpretable Remote Sensing Image Classification with Limited Labels Based on Active Learning of Deep Belief Rules",
+   "abstract": "Remote sensing image classification is the core of intelligent interpretation of remote sensing images, and trustworthy decisions are critical to many safe-critical applications. Currently, this field faces two major challenges in trustworthiness guarantee: first, the black-box nature of deep learning models leads to poor interpretability of classification decisions, which impairs the trustworthiness of the results; second, the contradiction between the models' reliance on large-scale labeled samples and the high cost of annotation causes a decline in model reliability when labeled data is scarce, thus triggering doubts about the trustworthiness of classification decisions. To address the above problems, this paper proposes a framework based on Prototype-based Deep Belief Rules (PDBR) and Deep Reinforcement-based Active Learning (DRAL) to construct a more interpretable remote sensing image classification model with limited labels. This method first leverages the prototype-based deep belief rules to construct an interpretable process for remote sensing image classification. Second, it adaptively searches for the optimal sample selection policy based on DRAL by introducing the group relative policy optimization mechanism; meanwhile, it takes PDBR-based interpretable classifier to design smoother and denser reward signals, and relies on group relative rewards to achieve stable policy update and efficient policy search. Finally, it builds a cyclic iterative framework of the sample selector and the interpretable classification model, which ensures the classification performance while reducing the cost and demand for expert annotation. Experimental results show that this method significantly reduces the number of labeled samples while maintaining high classification accuracy and interpretability.",
+   "authors": [
+    "Lianmeng Jiao",
+    "Zijing Wang",
+    "Jiawei Wu"
+   ],
+   "url": "https://arxiv.org/abs/2612.00803",
+   "pdf_url": "https://arxiv.org/pdf/2612.00803v1",
+   "doi": "",
+   "venue": "arXiv cs.CV",
+   "source": "arxiv",
+   "published": "2026-12-01",
+   "keyword_hits": 6,
+   "score": 2.0,
+   "relevant": false,
+   "reason": "纯遥感分类方法，不涉及LLM或代码/SQL生成，属低分不感兴趣类别。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "用原型深度信念规则与深度强化主动学习做少标签遥感影像可解释分类。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.01507",
+   "title": "SPIRE: Spatially-grounded Progressive Injection with Reciprocal Exchange for Medical Reasoning Segmentation",
+   "abstract": "Medical reasoning segmentation aims to generate precise target masks and spatially consistent positional explanations from natural-language queries. However, existing approaches often lack progressively refined spatial guidance for accurate target localization and delineation, while effective guidance injection remains challenging due to the insufficient correspondence between spatial maps and their associated semantic conditions. Moreover, limited or unidirectional vision-language interaction prevents intermediate segmentation evidence from informing shared representations for mask and text generation. To address these limitations, we propose SPIRE, a unified framework that couples a multimodal large language model with diffusion-based mask generation through three complementary modules. Multi-Granularity Spatial Reasoning supervises successive, interdependent latent states, yielding paired spatial probability maps and semantic conditions at complementary granularities. Mask-Guided Attention Injection then modulates each condition's diffusion attention with its paired map, preserving semantic--spatial correspondence during mask generation. Furthermore, Reciprocal Vision--Language Exchange returns intermediate segmentation features to the language model, whose updated representations guide mask completion and positional explanation, promoting spatial consistency between them. Experiments across six imaging modalities demonstrate state-of-the-art segmentation quality and mask--text spatial consistency, while ablations support the effectiveness of all three modules.",
+   "authors": [
+    "Xinting Zhang",
+    "Jiayuan Xie",
+    "Yangyang Xu",
+    "Jun Yu"
+   ],
+   "url": "https://arxiv.org/abs/2612.01507",
+   "pdf_url": "https://arxiv.org/pdf/2612.01507v1",
+   "doi": "",
+   "venue": "arXiv cs.CV",
+   "source": "arxiv",
+   "published": "2026-12-01",
+   "keyword_hits": 5,
+   "score": 2.0,
+   "relevant": false,
+   "reason": "医学多模态分割，空间推理仅限影像掩码，与地学代码生成和GeoSQL无迁移价值。",
+   "tags": [
+    "多模态/地图",
+    "空间推理"
+   ],
+   "tldr": "耦合MLLM与扩散模型，用多粒度空间推理与互惠交换实现医学推理分割。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.00420",
+   "title": "A Vision for Hierarchical World Models for City-Scale Intelligence",
+   "abstract": "Cities are observed through vehicle cameras, roadside sensors, aerial platforms, and mobility records, yet these diverse sources rarely provide a unified view of how local events influence the wider urban system. World models offer a promising approach by learning predictive representations of an environment to support future decisions. However, extending them from individual vehicles or scenes to an entire city requires more than increasing model size: observations, interactions, and decisions must be coordinated across different spatial and temporal scales. We propose a vision of hierarchical world models (HWMs), a framework that organizes specialized world models across local sites, districts, and city-wide systems. Each model in the hierarchy follows an encode-predict-utilize process at its own temporal scale, sharing compact predictive representations with higher levels while receiving broader context and decision objectives from above. The framework addresses latent alignment, temporal coordination, and the feasibility of higher-level decisions through predictive rollouts. Using an illustrative example of two intersections, we argue why accurate local predictions alone may be insufficient for coordinated decisions across the urban network. We further discuss some open problems in the realization of hierarchical world models. This is a vision paper that establishes a structured foundation for multimodal urban state representation and hierarchical decision-making, providing a concrete research scope toward city-scale intelligence.",
+   "authors": [
+    "Muhammad Shahbaz",
+    "Fazle Rahat",
+    "Saumya Gupta",
+    "Shaurya Agarwal"
+   ],
+   "url": "https://arxiv.org/abs/2612.00420",
+   "pdf_url": "https://arxiv.org/pdf/2612.00420v1",
+   "doi": "",
+   "venue": "arXiv cs.CV",
+   "source": "arxiv",
+   "published": "2026-11-30",
+   "keyword_hits": 3,
+   "score": 2.0,
+   "relevant": false,
+   "reason": "城市多模态世界模型愿景，与LLM4GIS关联弱，无SQL或代码生成借鉴点。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "提出面向城市尺度智能的分层世界模型愿景框架。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.00522",
+   "title": "Exploring Global Climate Projections in a Socioeconomic Context through Guided Storytelling and Population Exposure Analysis",
+   "abstract": "This paper introduces an interactive visual analytics prototype for examining the geographical, temporal and multivariate aspects of climate change. The system combines monthly snapshots of projected temperature and humidity with scenario-based population exposure, and supports a global-to-local map workflow, 3D extrusion, guided storytelling and brushing. It supports interpretation by letting users identify long-term warming trends, compare regional humidity and exposure patterns, and move from global overviews to local details without losing analytical context. By pairing free exploration with guided narratives, the tool doubles as a public science communication approach that makes climate projections accessible to non-expert audiences.",
+   "authors": [
+    "Peter Waldert",
+    "Matthias Berger",
+    "Elisabeth Kleint",
+    "Lukas Schaffer",
+    "David Kneidinger",
+    "Tobias Schreck"
+   ],
+   "url": "https://arxiv.org/abs/2612.00522",
+   "pdf_url": "https://arxiv.org/pdf/2612.00522v1",
+   "doi": "",
+   "venue": "arXiv cs.HC",
+   "source": "arxiv",
+   "published": "2026-11-30",
+   "keyword_hits": 2,
+   "score": 2.0,
+   "relevant": false,
+   "reason": "可视化与科学传播工具，不含LLM或代码生成，与核心方向无关。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "交互式可视分析原型展示气候预估与人口暴露。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.00863",
+   "title": "Structured Multi-Modal Prompting for Vision-Language Reasoning in Complex Retail Scenes: Out-of-Stock Prediction as a Case Study",
+   "abstract": "Complex retail scenes, including cluttered shelves, fine-grained product variation, and unstructured layout metadata such as planograms, pose a challenging setting for vision-language reasoning. We study these challenges through Out-of-Stock (OOS) prediction as a representative case, which requires identifying the missing product. Existing approaches rely either on fine-tuned detection-recognition pipelines requiring frequent retraining as products change, or on zero-shot vision-language matching that struggles with fine-grained identification, partial visibility, and planogram integration. We present a structured multi-modal prompting framework that composes scene imagery, structured layout metadata, and auxiliary detector outputs into a unified prompt with explicit chain-of-thought reasoning, instantiated as ShelfOOSVLM. On a real-world dataset of 3,897 product instances and 637 OOS instances across 242 shelves, ShelfOOSVLM achieves 96.8% precision and recall at the product level using annotated OOS boxes as the expert OOS-detector outputs, substantially outperforming SAM-CLIP, SAM-DINOv3, and YOLOv11-CLIP pipelines. Ablation and robustness studies reveal prompt-design principles, including the advantage of filled region masks over bounding-box overlays, the importance of ordered structured metadata, and no benefit from (possibly stale) catalog imagery. These studies also characterize where current vision-language spatial reasoning breaks down under dense multi-row layouts.",
+   "authors": [
+    "Jiuhong Xiao",
+    "Abhay Doke",
+    "Vinod Kulathumani"
+   ],
+   "url": "https://arxiv.org/abs/2612.00863",
+   "pdf_url": "https://arxiv.org/pdf/2612.00863v1",
+   "doi": "",
+   "venue": "arXiv cs.CV",
+   "source": "arxiv",
+   "published": "2026-12-01",
+   "keyword_hits": 1,
+   "score": 2.0,
+   "relevant": false,
+   "reason": "多模态提示与空间布局推理有微弱启发，但场景非地学，对GeoSQL借鉴有限。",
+   "tags": [
+    "多模态/地图"
+   ],
+   "tldr": "结构化多模态提示做零售货架缺货预测的视觉语言推理。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "doi:10.69635/mssl.2026.2.4.66",
+   "title": "ALGORITHMIC GOVERNANCE AND CROSS-JURISDICTIONAL REGULATORY INTELLIGENCE: DOCTRINAL, ARCHITECTURAL, AND EMPIRICAL FOUNDATIONS",
+   "abstract": "This study develops a jurisprudential, algorithmic, and systems framework for automated regulatory intelligence within the structurally fragmented administrative environment of the United States. Mechanical and HVAC regulation is used as a test domain because a single field operation may simultaneously implicate federal environmental rules, state licensing regimes, county or municipal permitting, locally adopted building codes, technician credentials, and address-specific inspection procedures. Comparative analysis of Illinois, Texas, North Carolina, and Arizona therefore treats the United States not merely as a geographical setting, but as an empirical governance laboratory for examining how artificial intelligence can mediate rules that vary by authority, location, and time. The analysis addresses three related problems. First, Home Rule, Dillon's Rule, and state preemption distribute local regulatory authority differently across the four states, creating materially different operational pathways (Baker & Rodriguez, 2009; Briffault, 2018; Briffault et al., 2020; Diller, 2017; Mead, 2019; Richardson, 2011; Stahl, 2024). Second, the federal HFC phasedown and EPA Technology Transitions program interact with state and local code-adoption cycles; this interaction may create sequencing gaps or administrative uncertainty, but it should not be characterized as a universal direct conflict or as a federal mandate to use one specific A2L refrigerant (U.S. EPA, 2026a, 2026b). Third, digitally generated compliance records require provenance, temporal reconstruction, qualified certification, and notice procedures if they are later offered under Federal Rules of Evidence 901 or 902(13)/(14); cryptographic hashing alone does not establish admissibility (Krishnamurthy, 2025; U.S. Courts, 2017). By combining constitutional and administrative analysis, point-in-polygon jurisdictional resolution, temporal knowledge graphs, constrained generative AI, human-in-the-loop governance, and cryptographic provenance, the study proposes a scalable research architecture rather than claiming a completed production platform. The U.S. HVAC case also provides a bridge to Metaverse governance: it demonstrates how physical territory can first become machine-readable, then algorithmically mediated, and comparable to an electronic jurisdiction in which digital space, identity, activity, and time determine the applicable governance regime (Kostenko et al., 2022, 2024, 2025).",
+   "authors": [
+    "Kostiantyn Pavroz"
+   ],
+   "url": "https://doi.org/10.69635/mssl.2026.2.4.66",
+   "pdf_url": "https://sciformat.ca/journals/index.php/mssl/article/download/66/56",
+   "doi": "10.69635/mssl.2026.2.4.66",
+   "venue": "",
+   "source": "openalex",
+   "published": "2026-12-30",
+   "keyword_hits": 1,
+   "score": 2.0,
+   "relevant": false,
+   "reason": "仅提及point-in-polygon与生成式AI，属法规治理领域，对GeoSQL方法借鉴价值极低。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "构建跨辖区法规智能框架，结合点面判定、时序知识图谱与受限生成式AI。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.00689",
+   "title": "HELIOS: Hyperbolic Generalized Category Discovery for Remote Sensing",
+   "abstract": "Generalized Category Discovery (GCD) in remote sensing (RS) aims to classify known scene categories while clustering novel ones in partially labelled aerial imagery, where new land-use patterns continually emerge. Existing GCD methods embed features in Euclidean or spherical spaces, whose polynomial volume growth cannot accommodate the deep, exponentially branching hierarchies of RS scenes, causing visually similar categories to crowd together and novel classes to go undiscovered. We introduce HELIOS, the first hyperbolic GCD framework for remote sensing, which embeds features in a Poincaré ball whose exponential volume growth mirrors geographic taxonomies. Unlike prior hyperbolic GCD methods that use a single global curvature and treat all pseudo-labels equally, HELIOS introduces three components: (i) depth-adaptive per-level curvatures, learned via a Volume-Matching objective that allocates manifold capacity where the taxonomy branches most densely; (ii) evidential Busemann pseudo-labelling, which gates cluster assignments by Dirichlet uncertainty to suppress confirmation bias from ambiguous aerial categories; and (iii) Busemann ideal prototype anchoring, which assigns categories to distinct ideal boundary directions, guaranteeing angular separation between leaf classes while reserving the low-volume interior for novel classes. On AID, NWPU-RESISC45, and RSSDIVCS, HELIOS achieves state-of-the-art accuracy on both known and novel categories.",
+   "authors": [
+    "Sadia Hussain",
+    "Vaibhav Rathore",
+    "Divyam Gupta",
+    "Saurabh Prasad",
+    "Aleksandra Pizurica",
+    "Biplab Banerjee"
+   ],
+   "url": "https://arxiv.org/abs/2612.00689",
+   "pdf_url": "https://arxiv.org/pdf/2612.00689v1",
+   "doi": "",
+   "venue": "arXiv cs.CV",
+   "source": "arxiv",
+   "published": "2026-12-01",
+   "keyword_hits": 5,
+   "score": 1.5,
+   "relevant": false,
+   "reason": "纯遥感分类方法，不涉及LLM，与GeoSQL及地学代码生成无关。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "提出HELIOS双曲广义类别发现框架，用于遥感场景已知/新类分类。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "doi:10.21203/rs.3.rs-11799291/v1",
+   "title": "Physics-Informed Machine Learning Framework for Spatial Prediction of Maximum Earthquake Magnitude through Integration of Seismotectonic Constraints and Multisource Geoscience Data",
+   "abstract": "Accurate estimation of maximum earthquake magnitude is a fundamental component of seismic hazard assessment, particularly in intraplate regions where earthquake recurrence intervals may exceed instrumental observation periods. Conventional approaches based on empirical scaling relationships and earthquake catalogs provide essential constraints; however, they remain limited by incomplete fault characterization and short-term seismic records relative to long-term tectonic processes. Recent advances in machine learning (ML) offer new opportunities to integrate heterogeneous geoscientific datasets, but purely data-driven approaches often lack explicit physical constraints tied to earthquake-generation mechanisms. This study develops a physics-informed machine-learning framework to spatially predict maximum earthquake magnitude (Mmax) by integrating long-term seismotectonic information with short-term seismic observations. The proposed framework constructs physically constrained target variables through active fault segmentation, rupture-scaling relationships, and seismotectonic calibration. It combines them with multisource predictors, including fault characteristics, Bouguer gravity anomalies, geomorphometric parameters, remote-sensing indicators, and earthquake catalog-derived variables. We benchmarked 12 machine-learning algorithms, then developed a spatial stacking ensemble framework using block spatial cross-validation to reduce spatial dependency and improve prediction robustness. SHapley Additive exPlanations (SHAP) analysis and spatial uncertainty quantification further supported model interpretation and reliability assessment. The results demonstrate that tree-based ensemble models provide the most reliable performance for the structured geospatial dataset investigated in this study. At the same time, the stacking framework improves predictive stability and spatial generalization. SHAP analysis reveals the relative contributions of seismic, geological, and geophysical factors, highlighting the importance of integrating deep crustal and surface information for understanding the spatial distribution of maximum earthquake magnitude. The uncertainty analysis further identifies areas with higher and lower prediction confidence, providing additional information beyond deterministic magnitude estimation. The proposed framework offers a new approach to bridge geological time-scale processes and short-term seismic observations through explainable, uncertainty-aware machine learning. Rather than replacing conventional seismotectonic assessment, this methodology extends its capability by transforming geological knowledge into physically constrained predictive models, offering a transferable framework for earthquake potential assessment in complex intraplate environments.",
+   "authors": [
+    "Nghia Phan Trong Nguyen",
+    "Tran Van Phong",
+    "Thai Binh Pham",
+    "Hop Phong Lai",
+    "Nguyen Viet Thuan",
+    "Nguyễn Thị Hương",
+    "The Truyen Pham"
+   ],
+   "url": "https://doi.org/10.21203/rs.3.rs-11799291/v1",
+   "pdf_url": "https://www.researchsquare.com/article/rs-11799291/latest.pdf",
+   "doi": "10.21203/rs.3.rs-11799291/v1",
+   "venue": "Research Square",
+   "source": "openalex",
+   "published": "2026-11-30",
+   "keyword_hits": 4,
+   "score": 1.5,
+   "relevant": false,
+   "reason": "传统地学机器学习预测，不涉及LLM、SQL或代码生成，无关。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "用物理约束机器学习融合多源地学数据空间预测最大地震震级。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "doi:10.5281/zenodo.24455480",
+   "title": "AI Security and Trust: Securing Generative and Agentic AI Systems",
+   "abstract": "Artificial Intelligence has emerged as one of the most transformative technologies of the modern digital era, influencing industries, research, education, healthcare, finance, manufacturing, communication, and critical infrastructure. The rapid advancement of Machine Learning, Deep Learning, Generative Artificial Intelligence, Large Language Models (LLMs), and Agentic AI has introduced new opportunities for intelligent automation, autonomous decision-making, and data-driven innovation. However, these developments have also created complex security challenges involving data privacy, model integrity, adversarial manipulation, unauthorised access, misinformation, and the responsible use of autonomous systems. Establishing security, reliability, transparency, and trust has therefore become essential for the sustainable development and deployment of modern AI technologies. The book AI Security and Trust: Securing Generative and Agentic AI Systems is designed to provide a comprehensive understanding of the principles, technologies, vulnerabilities, and security mechanisms associated with contemporary artificial intelligence systems. It explores the relationship between artificial intelligence and cybersecurity, emphasising the importance of developing secure, reliable, privacy-preserving, and trustworthy intelligent applications. The book introduces fundamental concepts of AI, Machine Learning, Deep Learning, Generative AI, Natural Language Processing, Transformer Architectures, and Foundation Models, while establishing the essential cybersecurity principles of confidentiality, integrity, availability, risk management, AI safety, and responsible governance. The first unit, Foundations of Artificial Intelligence, Cybersecurity and Trust, introduces the evolution, scope, and applications of artificial intelligence, together with the fundamentals of Machine Learning and Deep Learning. It examines Generative AI, Large Language Models, Natural Language Processing, Transformers, and Foundation Models. The unit also explains cybersecurity principles, information security requirements, AI safety, reliability, trustworthiness, fairness, transparency, accountability, and human oversight. The second unit, Generative AI Security and Large Language Model Vulnerabilities, focuses on the security challenges associated with generative intelligent systems. It discusses the architecture and working principles of Generative AI, security risks in Large Language Models, direct and indirect prompt injection attacks, jailbreaking techniques, and safety guardrail bypass mechanisms. It further examines data poisoning, training data manipulation, model extraction, model theft, intellectual property risks, sensitive information disclosure, privacy leakage, hallucinations, misinformation, and reliability challenges. The third unit, Agentic AI Security and Autonomous System Protection, explores the emerging field of autonomous intelligent agents capable of reasoning, planning, interacting with external tools, maintaining memory, and executing tasks. It examines agent architectures, decision-making processes, tool utilisation, autonomous execution risks, function-calling vulnerabilities, agent identity, authentication, and authorisation. The unit also addresses memory poisoning, context manipulation, persistent threats, multi-agent system security, inter-agent trust, human-in-the-loop control, and safe execution mechanisms. The fourth unit, Adaptive Defense and Intelligent Infrastructure Security, presents advanced approaches to strengthening cybersecurity through adaptive and intelligent technologies. It covers self-learning cyber defence architectures, reinforcement learning for autonomous cyber defence, security orchestration, automation, and automated incident response. Additional topics include cyber deception, honeypots, honeynets, moving target defence, Zero Trust Architecture, AI-driven identity security, cloud-native security, container and Kubernetes protection, and security challenges associated with IoT, edge computing, 5G/6G networks, cyber-physical systems, smart grids, industrial control systems, smart cities, and critical infrastructure. The fifth unit, Secure AI Engineering, Privacy and Trustworthy AI Architecture, focuses on the development and governance of secure artificial intelligence applications. It discusses the secure AI system development lifecycle, privacy-preserving Machine Learning, data protection, federated learning, secure collaborative AI, differential privacy, encryption, and confidential computing. It further examines secure Retrieval-Augmented Generation (RAG) architectures, knowledge base protection, AI guardrails, content filtering, policy enforcement, Explainable AI, model interpretability, transparency, monitoring, logging, incident response, and continuous AI governance. This book is intended for undergraduate and postgraduate students, research scholars, faculty members, cybersecurity professionals, AI developers, system architects, and technology practitioners seeking to understand the security and trust requirements of modern intelligent systems. The structured presentation of concepts across five units provides a foundation for academic learning, research exploration, professional development, and practical understanding of emerging AI security challenges. The overall objective of this book is to develop a comprehensive understanding of how artificial intelligence systems can be designed, implemented, evaluated, and governed securely. By connecting AI innovation with cybersecurity engineering, privacy protection, adaptive defence, and responsible governance, this book aims to encourage the development of intelligent systems that are not only powerful and efficient but also secure, transparent, accountable, and trustworthy. We sincerely hope that this book serves as a valuable academic and professional reference for readers and contributes to the advancement of research, education, and practical innovation in Artificial Intelligence, Cybersecurity, Generative AI, and Agentic AI Security.",
+   "authors": [
+    "Kuladeep Sandra Koppuravuari Gurnadha Gupta"
+   ],
+   "url": "https://doi.org/10.5281/zenodo.24455480",
+   "pdf_url": "https://zenodo.org/records/24455481/files/Final-Print-AI%20Security%20and%20Trust%20Securing%20Generative%20and%20Agentic%20AI%20Systems.pdf",
+   "doi": "10.5281/zenodo.24455480",
+   "venue": "Zenodo (CERN European Organization for Nuclear Research)",
+   "source": "openalex",
+   "published": "2026-12-15",
+   "keyword_hits": 16,
+   "score": 1.0,
+   "relevant": false,
+   "reason": "与GIS、空间SQL、地学代码生成均无关，属通用AI安全综述，无可借鉴方法。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "一本关于生成式AI与智能体AI系统安全与信任的教材，涵盖LLM漏洞与治理。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.02118",
+   "title": "In-Context Calibration of AI-Generated Radio Maps from Sparse Measurements",
+   "abstract": "Radio maps support coverage planning and real-time network operation. While ray tracing yields site-specific radio maps at a high computational cost, learned models of ray tracing generate a radio map from environmental input in milliseconds. However, since they are typically trained on simulated data, such models inherit the simulation-to-reality bias of the ray tracer. Field measurements show that this bias is not a constant offset, as assumed in prior art, but a spatially correlated field. This paper therefore presents ICC-AIRMap, a location-aware, in-context calibration (ICC) scheme that corrects AI-generated radio maps from a few field measurements. Two realizations are developed: ICC-AIRMap-GP models the residual as a location-dependent Gaussian-process (GP) field, and ICC-AIRMap-CA applies cross-attention (CA) to the measurements as context tokens, learning the correction across deployments. The proposed methods are evaluated on a large-scale ray-traced dataset and a field-measurement campaign. On held-out data, both calibrations improve on the global affine correction with complementary strengths: ICC-AIRMap-GP reduces the interpolation error by up to 47% on a campus and 54% in an urban canyon, while ICC-AIRMap-CA attains the lowest extrapolation error on the campus at most measurement budgets, with prediction intervals at their nominal coverage. ICC-AIRMap-CA calibrates a map in less than 60 ms, up to 21 times faster than ICC-AIRMap-GP. A prior generated at 5.9 GHz is further calibrated across eight carriers between 690 MHz and 5.9 GHz without regeneration or retraining.",
+   "authors": [
+    "Zhicheng Qiu",
+    "Ruisi He",
+    "Petar Popovski",
+    "Osvaldo Simeone"
+   ],
+   "url": "https://arxiv.org/abs/2612.02118",
+   "pdf_url": "https://arxiv.org/pdf/2612.02118v1",
+   "doi": "",
+   "venue": "arXiv eess.SP",
+   "source": "arxiv",
+   "published": "2026-12-01",
+   "keyword_hits": 15,
+   "score": 1.0,
+   "relevant": false,
+   "reason": "无线电地图非地理空间SQL或地学代码生成，与GeoSQL及LLM4GIS核心方向无关。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "用上下文校准方法修正AI生成的无线电地图，使其贴合稀疏实测数据。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.00927",
+   "title": "Detect Then Refine: Image-Derived Geometry for LiDAR Map Updating",
+   "abstract": "City-scale LiDAR point-cloud maps are widely deployed in autonomous driving and urban planning, yet they decay as the world changes. Buildings are constructed, demolished, or remodeled. Keeping them current by re-surveying with LiDAR is accurate but costly, and thus updates occur only at low frequency. Cameras offer a complementary, high-frequency signal: 2D images are cheap and ubiquitous, and feed-forward image-to-3D predictors have advanced rapidly, making image-derived geometry an increasingly viable proxy for LiDAR, though still a noisier one. We frame camera-driven map maintenance as coupled change detection and change-object refinement, which raises an ordering question: refine image-derived points to LiDAR-grade quality and then detect change, or detect change first and refine the changed region only? We first characterize the gap between image-derived and LiDAR geometry, separating absolute pose error from relative shape error, and show that refinement is needed for existing image-derived geometry methods. We then compare optimization-based and learned refinement of the change-object points isolated by 3D change detection. We present the first systematic evaluation of image-derived geometry for LiDAR map updating, benchmarking on the SceneEditedV2 dataset, where our refinement reduces both $P_{95}$ absolute error and relative shape error on VGGT-derived geometry from 1.521\\,m to 1.231\\,m and from 0.530\\,m to 0.313\\,m, respectively. Our source code is available at: https://github.com/ChadLin9596/SceneUpdate-Detect-Then-Refine.",
+   "authors": [
+    "Chad Lin",
+    "Tat-Jun Chin",
+    "Sourav Garg",
+    "Feras Dayoub"
+   ],
+   "url": "https://arxiv.org/abs/2612.00927",
+   "pdf_url": "https://arxiv.org/pdf/2612.00927v1",
+   "doi": "",
+   "venue": "arXiv cs.CV",
+   "source": "arxiv",
+   "published": "2026-12-01",
+   "keyword_hits": 7,
+   "score": 1.0,
+   "relevant": false,
+   "reason": "纯CV/三维几何地图更新，无LLM与SQL成分，与研究方向无关。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "用图像派生几何先检测变化再精化，实现LiDAR点云地图更新。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.01965",
+   "title": "Boxes or Features? Heterogeneous Collaborative Perception with a Partner That Trains Only on Its Own Data",
+   "abstract": "In heterogeneous collaborative perception, a new agent (the partner) often joins a receiving vehicle (the ego) with only its own training data, because the two rarely record data together. We measure what the partner then adds to the ego's detections, splitting the vehicles by which agent sees them. On V2X-Real, late fusion, where the partner sends its detected boxes, scores at least as high as mainstream feature-level methods in full-range average precision (AP) in most agent pairs. On the vehicles that only the partner sees, the feature-level methods retain less than half of the partner's own AP, and late fusion retains about nine tenths; late fusion again retains more on UrbanIng-V2X. On the vehicles that both agents see, no feature-level method beats a LiDAR ego on its own. Late fusion pays with the partner's false positives on the vehicles that only the ego sees. We trace what the feature-level methods lose to two steps at the ego that the partner's own training never covers: the ego moves the partner's features onto its own grid, where they still describe boxes along the partner's axes, and its fusion network ranks the partner's true detections below false positives elsewhere. New methods should at least match late fusion over the full range and on the vehicles that the partner sees.",
+   "authors": [
+    "Kang Yang",
+    "Deying Li",
+    "Yongcai Wang"
+   ],
+   "url": "https://arxiv.org/abs/2612.01965",
+   "pdf_url": "https://arxiv.org/pdf/2612.01965v1",
+   "doi": "",
+   "venue": "arXiv cs.CV",
+   "source": "arxiv",
+   "published": "2026-12-01",
+   "keyword_hits": 5,
+   "score": 1.0,
+   "relevant": false,
+   "reason": "自动驾驶协同感知CV论文，与GIS、LLM、SQL均无关。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "比较异构协同感知中框级与特征级融合，分析伙伴仅自训数据时的增益。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.02047",
+   "title": "ReliableSAM-RS: Learning When and How to Repair Remote Sensing Masks",
+   "abstract": "Bounding-box prompts enable Segment Anything Models to generate instance masks in remote sensing images, yet these masks often contain incomplete interiors, merged regions, and excess foreground along boundaries. Reliable correction requires both locating spatial errors and deciding whether a proposed edit improves the current mask. We present ReliableSAM-RS, a framework for diagnosis, refinement, and selection built on frozen SAM2.1 with 1.46M trainable parameters. A hierarchical reliability estimator assesses instance-level quality and predicts spatial errors. Guided by this evidence, a directional refiner generates gated additions and removals in mask logits. An action-value selector then compares six candidate masks through predicted gain quantiles and degradation probabilities. Across iSAID, NWPU VHR-10, and two WHU-Mix test sets, ReliableSAM-RS improves mean instance IoU by 3.6% to 9.7% relative to SAM2 using identical ground-truth box prompts. With boxes from the DINO and YOLO26m object detectors, refinement increases the cascaded system's mask AP for both detectors on all four evaluation sets. Fixed-candidate experiments show that the learned refiner achieves a larger mean gain than oracle selection among five SAM-only masks. In GT-box ROI evaluations, risk-aware selection reduces degradation rates by more than 50% compared with unconditional refinement while retaining at least 92.3% of its mean gain. These results establish diagnosis, directional correction, and candidate-relative selection as complementary components for improving remote sensing instance masks.",
+   "authors": [
+    "Youlin Li",
+    "Hongjie He",
+    "Yu Li",
+    "Tianlong Liang",
+    "Jingyu Zhao",
+    "Jonathan Li"
+   ],
+   "url": "https://arxiv.org/abs/2612.02047",
+   "pdf_url": "https://arxiv.org/pdf/2612.02047v1",
+   "doi": "",
+   "venue": "arXiv cs.CV",
+   "source": "arxiv",
+   "published": "2026-12-01",
+   "keyword_hits": 4,
+   "score": 1.0,
+   "relevant": false,
+   "reason": "纯遥感分割修复，不涉及LLM或代码生成，与研究方向无关。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "ReliableSAM-RS在冻结SAM基础上诊断并修复遥感实例掩码。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.01662",
+   "title": "Evaluating Super-Resolution Models for Real-World Sentinel-2 Applications: A Case Study",
+   "abstract": "High-resolution Earth observation data are crucial for applications such as agriculture, urban planning, and environmental monitoring. Although commercial satellites provide sub-meter imagery, open-access alternatives like Sentinel-2 are limited to resolutions around 10m ground sampling distance, which is insufficient for many tasks. In this work, we investigate image super-resolution as a method to bridge this gap, enhancing downstream performance on freely available satellite data. We leverage two 16-bit single-band datasets, consisting of Sentinel-2 (20m to 10m) and VENuS (10m to 5m) images, to train and benchmark state-of-the-art SR methods, including transformer- and diffusion-based approaches, across multiple dataset mixes. These models are evaluated quantitatively using reference-based metrics (PSNR, SSIM) using ground-truth and no-reference scores (FID, NIQE) for native upscaling from 20m to 10m and 10m to 5m. We observe that different SR architectures present trade-offs between standard quantitative metrics and perceptual image quality. We further assess their impact on a practical downstream task: field boundary detection from Sentinel-2 imagery. Our experiments demonstrate that SR pre-processing improves quantitative fidelity and downstream task performance, enabling low-resolution satellites to compete more effectively with commercial imagery.",
+   "authors": [
+    "Ron Mühlhaus",
+    "Sandeep Kumar Jangir",
+    "Cecilia Curreli",
+    "Paul Karlshöfer",
+    "Daniel Cremers"
+   ],
+   "url": "https://arxiv.org/abs/2612.01662",
+   "pdf_url": "https://arxiv.org/pdf/2612.01662v1",
+   "doi": "10.5194/isprs-annals-XI-3-2026-215-2026",
+   "venue": "arXiv cs.CV",
+   "source": "arxiv",
+   "published": "2026-12-01",
+   "keyword_hits": 3,
+   "score": 1.0,
+   "relevant": false,
+   "reason": "纯遥感超分辨率研究，与LLM4GIS及GeoSQL无关。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "评测多种超分辨率模型在Sentinel-2真实应用及田块边界检测上的效果。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.00313",
+   "title": "Detecting Prescribed Fire with AlphaEarth Foundations Embeddings",
+   "abstract": "Although wildfire activity is extensively mapped, prescribed fire is generally less comprehensively documented despite its importance for land management. We use AlphaEarth Foundations (AEF) embeddings, compact learned representations that integrate multiple remote-sensing signals, to distinguish prescribed fire from broader patterns of landscape change. Simple comparisons of AEF embeddings, such as measuring the magnitude of change between time points, can reveal that a landscape has changed but not necessarily what kind of change occurred. We evaluate whether models trained on labeled examples of prescribed fire can isolate fire-related signals from the broader space of landscape change captured by AEF embeddings. Random Forest, TabPFN, Temporal Convolutional Network (TCN), and Transformer models were trained on annual 10 m AEF embeddings from 2017-2024 across seven sites and compared with a cosine-similarity change-magnitude baseline. Supervised models outperformed the baseline at every site, with the strongest models achieving balanced accuracies of up to 0.94, although performance varied across sites and architectures. Feature-importance analysis further showed that the embedding dimensions driving predictions differed across sites, suggesting that the models learned partly site-specific fire signatures rather than a single transferable fire signal. These results demonstrate that labeled examples can help models recover fire-specific signals from AEF representations. With further validation across sites and processes, this framework could support other change-attribution tasks, including disturbance monitoring, recovery mapping, and land-cover conversion.",
+   "authors": [
+    "Zachary Crennen",
+    "Patrick N. Hadinata",
+    "Adam Atchley",
+    "Michael Gallagher",
+    "Rodman Linn"
+   ],
+   "url": "https://arxiv.org/abs/2612.00313",
+   "pdf_url": "https://arxiv.org/pdf/2612.00313v1",
+   "doi": "",
+   "venue": "arXiv cs.CV",
+   "source": "arxiv",
+   "published": "2026-11-30",
+   "keyword_hits": 3,
+   "score": 1.0,
+   "relevant": false,
+   "reason": "纯遥感变化检测，不涉及LLM、代码生成或空间SQL，与GeoSQL无关。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "用AlphaEarth嵌入训练模型区分计划烧除与一般地表变化。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.00052",
+   "title": "Which Floods Should We Label? Environment-Aware Event Selection for Data-Efficient Flood Mapping",
+   "abstract": "Expert flood labels are commissioned one disaster at a time, so the choice of which events to annotate is an upstream data-curation decision. Using the 11 hand-labeled events of Sen1Floods11 with a fixed segmentation protocol and leave-one-event-out evaluation, we first measure a large cross-event transfer gap of 0.198 water IoU and show that most of the remaining variation is set by intrinsic target-event difficulty, which bounds what any selection rule can achieve. Within that bound, we represent each candidate event by environmental descriptors computable before annotation and select subsets by core-set coverage. At tight budgets this improves the cost-accuracy frontier: +0.047 water IoU over continental stratification, 10 of 11 held-out events improved (permutation p = 0.032). Training every possible two-event subset shows that this baseline is weak: it falls at the 17th percentile of all pairs, while our selection rules fall between the 50th and 63rd. In this pool our selection also matches the strongest accuracy baseline with 45% fewer labeled chips; because the rule never sees chip counts, this saving is a property of the pool rather than a guarantee. Under matched chip budgets the advantage stays positive but is unresolved at eleven events. Image-only SAR representations behave similarly, suggesting a broader lesson: represent candidate events before annotation, because geographic spread is a poor proxy for useful diversity.",
+   "authors": [
+    "Shammo Biswas",
+    "Md. Fahmid-Ul-Alam Juboraj",
+    "Md. Golam Rabiul Alam",
+    "Md. Ashraful Alam"
+   ],
+   "url": "https://arxiv.org/abs/2612.00052",
+   "pdf_url": "https://arxiv.org/pdf/2612.00052v1",
+   "doi": "",
+   "venue": "arXiv cs.CV",
+   "source": "arxiv",
+   "published": "2026-11-29",
+   "keyword_hits": 3,
+   "score": 1.0,
+   "relevant": false,
+   "reason": "遥感分割与数据标注选择，无LLM与SQL内容，借鉴价值极低。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "研究洪水制图标注事件选择策略以提升数据效率。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.00233",
+   "title": "Visualizing distributions of vehicle trajectories through naturalistic environments",
+   "abstract": "Distributions of vehicle trajectories through mixed urban/rural environments are challenging to visualize for a number of reasons. To assess which candidate visualizations of trajectories might support better task performance across the course of practice, we conducted two online experiments with human participants. In each experiment, participants completed a trajectory interception task in one of five possible visualization conditions. In the first experiment (N=256), after substantial improvements in task performance due to practice, the spaghetti plot and density contour plot slightly out-performed two visualizations that showed a single most likely trajectory, with all four far out-performing a visualization that showed only the start- and end-points for each trajectory. Experiment 2 (N=250) used a more complex version of the task, with results indicating that the spaghetti and density contour visualizations substantially out-performed the others. Taken together, these findings illustrate the advantages of visualizations that explicitly represent the distribution of trajectories, rather than showing only a single most likely trajectory. The surprisingly similar performance of the spaghetti and density contour visualizations following practice suggest that performance differences among distributional displays might be short-lived when participants have the opportunity to learn from iterated task performance with feedback.",
+   "authors": [
+    "Benjamin T. Files",
+    "Laura R. Marusich",
+    "Mark S. Dennison"
+   ],
+   "url": "https://arxiv.org/abs/2612.00233",
+   "pdf_url": "https://arxiv.org/pdf/2612.00233v1",
+   "doi": "",
+   "venue": "arXiv cs.HC",
+   "source": "arxiv",
+   "published": "2026-11-30",
+   "keyword_hits": 1,
+   "score": 1.0,
+   "relevant": false,
+   "reason": "轨迹可视化人因实验，不涉及LLM或代码生成，与研究方向无关。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "通过用户实验比较车辆轨迹分布的可视化方式效果。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2611.39665",
+   "title": "TwinScape-GS: Virtual Flyovers for City-Scale Surface Reconstruction",
+   "abstract": "Recent Gaussian Splatting-based methods have achieved high-fidelity novel view synthesis in city-scale scenes. However, recovering geometrically complete and accurate surfaces remains challenging because aerial captures are locally sparse despite being globally dense. Planned trajectories usually allow aerial capture of many local surfaces from only a limited range of directions, with insufficient constraints for reliable triangulation. Existing city-scale methods derive geometry from the captured views only; hence, their accuracy is limited by the original viewing configuration. We present TwinScape-GS, a 2D Gaussian Splatting (2DGS)-based method that reconstructs high-quality city-scale surfaces through virtual flyovers. By planning virtual cameras, TwinScape-GS combines the novel view synthesis of Gaussian Splatting with the strong prior of a stereo model to recover poorly constrained surfaces from new viewing configurations. We first design a disparity-based stereo pairing scheme to build a 2DGS city proxy from the capture alone. Over this proxy, we propose a multi-view consistency-guided virtual flyover planner that allocates virtual stereo views to the surfaces that are poorly reconstructed. Experiments on large-scale urban datasets GauU-Scene and MatrixCity demonstrate that TwinScape-GS achieves superior reconstruction performance compared to state-of-the-art approaches. We will release code, weights, and results.",
+   "authors": [
+    "Tengkai Wang",
+    "Daochang Liu",
+    "Saeed Anwar",
+    "Ajmal Saeed Mian"
+   ],
+   "url": "https://arxiv.org/abs/2611.39665",
+   "pdf_url": "https://arxiv.org/pdf/2611.39665v1",
+   "doi": "",
+   "venue": "arXiv cs.CV",
+   "source": "arxiv",
+   "published": "2026-11-29",
+   "keyword_hits": 1,
+   "score": 1.0,
+   "relevant": false,
+   "reason": "纯三维重建/新视角合成，不涉及LLM、代码生成或空间SQL，与GeoSQL无关。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "提出基于2D高斯泼溅的城市级表面重建方法，通过虚拟航拍视角提升几何精度。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "doi:10.32604/cmc.2026.088027",
+   "title": "Intelligent Large-Scale IoT: A Survey on Architectures, Learning, and Autonomous Decision-Making",
+   "abstract": "The rapid emergence of large-scale Internet of Things (IoT) systems leads to massive heterogeneous data generation, which raises significant challenges in scalability, semantic interoperability, security, and autonomous decision-making. Existing state-of-the-art surveys primarily focus on individual technologies such as Deep Learning (DL), Federated Learning (FL), or IoT security, in isolation, providing limited insight into their integration for realizing intelligent IoT ecosystems. To address this gap, this survey presents a comprehensive data-to-decision framework that encompasses the entire intelligent IoT pipeline, including data acquisition, communication architectures, distributed intelligence, semantic interoperability, security, and autonomous decision-making. Specifically, this survey includes both centralized and distributed intelligence paradigms, including DL, FL, and Automated Machine Learning (AutoML), together with semantic interoperability methods based on knowledge graphs and learning-based security mechanisms. Additionally, we investigate intelligent decision-making approaches, with particular emphasis on Reinforcement Learning (RL) and multi-agent systems for enabling autonomous IoT operations. A systematic analysis of existing approaches is provided, highlighting their strengths, limitations, and integration challenges. Finally, we identify key research gaps and outline promising future directions, including foundation models, edge-native generative artificial intelligence, digital twins, continual learning, and trustworthy autonomous IoT systems.",
+   "authors": [
+    "Ateeq Ur Rehman",
+    "Gayathre Vaidyanathan",
+    "Kirubavathi Ganapathiyappan"
+   ],
+   "url": "https://doi.org/10.32604/cmc.2026.088027",
+   "pdf_url": "https://www.techscience.com/files/onlinefirst/2026/10.13/TSP_CMC_88027/TSP_CMC_88027.pdf",
+   "doi": "10.32604/cmc.2026.088027",
+   "venue": "Computers, materials & continua/Computers, materials & continua (Print)",
+   "source": "openalex",
+   "published": "2027-01-01",
+   "keyword_hits": 1,
+   "score": 1.0,
+   "relevant": false,
+   "reason": "IoT综述，虽提及多智能体与基础模型，但无地理空间或SQL/代码生成内容。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "综述大规模智能物联网架构、学习与自主决策，涵盖联邦学习与多智能体。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "doi:10.1145/3801927.3858642",
+   "title": "Aceso: Latency-Aware Geo-Distribution of Microservices for Cost-Effective Carbon Reduction",
+   "abstract": "Microservices are a dominant architecture in cloud computing, offering scalability and modularity, but also posing complex deployment challenges. As data centers contribute significantly to global carbon emissions, carbon-aware scheduling is a promising mitigation strategy. However, most existing solutions target batch, HPC, or serverless workloads and assume global-scale infrastructure. Such an assumption does not hold for many regional small to medium-sized enterprises (SMEs) with microservice applications, due to geographic, cost, and data sovereignty constraints. In this paper, we present Aceso, an Adaptive Carbon- and Efficiency-aware placement for microservices that considers carbon, cost, and latency constraints. Aceso dynamically places microservices across geographically constrained regions using a scalable optimization with insight-based search space pruning techniques. Evaluation on a real-world deployment shows that Aceso adapts to real-time changes in workload and carbon intensity and reduces carbon emissions by up to 37.4% and operational cost by up to 3.36%, on average across days, compared to a static deployment within a single country, while maintaining the application's latency targets. In this way, Aceso enables carbon- and cost-aware microservice deployment for latency-sensitive applications in regionally limited infrastructures.",
+   "authors": [
+    "Georgia Christofidi",
+    "Francisco Álvarez-Terribas",
+    "Ioannis Roumpos",
+    "Nicolas Kourtellis",
+    "Jesús Omaña Iglesias",
+    "Thaleia Dimitra Doudali"
+   ],
+   "url": "https://doi.org/10.1145/3801927.3858642",
+   "pdf_url": "",
+   "doi": "10.1145/3801927.3858642",
+   "venue": "International Middleware Conference",
+   "source": "openalex",
+   "published": "2026-12-13",
+   "keyword_hits": 2,
+   "score": 0.0,
+   "relevant": false,
+   "reason": "云计算调度优化，仅含地理分布概念，与LLM4GIS完全无关。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "面向微服务的碳感知地理分布部署优化系统。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.01265",
+   "title": "Liquid Reinforcement Learning-Based Beamtracking in RIS-empowered Wireless Networks",
+   "abstract": "The temporal, non-stationary nature of mobile wireless channels, constrained by energy and latency requirements RIS controllers, constitute a paradigm shift from conventional artificial neural networks towards brain-inspired models that natively process time-varying signals. In this paper, we leverage liquid neural networks (LNNs) and spiking neural networks (SNNs) to establish a reinforcement learning (RL) framework that performs predictive beam tracking of reconfigurable intelligent surfaces (RISs) in dynamic wireless environments. The proposed framework formulates RIS phase adaptation as onestep-ahead predictive control, in which the actor observes only the recent trajectory of a mobile user and is scored at the position the user reaches next. A systematic and fair evaluation methodology is established based on ray-tracing end-to-end simulation of a dynamic urban environment. The comparative analysis isolates the impact of LNN, SNN and conventional artificial neural network (ANN) actors under identical environments, critics, and training algorithms. The results reveal that the discrete spiking behavior of SNNs and the feed-forward ANN baseline fall short of the continuous-time dynamics of LNNs, which consistently achieve higher coverage robustness in combination with higher data rate compared to their SNN and ANN counterparts.",
+   "authors": [
+    "Vasileios Kouvakis",
+    "Stylianos E. Trevlakis",
+    "Athanasios Chrysologou",
+    "Theodoros A. Tsiftsis",
+    "Alexandros-Apostolos A. Boulogeorgos"
+   ],
+   "url": "https://arxiv.org/abs/2612.01265",
+   "pdf_url": "https://arxiv.org/pdf/2612.01265v1",
+   "doi": "",
+   "venue": "arXiv eess.SY",
+   "source": "arxiv",
+   "published": "2026-12-01",
+   "keyword_hits": 1,
+   "score": 0.0,
+   "relevant": false,
+   "reason": "无线通信领域，与地理信息、LLM、SQL均无关。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "用液态神经网络强化学习实现RIS网络波束跟踪。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2611.39152",
+   "title": "Human Teleoperation for Tele-Ultrasound with Mobile Augmented Reality",
+   "abstract": "Access to diagnostic ultrasound remains limited in remote communities where geographical isolation restricts sonographer availability. Human Teleoperation enables sonographers to remotely guide novices wearing mixed-reality headsets to align a physical probe with a virtual probe. However, headset cost limits accessibility, motivating a smartphone-based version. To compensate for missing stereoscopic depth on smartphones, we evaluated visual cues and probe representations. In a study comparing cues, a colour cue most improved positional accuracy, while directional arrows and coordinate axes most improved alignment success. We then compared mobile configurations combining the colour and axes cues against the headset during a simulated scan. Configurations where novices aligned a virtual copy of their probe performed comparably to the headset in alignment error, usability, and image quality, whereas aligning the physical probe reduced usability and image quality. Visual cues and virtual tool representations may therefore make smartphones a viable, lower-cost alternative to headsets for tele-ultrasound.",
+   "authors": [
+    "Elizabeth Klosa",
+    "Inzaghi Moniaga",
+    "Victoria Lessoway",
+    "Jessica Li",
+    "David Black",
+    "Septimiu Salcudean"
+   ],
+   "url": "https://arxiv.org/abs/2611.39152",
+   "pdf_url": "https://arxiv.org/pdf/2611.39152v1",
+   "doi": "",
+   "venue": "arXiv cs.HC",
+   "source": "arxiv",
+   "published": "2026-11-28",
+   "keyword_hits": 1,
+   "score": 0.0,
+   "relevant": false,
+   "reason": "远程医疗人机交互研究，与LLM4GIS、Text-to-SQL、地学代码生成均无关。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "研究用手机AR远程指导超声探头对齐，比较视觉提示与虚拟探头表示的效果。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "doi:10.3390/jcp6060212",
+   "title": "Patient Data Security in Cloud-Based Healthcare: A Systematic Literature Review and Conceptual Security Architecture",
+   "abstract": "Cloud computing is increasingly integrated into eHealth systems for storing, processing, and sharing sensitive patient data, but its adoption continues to raise security, privacy, regulatory, and shared-responsibility challenges. This study analyzes patient data protection in cloud-based healthcare, focusing on responsibility sharing, security mechanisms across cloud service layers, emerging protection strategies, and implementation challenges. Following the Preferred Reporting Items for Systematic Reviews and Meta-Analyses (PRISMA) 2020 guidelines, PubMed, IEEE Xplore, SpringerLink, and Google Scholar were last searched in June 2026 for publications issued between January 2019 and June 2026. Eligible sources were English-language full-text publications addressing security or privacy in cloud-based healthcare and meeting predefined quality criteria; pre-2019, low-quality, editorial/opinion, and methodologically insufficient publications were excluded. Methodological quality and potential bias were assessed using a modified 10-point appraisal tool. Of 847 records identified, 82 studies met the eligibility and quality criteria, with substantial inter-reviewer agreement (Cohen’s kappa = 0.82). Due to heterogeneity, thematic and descriptive synthesis was performed. Four main barriers were identified: incompatibility with hospital information technology (IT) infrastructures, high computational and energy costs, regulatory fragmentation, and insufficient clinical validation. Theoretical frameworks represented 32% (n = 26) of the reviewed research outputs, while limited clinical or empirical validation remained a recurring limitation. No single mechanism provided comprehensive protection. Therefore, an integrated framework combining blockchain, artificial intelligence (AI)-based intrusion detection, encryption, and identity and access management is proposed. The review was not registered and received no external funding.",
+   "authors": [
+    "Yassine Znagui",
+    "Abdelilah Chahid",
+    "Sara Ouahabi",
+    "Kamal El Guemmat"
+   ],
+   "url": "https://doi.org/10.3390/jcp6060212",
+   "pdf_url": "https://www.mdpi.com/2624-800X/6/6/212/pdf",
+   "doi": "10.3390/jcp6060212",
+   "venue": "Journal of Cybersecurity and Privacy",
+   "source": "openalex",
+   "published": "2026-12-01",
+   "keyword_hits": 1,
+   "score": 0.0,
+   "relevant": false,
+   "reason": "医疗数据安全综述，与地理空间、LLM代码生成、SQL生成无任何交集。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "系统综述云医疗中患者数据安全机制并提出整合安全架构。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "doi:10.21279/1454-864x-26-i1-024",
+   "title": "Modeling and simulation methods used in the maritime industry: evolution, applications and future perspectives",
+   "abstract": "Modeling and simulation (M&S) techniques have evolved from optional engineering tools to indispensable pillars of modern maritime practice. This article presents a comprehensive systematic review of the most important modeling and simulation methodologies applied to maritime industry processes, including workflows for ship design, shipyard fabrication and construction, port and terminal operations, vessel traffic management, maintenance scheduling, supply chain logistics, and risk management procedures. The study demonstrates that M&S techniques enable safer, more efficient, and more environmentally sustainable operations, validated by scientific standards. The COVID-19 pandemic served as a critical catalyst, consolidating the strategic value of M&S as a central component of maritime resilience and innovation. This research traces the evolution of M&S adoption from 2010 to 2025, identifying four dominant research directions: maritime simulators, computational fluid dynamics (CFD)/finite element analysis (FEA), digital twins, and artificial intelligence-based methods. The analysis reveals that while traditional approaches dominated the 2010-2020 period, emerging technologies—particularly digital twins and AI-based methods—have accelerated exponentially since 2020, reflecting the maritime industry's accelerated digitalization. Forward projections through 2035 indicate that AI-based methodologies will experience the highest growth rate at approximately 329%, followed by digital twins at 147%, underscoring the fundamental transformation of maritime research and practice. The integration of these advanced modeling approaches offers optimal equilibrium between physical precision and computational efficiency for addressing complex maritime challenges.",
+   "authors": [
+    "George-Cosmin Partene"
+   ],
+   "url": "https://doi.org/10.21279/1454-864x-26-i1-024",
+   "pdf_url": "https://doi.org/10.21279/1454-864x-26-i1-024",
+   "doi": "10.21279/1454-864x-26-i1-024",
+   "venue": "Scientific Bulletin of Naval Academy",
+   "source": "openalex",
+   "published": "2026-12-15",
+   "keyword_hits": 1,
+   "score": 0.0,
+   "relevant": false,
+   "reason": "海事建模仿真综述，不涉及LLM4GIS或空间SQL，与研究方向无关。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "综述海事行业建模与仿真方法演进，指出数字孪生与AI方法增长最快。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "doi:10.5267/j.ijdns.2026.12",
+   "title": "Bridging the intention–behavior gap in psychologically informed musculoskeletal rehabilitation: A con-vergent mixed-methods investigation and the triadic care model",
+   "abstract": "While clinical guidelines strongly endorse psychologically informed physiotherapy (PIP) and cognitive-behavioral techniques (CBT) for musculoskeletal pain, routine clinical uptake remains inconsistent. Most implementation research describes clinician attitudes without modeling the cognitive and systemic mechanisms that impede translation into daily practice. This study investigates the \"intention-behavior gap\" in psychologically informed musculoskeletal rehabilitation among Iranian physiotherapists using the COM-B (Capability, Opportunity, and Motivation -Behavior) framework and introduces the Triadic Care Model as an operational solution.A convergent mixed-methods design (QUAN + QUAL) compliant with the Good Reporting of A Mixed Methods Study (GRAMMS) guidelines was conducted between 2023 and 2024. The quantitative phase surveyed 450 licensed physiotherapists using the validated Psychological Practice and Skills Tool (PPST). Structural Equation Modeling (SEM) tested hypothesized paths linking psychological self-efficacy, systemic barriers, postgraduate education, and clinical utilization. The qualitative phase comprised semi-structured, in-depth interviews with 20 practicing physiotherapists analyzed via reflexive thematic analysis. Quantitative and qualitative findings were integrated via a joint display matrix.A pronounced intention-behavior gap was identified: 78.2% (n=352) of clinicians strongly endorsed the bio psychosocial model, yet only 24.4% (n=110) routinely implemented psychological techniques.SEM demonstrated excellent fit (χ2/df=2.15,CFI=.96,TLI=.95,RMSEA=.048[90% CI: .041-.055],SRMR=.042).Psychological self-efficacy directly predicted technique utilization (β=.41, p<.001), while postgraduate training indirectly enhanced utilization via self-efficacy (β=.34, p<.001). Systemic barriers exerted a potent negative direct effect on implementation (β=-.46,p<.001).Qualitative synthesis revealed four systemic-cognitive impediments: (1) The Reimbursement Trap and Tariff Disincentives, (2) Sociocultural Stigmatization and Somatic Fixation, (3) Referral Anxiety and Boundary Ambiguity, and (4) Didactic versus Experiential Pedagogical Deficits. Physiotherapists experience high motivational readiness but severe capability and opportunity deficits. Bridging this gap requires moving beyond generic bio psychosocial advocacy toward structural reimbursement reform, experiential micro-skills training, and the adoption of the Triadic Care Model, a structured interprofessional framework linking the physiotherapist, clinical psychologist, and patient through a warm-referral pathway.",
+   "authors": [
+    "Atena Mahmoudi"
+   ],
+   "url": "https://doi.org/10.5267/j.ijdns.2026.12",
+   "pdf_url": "https://doi.org/10.5267/j.ijdns.2026.12",
+   "doi": "10.5267/j.ijdns.2026.12",
+   "venue": "Healthcare Engineering",
+   "source": "openalex",
+   "published": "2027-01-01",
+   "keyword_hits": 1,
+   "score": 0.0,
+   "relevant": false,
+   "reason": "临床康复行为学研究，与地理信息、LLM、代码生成完全无关。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "用混合方法研究心理干预康复中意图-行为差距并提出三元照护模型。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "doi:10.5267/j.ijdns.2026.28",
+   "title": "University performance in cardiovascular research: A TOPSIS-based bibliometric analysis of highly cited publications",
+   "abstract": "Cardiovascular disease remains the leading cause of mortality worldwide, driving substantial research investment and necessitating robust evaluation of institutional research performance. This study employed the Technique for Order of Preference by Similarity to Ideal Solution (TOPSIS) to evaluate and rank the research performance of 30 leading universities based on their contributions to the top 100 highly cited cardiovascular medicine articles from 2010–2026, extracted from Scopus. Three evaluation criteria were selected: Unique Authors (minimized as a resource input measure), Total Citations (maximized as an impact indicator), and Number of Papers (maximized as a productivity measure), with equal weights (33.3% each) assigned to all criteria. TOPSIS analysis revealed substantial variation in institutional performance, with Harvard University emerging as the top-performing institution (TOPSIS score: 0.6050), demonstrating dominance across all criteria with 228 unique authors, 9,430 citations, and 83 papers, followed by Cleveland Clinic (0.4882), University of Toronto (0.4537), and Mayo Clinic (0.4158). US institutions dominated the ranking, accounting for 27 of 30 universities with an average TOPSIS score of 0.4112, while Canadian institutions achieved an average of 0.4078. The analysis identified an “efficiency gap” between high-citation, low-paper institutions (e.g., UCSF with 87.4 citations per paper and 1.3 authors per paper) and those demonstrating the inverse pattern. The findings highlight the dominance of US institutions, varying institutional strategies (high-volume vs. high-impact approaches), and the concentration of research activity among leading academic medical centers, with the TOPSIS methodology offering a robust framework for multidimensional research evaluation that can inform institutional benchmarking, strategic planning, and resource allocation in cardiovascular medicine.",
+   "authors": [
+    "Maryam Tavanarezaei",
+    "Mobin Golabzaei"
+   ],
+   "url": "https://doi.org/10.5267/j.ijdns.2026.28",
+   "pdf_url": "https://doi.org/10.5267/j.ijdns.2026.28",
+   "doi": "10.5267/j.ijdns.2026.28",
+   "venue": "Healthcare Engineering",
+   "source": "openalex",
+   "published": "2027-01-01",
+   "keyword_hits": 1,
+   "score": 0.0,
+   "relevant": false,
+   "reason": "文献计量评价研究，虽用TOPSIS但无LLM与地理空间内容，不相关。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "用TOPSIS对30所大学心血管高被引论文表现做文献计量排序。",
+   "deep_read": null,
+   "fulltext_used": false
+  }
+ ],
+ "generated_at": "2026-12-03T06:58:32+08:00"
+}
