@@ -1,0 +1,326 @@
+{
+ "date": "2026-12-06",
+ "papers": [
+  {
+   "id": "doi:10.1080/17538947.2026.2767354",
+   "title": "GeoAnalysisAgent: a reliability-oriented LLM agent for autonomous geospatial analysis workflows",
+   "abstract": "Geospatial analysis requires the coordinated execution of multiple GIS operations under constraints imposed by spatial data types, parameter semantics, coordinate reference systems, and intermediate data dependencies. Although large language models (LLMs) have demonstrated capabilities in tool use and workflow generation, successful tool invocation does not ensure reliable execution of an entire workflow. This study proposes GeoAnalysisAgent, a reliability-oriented LLM agent designed to autonomously execute geospatial analysis workflows. The framework establishes domain grounding through Knowledge, Task, and Tool instructions and constructs a callable toolkit comprising 50 geospatial analysis tools. Tool instruction cards and structured input/output constraints explicitly represent tool semantics and invocation requirements, while a geospatial execution monitoring and feedback mechanism tracks workflow execution and validates intermediate outputs in terms of availability, coordinate reference system, spatial extent, and data type. Experiments based on Qwen3-32B across five representative geospatial analysis categories demonstrate that the complete framework improves the step success rate from 65.9% to 88.1% and the task success rate from 63.2% to 82.8%, while reducing execution time from 231.8 s to 169.0 s. This study advances LLM-based autonomous GIS from tool-call-oriented automation toward workflow-level reliability by providing a unified framework for geospatial domain grounding, constrained tool execution, and execution-state-aware correction.",
+   "authors": [
+    "Dongge Liu Chongjun Feng Bo Ai Liang Cheng Leyan Huang Rui Xie \na \nCollege of Geodesy and Geomatics, Shandong University of Science and Technology, Qingdao, China\n\nb \nSchool of Geography and Ocean Science, Nanjing University, Nanjing, China\n\nc \nJiangsu Provincial Key Laboratory of Geographic Information Science and Technology, Nanjing University, Nanjing, China\n\nd \nCollaborative Innovation Center for the South Sea Studies, Nanjing University, Nanjing, China\n\ne \nCollaborative Innovation Center of Novel Software Technology and Industrialization, Nanjing University, Nanjing, China\n\nf \nInternational Institute for Earth System Sciences, and School of Geography and Ocean Science, Nanjing University, Nanjing, China"
+   ],
+   "url": "https://www.tandfonline.com/doi/full/10.1080/17538947.2026.2767354?af=R",
+   "pdf_url": "https://www.tandfonline.com/doi/pdf/10.1080/17538947.2026.2767354?needAccess=true",
+   "doi": "10.1080/17538947.2026.2767354",
+   "venue": "IJDE",
+   "source": "rss",
+   "published": "2026-12-01",
+   "keyword_hits": 10,
+   "score": 9.0,
+   "relevant": true,
+   "reason": "直接命中LLM地学代码/工作流生成与智能体纠错核心方向；其工具指令卡、执行状态监控与中间结果校验机制可迁移到GeoSQL生成与自纠错。",
+   "tags": [
+    "LLM4GIS",
+    "地学代码生成",
+    "AutoResearch/科研智能体"
+   ],
+   "tldr": "提出可靠性导向LLM智能体，用50个GIS工具自主执行地理分析工作流并监控纠错。",
+   "deep_read": "> **说明**：本解读仅基于论文摘要（全文未获取）。凡摘要未覆盖的实验设置、数据细节、基线配置等，均标注“摘要未提及”，不做推测性补全。\n\n## 一句话总结\n\nGeoAnalysisAgent 是一个面向“工作流级可靠性”的 LLM 地理空间分析智能体：它通过 Knowledge/Task/Tool 三类领域指令做领域接地（domain grounding）、用 50 个 GIS 工具的可调用工具包 + 工具指令卡 + 结构化输入/输出约束显式刻画工具语义，并引入执行监控与反馈机制（校验中间结果的可用性、CRS、空间范围、数据类型），在 Qwen3-32B 上把步骤成功率从 65.9% 提升到 88.1%、任务成功率从 63.2% 提升到 82.8%，执行时间从 231.8 s 降到 169.0 s。\n\n## 研究问题与动机\n\n**核心问题**：地理空间分析不是“调对一个工具”就结束，而是多个 GIS 操作在多重约束下协同执行——空间数据类型、参数语义、坐标参考系（CRS）、中间数据依赖关系共同构成约束网络。LLM 在工具调用（tool use）与工作流生成上已有能力，但**单步工具调用成功 ≠ 整个工作流可靠执行**。\n\n**现有方法的不足**（摘要层面的表述）：\n- 现有 LLM 智能体多停留在“tool-call-oriented automation”，即把任务拆成工具调用序列，缺少对工作流执行状态的持续跟踪与校验；\n- 地理空间领域知识、任务规范、工具语义没有被统一地“接地”到智能体决策中，导致参数语义、CRS、数据类型等隐性约束容易被违反；\n- 中间产物一旦不可用（类型不符、CRS 不一致、范围越界），错误会沿数据依赖链向下传播，而缺乏执行态感知的纠错机制。\n\n**目标**：把 LLM 自主 GIS 从“工具调用导向的自动化”推进到“工作流级可靠性”，给出领域接地 + 受约束工具执行 + 执行态感知纠错的统一框架。\n\n## 方法详解\n\n摘要给出的框架可拆为四个层次（具体实现细节摘要未提及）：\n\n1. **领域接地（domain grounding）：Knowledge / Task / Tool 三类指令**\n   - Knowledge 指令：注入地理空间领域知识（空间数据类型、CRS、参数语义等约束背景）；\n   - Task 指令：规范任务层面的目标与流程要求；\n   - Tool 指令：约束工具如何被正确调用。\n   三者共同把“领域常识”显式化，减少 LLM 依赖隐式先验做决策。\n\n2. **可调用工具包（callable toolkit）：50 个地理空间分析工具**\n   - 覆盖多类 GIS 操作，构成智能体可调用的动作空间；\n   - 摘要未提及工具的具体来源（自研封装 / GDAL / GeoPandas / ArcPy / QGIS 等）与粒度划分。\n\n3. **工具语义的显式表示：工具指令卡 + 结构化输入/输出约束**\n   - **Tool instruction cards**：为每个工具提供说明卡，显式表达工具语义与调用要求；\n   - **结构化 I/O 约束**：对输入/输出做结构化约束声明，使“参数是否合法、输出应是什么类型/CRS/范围”成为可检查的对象，而非仅靠自然语言描述。\n   这一设计本质上是把工具契约（tool contract）形式化，为后续监控提供可验证的判据。\n\n4. **地理空间执行监控与反馈机制（execution monitoring and feedback）**\n   - 跟踪工作流执行过程，并对**中间输出**做四维校验：**availability（可用性）、CRS（坐标参考系）、spatial extent（空间范围）、data type（数据类型）**；\n   - 校验结果反馈给智能体，触发执行态感知的修正（execution-state-aware correction），阻断错误沿中间数据依赖链传播。\n   这是全文“可靠性”主张的技术落点：可靠性不来自更强的生成，而来自“生成—执行—校验—修正”的闭环。\n\n整体流程可概括为：任务输入 → 三类指令接地 → LLM 规划并调用工具 → 工具按结构化契约执行 → 监控模块校验中间输出四要素 → 不满足则反馈修正 → 直至工作流完成。\n\n## 数据集与实验\n\n- **模型**：Qwen3-32B（单一基座模型）。\n- **评测范围**：五个代表性地理空间分析类别（类别名称摘要未提及）。\n- **数据集/benchmark**：摘要未提及具体数据集名称、任务数量、任务构造方式与标注/判定标准。\n- **对比基线**：摘要仅给出“完整框架 vs 非完整框架”的对照（即消融式对比），未列出其他智能体基线（如通用 ReAct 式 agent、其他 GIS agent）。\n- **评价指标**：step success rate（步骤成功率）、task success rate（任务成功率）、execution time（执行时间）。\n- **主要结果**：\n\n| 指标 | 无完整框架 | 完整框架 | 变化 |\n|---|---|---|---|\n| 步骤成功率 | 65.9% | 88.1% | +22.2 pt |\n| 任务成功率 | 63.2% | 82.8% | +19.6 pt |\n| 执行时间 | 231.8 s | 169.0 s | −62.8 s（约 −27%） |\n\n- **消融实验**：摘要只报告了“完整框架”的整体增益，未给出各模块（三类指令、工具指令卡、结构化 I/O 约束、监控反馈）的逐项消融数字，也未说明五个类别上的分项表现。执行时间下降的原因（减少无效重试/错误传播）摘要未做归因分析。\n\n## 创新点与贡献\n\n1. **问题定位的推进**：明确区分“工具调用成功”与“工作流可靠执行”，把 LLM4GIS 的评价重心从单步正确性上移到工作流级可靠性。\n2. **统一的领域接地设计**：Knowledge/Task/Tool 三层指令把地理空间领域约束（数据类型、参数语义、CRS、中间依赖）显式注入智能体，而非依赖模型隐式知识。\n3. **工具契约的形式化**：工具指令卡 + 结构化输入/输出约束，使工具语义与调用要求成为可检查对象，为执行监控提供判据——这一“契约化工具描述”思路对任何 GIS 工具链智能体都可复用。\n4. **执行态感知的校验与纠错**：以 availability / CRS / spatial extent / data type 四维校验中间输出，形成“执行—监控—反馈—修正”闭环，是针对空间数据特有失败模式（CRS 不一致、范围越界、类型错配）的针对性设计。\n5. **实证增益**：在单一开源基座（Qwen3-32B）上同时提升成功率并缩短执行时间，说明可靠性机制还能减少无效重试。\n\n## 局限性与可疑之处\n\n**作者在摘要中承认/隐含的局限**：\n- 定位为“workflow-level reliability”，但可靠性判据限于四个可机检维度（可用性、CRS、范围、类型），对**语义正确性**（分析结果是否在业务/科学意义上正确、空间统计是否合理）未体现校验手段。\n\n**审稿人视角的问题（基于摘要可提出的质疑）**：\n1. **基线过弱**：仅报告“完整框架 vs 不完整框架”的对照，缺少与通用 agent 框架（ReAct、Plan-and-Execute、Reflexion 类）及其他 GIS agent 的横向比较，难以判断增益来自领域接地还是来自“加了监控循环”这一通用机制。\n2. **单模型结论**：仅 Qwen3-32B，未验证跨模型（如 GPT 系列、其他开源模型）的可迁移性；32B 规模下的结论能否外推到更小/更大模型未知。\n3. **消融不透明**：三类指令、工具卡、结构化约束、监控反馈各自的贡献未拆分，无法判断哪一模块是主要驱动；执行时间下降 27% 的机制也未解释。\n4. **评测构造不明**：五个类别的任务来源、难度分层、成功判定（自动判定还是人工判定）、是否含“不可完成”任务以测试拒答/澄清能力，摘要均未提及——这直接影响 82.8% 这一数字的可信度与可比性。\n5. **“可靠性”定义偏窄**：四维校验是必要条件而非充分条件；一个 CRS 正确、类型正确但空间分析逻辑错误的工作流仍会被判成功，存在“形式合规但语义错误”的漏检风险。\n6. **工具包封闭性**：50 个工具的固定工具包在覆盖面上有上限，摘要未讨论工具缺失时的降级策略（如回退到代码生成）。\n7. **可复现性**：工具指令卡与结构化约束的具体 schema、监控反馈的提示词设计是方法核心，摘要未给出，复现门槛较高。\n\n## 对我的研究的启发\n\n1. **把“中间结果四维校验”迁移为 GeoSQL 的执行态校验器**：GeoSQL 的典型失败模式与本文高度同构——几何类型不匹配（ST_Intersects 用于非几何列）、SRID 不一致（PostGIS 中 4326 vs 3857 混用导致距离计算错误）、空间范围越界、返回类型不符（期望标量却返回 geometry）。可设计一个 **SQL 执行监控层**：在生成 SQL 后先做静态 schema/SRID 检查，执行后对结果做 `ST_SRID`、`GeometryType`、`ST_Extent`、空结果/异常值校验，失败则将结构化诊断信息回灌给 LLM 做自我纠错。这比通用的“执行报错→重试”更针对空间语义，且可直接作为 GeoSQL benchmark 的一个评测维度（纠错轮次、纠错成功率）。\n\n2. **借鉴“工具指令卡 + 结构化 I/O 约束”构造空间函数契约库**：把 PostGIS/SpatiaLite 常用空间函数（ST_Buffer、ST_Intersection、ST_DWithin、ST_Transform 等）整理为**函数契约卡**：参数类型（geometry/geography、是否要求相同 SRID）、返回类型、几何维度要求、单位语义（度 vs 米）、拓扑前提。这既能作为 schema linking 的先验注入（提升函数选择准确率），也能作为 SQL 静态检查规则的来源，还可作为 benchmark 中“函数误用”类负样本的构造依据。\n\n3. **用“工作流级”而非“单条 SQL”设计评测**：本文最有价值的评测视角是把指标从 step success 提升到 task success。GeoSQL 评测目前多为单条 SQL 执行结果比对，可改造为**多步空间分析任务**（如“筛选缓冲区内的 POI 并统计密度”→ 需 2–3 条依赖 SQL，中间结果需传递），指标设为“最终结果正确率 + 中间步骤成功率 + 纠错次数”，从而测出模型在数据依赖链上的可靠性，而非单点能力。\n\n4. **把“领域接地三件套”用于地学代码生成 agent 的 prompt 架构**：Knowledge（CRS/数据模型/单位约定）、Task（分析目标与验收标准）、Tool（GeoPandas/GDAL/EE API 契约）三层分离的指令组织方式，可直接用于地学代码生成 agent 的系统提示设计；尤其“验收标准显式化”可转化为**代码生成后的自动断言**（如断言输出 GeoDataFrame 的 CRS、几何类型、行数范围），把可靠性从“模型自觉”变成“可执行检查”。\n\n5. **（可选）作为 AutoResearch 方向的对照**：本文的“执行监控—反馈—修正”闭环是科研智能体在地学任务上落地可靠性的最小可行范式，可作为设计“空间分析科研 agent”时可靠性模块的参考基线。\n\n## 值得关注的相关工作\n\n摘要未列出参考文献，无法确认文中具体引用的工作，故此处不臆造。建议在获取全文后重点追读其引用的三类文献：(1) LLM agent 的自我反思/纠错框架（Reflexion、self-debugging 类）；(2) 已有 GIS/地理空间 LLM agent（如 LLM-Find、GeoLLM、GIS agent 类工作）；(3) 工具调用可靠性与结构化工具描述（tool schema / function calling 约束）相关研究。",
+   "fulltext_used": false
+  },
+  {
+   "id": "doi:10.17485/ijst/v19i42.1305",
+   "title": "Integrated Satellite Remote Sensing and Agentic Retrieval-Augmented Generation Framework for Automated EUDR Compliance Monitoring",
+   "abstract": "Objectives: Automating European Union Deforestation Regulation (EUDR) due diligence requires tightly bridging advanced spatial analytics and complex legal reasoning. The aim of this study is to build an autonomous pipeline capable of replacing tedious manual inspection protocols entirely. Method: This study paired optical Sentinel-2 telemetry with an advanced Agentic RAG framework. The processing engine computes a specialized Composite Stress Index (CSI). It triggers algorithmic analysis based on specific NDVI, NDWI, and GNDVI threshold values to accurately map structural ecological decline. Findings: The proposed architecture was evaluated on exactly 500 plots across varied ecosystems. Quantitative benchmarking results confirm 94.2% overall accuracy. The 95% CI ranged from 92.8% to 95.6%. Secondary performance metrics included 92.5% precision, 95.1% recall/sensitivity, and 93.4% specificity. The detection algorithm posted an F1-score of 0.93 alongside a Cohen kappa of 0.88. We applied an empirically optimized 20% CSI cut-off to isolate true anomalies. Audit generation operations averaged 42.4s ± 3.5s per plot. Novelty: Integrating localized spectral forensics directly with automated legal language models removes chronic interpretation delays. This hybrid methodology radically improves upon the distinct limitations of static binary forest classifiers. Keywords: Remote Sensing, EUDR, Agentic RAG, Composite Stress Index, Artificial Intelligence",
+   "authors": [
+    "Sameer Hussain",
+    "Versha Shukla"
+   ],
+   "url": "https://doi.org/10.17485/ijst/v19i42.1305",
+   "pdf_url": "",
+   "doi": "10.17485/ijst/v19i42.1305",
+   "venue": "Indian Journal of Science and Technology",
+   "source": "openalex",
+   "published": "2026-12-04",
+   "keyword_hits": 9,
+   "score": 5.0,
+   "relevant": false,
+   "reason": "智能体+RAG用于地学合规监测，属LLM4GIS/科研智能体次要方向；与空间SQL和地学代码生成无直接关系，可浏览其agent流程设计。",
+   "tags": [
+    "AutoResearch/科研智能体",
+    "LLM4GIS"
+   ],
+   "tldr": "结合Sentinel-2遥感指数与Agentic RAG自动生成EUDR合规审计报告。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "url:https://www.sciencedirect.com/science/article/pii/S2210670726009492?dgcid=rss_sd_all",
+   "title": "How to smartly renew community spaces? -An attempt at a multi-dimensional augmentation method for large language models (LLMs)",
+   "abstract": "",
+   "authors": [],
+   "url": "https://www.sciencedirect.com/science/article/pii/S2210670726009492?dgcid=rss_sd_all",
+   "pdf_url": "",
+   "doi": "",
+   "venue": "SCS",
+   "source": "rss",
+   "published": "",
+   "keyword_hits": 4,
+   "score": 5.0,
+   "relevant": false,
+   "reason": "属LLM用于空间/城市任务的广义LLM4GIS，但非代码生成或空间SQL，仅可浏览思路。",
+   "tags": [
+    "LLM4GIS"
+   ],
+   "tldr": "面向社区空间更新的多维LLM增强方法尝试。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "doi:10.3390/ijgi15120549",
+   "title": "What People Write on the Ephemeral Map: Validation-Gated LLM Annotation of User-Authored Overlay Text on the Public Snapchat Map Across Three Saudi Cities",
+   "abstract": "Geotagged posts help researchers study social activity in cities. Snap Map shows public photos and videos at their capture locations, but researchers have not measured what people write on them. We ask how often snaps carry poster-typed text, what languages appear, and how content varies across cities. We used SnapScope, a data collection framework for public Snap Map posts, to collect 1,209,102 public snaps in 2024 across Riyadh, Makkah, and Dammam. Of these, 18,435 (1.52%) carry text. A large language model labeled each text’s language, theme, and other characteristics. Two other models, rule-based methods and two independent Arabic-speaking coders checked the labels. Predefined agreement criteria decide which labels may support claims. Texts are mostly brief and Arabic, with a median length of 25 characters. Language and devotional expressions meet the agreement criteria. Model-labeled devotional expressions appear in 33.5% of Makkah’s texts and 15.5% of Riyadh’s. They appear in 15.2% of Dammam’s texts. Makkah’s higher share persists when we match collection periods, count repeated texts once, withhold context, and use a fixed keyword list. Both human coders place Makkah highest, although one coder’s interval includes no difference. Snap Map’s text layer adds what people write to where and when they post.",
+   "authors": [
+    "Mohammed Almukaynizi"
+   ],
+   "url": "https://doi.org/10.3390/ijgi15120549",
+   "pdf_url": "https://www.mdpi.com/2220-9964/15/12/549/pdf",
+   "doi": "10.3390/ijgi15120549",
+   "venue": "ISPRS International Journal of Geo-Information",
+   "source": "openalex",
+   "published": "2026-12-03",
+   "keyword_hits": 10,
+   "score": 4.0,
+   "relevant": false,
+   "reason": "LLM用于地理社交媒体文本标注，属LLM4GIS边缘应用；其验证门控/多模型一致性校验思路对GeoSQL评测可信度设计有轻微借鉴。",
+   "tags": [
+    "LLM4GIS",
+    "其他"
+   ],
+   "tldr": "用LLM对Snapchat地图用户文本做语言与主题标注并做验证门控。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "doi:10.1039/d6dd00753h",
+   "title": "A traceable agentic framework for chemistry research query and analysis with ThermoML database",
+   "abstract": "Reliable use of thermophysical databases in exploratory chemistry requires resolving heterogeneous identifiers, reconciling experimental conditions, and preserving numerical provenance across large, nested records. We present a hierarchical large language model...",
+   "authors": [
+    "Yunkai Sun",
+    "Adwaith Ravichandran",
+    "Hassan Harb",
+    "Rajeev S. Assary",
+    "Brian J. Ingram",
+    "Zhenzhen Yang"
+   ],
+   "url": "https://doi.org/10.1039/d6dd00753h",
+   "pdf_url": "https://pubs.rsc.org/dd/article-pdf/doi/10.1039/D6DD00753H/15216942/d6dd00753h.pdf",
+   "doi": "10.1039/d6dd00753h",
+   "venue": "Digital Discovery",
+   "source": "openalex",
+   "published": "2027-01-01",
+   "keyword_hits": 3,
+   "score": 4.0,
+   "relevant": false,
+   "reason": "科研智能体+数据库查询，方法上可借鉴其标识符消解与溯源机制，但领域为化学，与GeoSQL迁移价值有限。",
+   "tags": [
+    "AutoResearch/科研智能体"
+   ],
+   "tldr": "面向ThermoML数据库的化学研究查询分析可溯源智能体框架。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "url:https://www.sciencedirect.com/science/article/pii/S0198971526001560?dgcid=rss_sd_all",
+   "title": "Explainable parcel-level land-use classification with geometrically grounded multimodal reasoning",
+   "abstract": "Publication date: March 2027 Source: Computers, Environment and Urban Systems, Volume 132 Author(s): Geyuan Zhu, Yao Yao, Chenglong Yu, Xiang Zhang, Liangyang Dai, Zhihui Hu, Yueheng Ma, Huanjun Hu, Qingfeng Guan",
+   "authors": [],
+   "url": "https://www.sciencedirect.com/science/article/pii/S0198971526001560?dgcid=rss_sd_all",
+   "pdf_url": "",
+   "doi": "",
+   "venue": "CEUS",
+   "source": "rss",
+   "published": "",
+   "keyword_hits": 1,
+   "score": 4.0,
+   "relevant": false,
+   "reason": "涉及多模态推理与空间几何接地，与多模态地学方向沾边，但不涉及代码生成或GeoSQL，借鉴有限。",
+   "tags": [
+    "多模态/地图",
+    "空间推理"
+   ],
+   "tldr": "几何接地的多模态推理用于地块级土地利用可解释分类。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "url:https://www.sciencedirect.com/science/article/pii/S0198971526001456?dgcid=rss_sd_all",
+   "title": "AgentAccess: Agent-Based Model for Place-Based Spatial Accessibility",
+   "abstract": "",
+   "authors": [],
+   "url": "https://www.sciencedirect.com/science/article/pii/S0198971526001456?dgcid=rss_sd_all",
+   "pdf_url": "",
+   "doi": "",
+   "venue": "CEUS",
+   "source": "rss",
+   "published": "",
+   "keyword_hits": 4,
+   "score": 3.5,
+   "relevant": false,
+   "reason": "涉及空间可达性与智能体建模，但未明确使用LLM，与GeoSQL/地学代码生成无直接关联，借鉴价值有限。",
+   "tags": [
+    "LLM4GIS"
+   ],
+   "tldr": "基于智能体的模型用于基于地点的空间可达性分析。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "doi:10.37284/eajit.9.3.6453",
+   "title": "Design and Implementation of a Multi-user Spatial Database for Educational Facilities in Musanze District using Open-source Geospatial Technologies",
+   "abstract": "Educational facility planning requires reliable spatial information that can be accessed, updated, and analysed by multiple stakeholders. In Musanze District, Rwanda, school-related spatial information was previously fragmented across individual workstations and heterogeneous datasets, limiting collaborative updating and spatial analysis. This study designed and implemented a centralized multi-user spatial database using open-source geospatial technologies. Spatial and non-spatial datasets comprising 194 school records, 15 sectors, 52 cells, 145 villages, 1,847 road features, 68 river features, 35,642 household footprints, and a 12,457-feature Land Use/Land Cover (LULC) layer were integrated into PostgreSQL 15/PostGIS 3.3. The database was connected to QGIS, Python/Jupyter Notebook, and GeoServer, with four role-based access levels: Administrator, Planner, General User, and Guest. System evaluation combined functional testing, spatial query verification, performance testing, data-quality assessment, and pilot evaluation involving 12 district education officials and GIS analysts. Most spatial queries were completed in less than two seconds, while QGIS layer loading took approximately 3–15 seconds. User satisfaction averaged 4.3/5, with 4.5/5 for data accessibility, 4.4/5 for map visualisation quality, and 3.9/5 for data accuracy. Data-quality assessment found 100% representation of the reference school records, a mean horizontal positional error of 1.8 m for 25 checked schools, 98% attribute agreement for the sampled records, and zero detected foreign-key, duplicate-key, or orphan-record violations. The integrated LULC classification achieved 87.3% overall accuracy and a Kappa coefficient of 0.8299 from 252 validation samples. Five PostGIS layers were also published through GeoServer as OGC-compliant WMS/WFS services. The results demonstrate that an open-source PostgreSQL/PostGIS-based architecture can provide a practical, collaborative, and scalable foundation for spatial management of educational facilities, while sustained value requires routine data maintenance, privacy-aware access control, and continued validation.",
+   "authors": [
+    "Theobard Kajyambere",
+    "Ange Félix Nsanziyera"
+   ],
+   "url": "https://doi.org/10.37284/eajit.9.3.6453",
+   "pdf_url": "https://journals.eanso.org/index.php/eajit/article/download/6453/6730",
+   "doi": "10.37284/eajit.9.3.6453",
+   "venue": "East African Journal of Information Technology",
+   "source": "openalex",
+   "published": "2026-12-03",
+   "keyword_hits": 20,
+   "score": 3.0,
+   "relevant": false,
+   "reason": "纯传统GIS空间数据库工程实现，无LLM参与，不涉及NL2SQL生成；仅PostGIS查询验证流程对GeoSQL评测设计有微弱参考。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "用PostgreSQL/PostGIS搭建多用户教育设施空间数据库并做查询性能与质量评估。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "url:https://www.sciencedirect.com/science/article/pii/S2210670726010541?dgcid=rss_sd_all",
+   "title": "Multimodal machine learning for urban flood susceptibility in data-scarce Sahelian cities: Ouagadougou, Burkina Faso",
+   "abstract": "",
+   "authors": [],
+   "url": "https://www.sciencedirect.com/science/article/pii/S2210670726010541?dgcid=rss_sd_all",
+   "pdf_url": "",
+   "doi": "",
+   "venue": "SCS",
+   "source": "rss",
+   "published": "",
+   "keyword_hits": 2,
+   "score": 2.5,
+   "relevant": false,
+   "reason": "属多模态ML用于地学应用，但非LLM地学代码生成或空间SQL，借鉴价值低。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "数据稀缺萨赫勒城市的多模态机器学习洪涝易发性研究。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "doi:10.3390/land15122363",
+   "title": "A GIS-Based Nominal Real Estate Valuation Framework Combining the Best–Worst Method and Machine Learning for Urban Transformation and Transfer of Development Rights: The Case of İzmir, Türkiye",
+   "abstract": "Urban transformation reshapes property markets and land values, yet valuing large numbers of parcels with conventional single-property methods is slow, costly and prone to inconsistencies between valuation commissions. This study proposes a GIS-based framework that combines an expert-based nominal value index with data-driven land price prediction. Spatial criteria describing accessibility, terrain and visibility are scored on a common scale, weighted by an expert panel with the Best–Worst Method, and aggregated into a nominal value map. The criterion scores, together with parcel, zoning, assessed-value and neighbourhood predictors, are related to market listings with Random Forest and XGBoost. The framework is demonstrated for İzmir Province, Türkiye, with 25 criteria, twelve experts and 983 screened vacant-land listings. The experts agreed moderately on the importance of the criteria, and their ranking differed from the one derived from market prices. XGBoost performed better than Random Forest. In repeated cross-validation, it explained 59% of the variation in listed unit prices with a median absolute percentage error of 20%, but only 28% when whole districts were withheld, and its area of applicability is limited. The framework provides a transparent and repeatable basis for the preliminary assessment of land values in development-right transfers, land swaps and urban transformation.",
+   "authors": [
+    "Suzan Doğan",
+    "Muhammed Oğuzhan Mete"
+   ],
+   "url": "https://doi.org/10.3390/land15122363",
+   "pdf_url": "https://www.mdpi.com/2073-445X/15/12/2363/pdf",
+   "doi": "10.3390/land15122363",
+   "venue": "Land",
+   "source": "openalex",
+   "published": "2026-12-04",
+   "keyword_hits": 8,
+   "score": 2.0,
+   "relevant": false,
+   "reason": "纯传统GIS+ML地价评估，无LLM、无代码生成或SQL，与研究方向基本无关。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "GIS结合BWM与机器学习做房地产名义价值评估与开发权转移。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "url:https://www.sciencedirect.com/science/article/pii/S0198971526001432?dgcid=rss_sd_all",
+   "title": "Family specific spatial borrowing in multimodal urban reconstruction: a leave one neighborhood out study of Cincinnati",
+   "abstract": "Publication date: March 2027 Source: Computers, Environment and Urban Systems, Volume 132 Author(s): Ogutu B. Osoro, Jingjing Li, Ming Tang, Xi Chen, Kelly Merrill, Lauren Forbes, Briana L. Simms, Paris Wheeler, Clementine Adeyemi, Diego F. Cuadros",
+   "authors": [],
+   "url": "https://www.sciencedirect.com/science/article/pii/S0198971526001432?dgcid=rss_sd_all",
+   "pdf_url": "",
+   "doi": "",
+   "venue": "CEUS",
+   "source": "rss",
+   "published": "",
+   "keyword_hits": 3,
+   "score": 2.0,
+   "relevant": false,
+   "reason": "聚焦城市重建与空间统计建模，不涉及LLM、代码生成或空间SQL，与研究方向无关。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "多模态城市重建中的族裔特定空间借用研究（辛辛那提）。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "doi:10.1038/s41598-026-77490-w",
+   "title": "Quantum fuzzy inference with dual behavioral and temporal signatures for detecting coordinated multi-stage cyberattack campaigns",
+   "abstract": "The rapid emergence of agentic artificial intelligence (AI) systems—autonomous agents able to plan, reason, and execute multi-step actions—has raised the prospect of a new category of coordinated cyberattack campaigns characterised by autonomous decision-making, multi-phase execution, and adaptive evasion, which challenge established intrusion-detection paradigms. Research Gap: Existing intrusion detection systems (IDS) rely largely on signature matching and shallow machine-learning classifiers that do not capture the behavioural interdependencies and temporal dynamics of coordinated multi-stage campaigns, and they lack a principled mechanism to model the uncertainty of attack attribution and the high-dimensional feature interactions that characterise such threats. Contribution: This paper proposes a Quantum Fuzzy Inference Engine (QFIE), realised as QFuzzy-CampaignNet, that combines variational quantum circuits (VQCs) with type-2 fuzzy logic to detect and characterise coordinated, multi-stage cyberattack campaigns whose behavioural and temporal signatures are consistent with agentic-AI orchestration through dual-path behavioural and temporal signature extraction. Framework: a Behavioural Signature Module (BSM) performs flow- and session-level correlation analysis, while a Temporal Signature Module (TSM) applies LSTM-attention modelling; the module outputs are embedded in a quantum Hilbert space via a hybrid amplitude–angle encoding scheme, processed by parameterised variational quantum layers, and classified by a quantum fuzzy inference engine using measurement-based defuzzification. Datasets: six benchmark datasets are evaluated—NSL-KDD, CICIDS2017, CSE-CIC-IDS2018, UNSW-NB15, Bot-IoT and NF-UQ-NIDS-v2. Findings: QFuzzy-CampaignNet attains detection accuracies of 99.47%, 99.72%, 99.61%, 97.83%, 99.38% and 98.95% respectively and a mean F1-score of 99.12%, an average improvement of 1.8–3.6% over twelve state-of-the-art methods across the reported metrics. Scope: because no public dataset of genuinely agentic-AI-generated traffic yet exists, these benchmarks are used as proxies that exhibit the multi-stage, coordinated structure the method targets, and all quantum components are executed in noiseless simulation; the resulting quantum-advantage arguments are therefore theoretical rather than empirically demonstrated on physical quantum hardware. Significance: the framework offers a step toward quantum-enhanced cybersecurity for coordinated, AI-driven threats and provides a principled treatment of uncertainty in high-dimensional feature spaces.",
+   "authors": [
+    "Tanvir Habib Sardar",
+    "Sunanda Das",
+    "Zabiha Khan",
+    "Zameer Ahmed Adhoni",
+    "Rupam Bhagawati",
+    "Amreen Ayesha"
+   ],
+   "url": "https://doi.org/10.1038/s41598-026-77490-w",
+   "pdf_url": "https://www.nature.com/articles/s41598-026-77490-w.pdf",
+   "doi": "10.1038/s41598-026-77490-w",
+   "venue": "Scientific Reports",
+   "source": "openalex",
+   "published": "2026-12-03",
+   "keyword_hits": 6,
+   "score": 0.0,
+   "relevant": false,
+   "reason": "网络安全入侵检测，与地理、Text-to-SQL、代码生成均无关。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "用量子模糊推理与行为时序特征检测多阶段协同网络攻击。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "doi:10.21275/mr261201032704",
+   "title": "The Significance of Artificial Intelligence in Emerging Economies During VUCA Business Environment",
+   "abstract": "Artificial intelligence (AI) has emerged as a significant tool for strengthening organisational resilience, improving decision-making and supporting sustainable development in emerging economies operating under conditions of volatility, uncertainty, complexity and ambiguity (VUCA). This study examines the strategic significance, adoption patterns, opportunities and challenges of AI, with particular emphasis on Zimbabwe and comparative perspectives from Sub-Saharan Africa, Asia and Latin America. Using an integrative scholarly synthesis, the study combines VUCA, VUCA Prime, the Unified Theory of Acceptance and Use of Technology (UTAUT) and digital maturity frameworks to examine the relationship between technological capabilities and organisational readiness. It explores AI applications across agriculture, healthcare, financial services, education, public governance, entrepreneurship and energy infrastructure. The analysis identifies inadequate digital infrastructure, unreliable electricity supply, limited technical skills, poor data quality, affordability and regulatory uncertainty as major barriers to effective AI adoption. The study introduces the concept of VUCA displacement, explaining how AI may reduce one form of uncertainty or instability while introducing additional organisational risks. It also proposes a seven-dimensional digital maturity model for public integrity institutions, with particular reference to the Zimbabwe Anti-Corruption Commission. The proposed framework emphasises human oversight, ethical governance, transparency, accountability and institutional preparedness. The study recommends a phased implementation approach that prioritises locally appropriate technologies, responsible experimentation, digital inclusion and continuous evaluation. It concludes that AI alone cannot eliminate VUCA conditions. Its contribution to organisational resilience, competitiveness and sustainable development depends on effective leadership, reliable infrastructure, institutional capacity, responsible governance and alignment with the socioeconomic realities of emerging economies.",
+   "authors": [
+    "Arthur Murambiza"
+   ],
+   "url": "https://doi.org/10.21275/mr261201032704",
+   "pdf_url": "https://www.ijsr.net/archive/v15i12/MR261201032704.pdf",
+   "doi": "10.21275/mr261201032704",
+   "venue": "International Journal of Science and Research (IJSR)",
+   "source": "openalex",
+   "published": "2026-12-03",
+   "keyword_hits": 0,
+   "score": 0.0,
+   "relevant": false,
+   "reason": "管理学/技术采纳综述，与LLM4GIS、GeoSQL、代码生成完全无关。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "综述AI在新兴经济体VUCA商业环境中的意义与数字成熟度框架。",
+   "deep_read": null,
+   "fulltext_used": false
+  }
+ ],
+ "generated_at": "2026-12-06T17:04:20+08:00"
+}
