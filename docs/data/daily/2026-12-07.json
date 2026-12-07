@@ -1,0 +1,917 @@
+{
+ "date": "2026-12-07",
+ "papers": [
+  {
+   "id": "arxiv:2612.06867",
+   "title": "Align-SQL: Aligning Schema and SQL Representations for Small-Model Text2SQL",
+   "abstract": "Recent LLM-based Text2SQL frameworks have achieved remarkable performance, yet their high inference latency and token costs pose significant barriers to practical deployment. Small open-source models offer a more cost-effective alternative, while they frequently suffer from inadequate schema grounding, leading to incorrect column-table associations and hallucinated schema elements. Existing approaches attempt to mitigate these issues through large-scale supervision, which however incurs expensive data construction and training overhead. Nevertheless, we argue that effective schema grounding and SQL generation can be learned more efficiently by leveraging properly designed data representations. To this end, we propose column-atomic binding as an aligned representation foundation for both database schemas and SQL queries, explicitly binding each column to its corresponding table. Building upon the column-atomic binding, we introduce two complementary representations: F-Schema, a flattened schema representation that enhances the model's comprehension of database structures, and F-SQL, a simplified SQL representation that eliminates redundant aliases and eases table-mapping resolution during generation. With these representation-aligned data, we train our model Align-SQL using supervised fine-tuning (SFT) and reinforcement learning (RL) with a tailored reward function. Extensive experiments on seven datasets demonstrate that Align-SQL achieves superior performance over competitive baselines, while requiring significantly less synthetic training data and substantially lower computational overhead.",
+   "authors": [
+    "Qin Wang",
+    "Youhuan Li",
+    "Zihui Si",
+    "Quanqing Xu",
+    "Chuanhui Yang",
+    "Peng Peng"
+   ],
+   "url": "https://arxiv.org/abs/2612.06867",
+   "pdf_url": "https://arxiv.org/pdf/2612.06867v1",
+   "doi": "",
+   "venue": "arXiv cs.AI",
+   "source": "arxiv",
+   "published": "2026-12-04",
+   "keyword_hits": 19,
+   "score": 8.0,
+   "relevant": true,
+   "reason": "通用 Text2SQL 的 schema linking 与表示对齐方法，可直接迁移到 GeoSQL 中空间表/几何列绑定与小型模型训练。",
+   "tags": [
+    "Text-to-SQL",
+    "Benchmark/评测"
+   ],
+   "tldr": "提出列原子绑定表示 F-Schema/F-SQL，用 SFT+RL 训练小模型提升 Text2SQL 的 schema grounding。",
+   "deep_read": "## 一句话总结\nAlign-SQL 提出 **column-atomic binding**（把每个列显式绑定为 `table.column`）作为 schema 与 SQL 共享的表示空间，并据此设计扁平化 schema 表示 **F-Schema** 与去别名 SQL 表示 **F-SQL**，用 SFT + GRPO（复合奖励）训练 3B/7B 小模型，在 BIRD/Spider 上以远少于同类方法的合成数据量取得领先的执行准确率，并显著降低 schema grounding 错误。\n\n## 研究问题与动机\n- **问题**：基于大模型/agent 的 Text2SQL 效果好但推理延迟与 token 成本高，难以落地；小开源模型（3B/7B）成本低但性能差距明显。\n- **核心诊断**：作者在 BIRD-Dev 上统计小模型错误，发现约 **35% 的错误与 schema grounding 有关**——列被绑定到不兼容的表、或引用了数据库中不存在的 schema 元素。\n- **两个具体成因**（图 2 的例子）：\n  1. **长距离依赖**：现有 schema 表示（如 DDL）中列与所属表的关系不显式，`MakeId` 与 `car_names` 之间缺乏直接关联，小模型容易错绑到 `cars_data`。\n  2. **AI 不友好的别名**：SQL 中 `T1`/`T2` 这类人类友好的别名拉长了列—表绑定的\"路径距离\"，增加模型理解成本。\n- **现有方法的不足**：主流改进走两条路——(a) 丰富 schema 元数据/改写问题以强化 question-schema 对齐；(b) 检索增强 few-shot 强化 question-SQL 对齐。但 **schema 与 SQL 之间的表示鸿沟**关注很少；而缓解 grounding 问题的方法多依赖大规模监督数据（如 2.5M 合成样本、20GB SQL 语料），数据构造与训练开销大。\n- **作者主张**：与其堆数据，不如设计**表示**——让输入 schema 与输出 SQL 落在同一个显式的列—表绑定空间里，小模型也能高效学到 schema grounding。\n\n## 方法详解\n### 核心思路：column-atomic binding\n- 形式化：对 schema $S$、表集合 $T$、表 $t$ 的列集合 $C_t$，定义绑定 $b(t,c)=t.c$；共享表示空间 $\\mathcal{A}(S)=\\{b(t,c)\\mid t\\in T, c\\in C_t\\}$。\n- 输入侧把 schema 映射进 $\\mathcal{A}(S)$，输出侧把 SQL 也映射进同一空间，形成\"表示对齐\"。\n- 三点收益：(1) 列身份局部显式化，减少对远处表级上下文的依赖；(2) SQL 中复用同一标识符，去掉冗余别名—表映射；(3) 共享表示让 schema→SQL 的映射更直接。\n\n### F-Schema（输入侧）\n- 扁平化 schema：每个列以 column-atomic binding 为**唯一标识符**序列化，附带数据类型、主键/外键约束、可选列描述、示例值。\n- 外键直接写成 `FOREIGN KEY references customers.Id` 形式，把被引用列也锚定到绑定上。\n- 作用：为 schema grounding 提供直接的归纳偏置，减少错绑与幻觉 schema 元素。\n\n### F-SQL（输出侧）\n- 去掉**冗余**表别名（不是无差别删除），所有列引用改写为 `table.column`。\n- 保留必要别名（自连接、复杂嵌套查询等），这类仅占 **0.51%** 的查询。\n- 改写流程：SQL 解析为 AST → 从 table expression/join/嵌套查询/集合操作中抽取别名声明 → 按局部查询作用域解析每个列引用并替换为完整绑定 → **执行一致性校验**（改写后结果须与原查询一致才接受）。\n- 约 **2.2%** 因过于复杂未通过校验的查询，用 DeepSeek-V4-Flash 辅助改写后再校验；仍失败的 **0.51%** 保留原格式。\n\n### 训练：两阶段\n1. **SFT**：标准条件下一 token 预测损失（式 2），在表示对齐后的数据上微调，建立生成能力。\n2. **GRPO + 复合奖励**（式 3，$R=R_f+R_e+R_r$）：\n   - **Format Reward** $R_f$：符合 F-SQL 格式 +1，否则 −1；\n   - **Execution Reward** $R_e$：限时内可执行 +2，违反 F-SQL 格式 0，不可执行或超时 −2（用运行时约束抑制生成过复杂 SQL）；\n   - **Result Reward** $R_r$：执行结果与 ground truth 一致 +3，无可执行结果 0，不一致 −3。\n   - 选 GRPO 的理由：显存开销低、奖励设计灵活。\n\n### 训练数据构造（值得注意的工程细节）\n- 来源：Spider 训练集（169 库 / 7,000 样本）、BIRD 训练集（69 库 / 9,428 对）、SYNSQL-2.5M。\n- **库级过滤**：剔除\"schema 无外键声明但 SQL 中存在跨表 join\"的库（结构信息与查询不一致，会引入歧义），BIRD 训练集剔除 13 个库；SYNSQL 按库名做字符匹配去重，保留 1,402 个唯一合成库。\n- **样本级过滤**：SYNSQL 每库按难度随机抽 10 条；执行 gold SQL，剔除执行超过 5 秒的样本（低效实现会带偏模型）。\n- 最终保留：Spider 5,678、BIRD 7,313、SYNSQL **6,417**（即 SYNSQL-6.4K）。\n\n## 数据集与实验\n- **数据集**：Spider（Dev/Test）、BIRD（Dev/私有 Test）、三个鲁棒性变体 Spider-DK / Spider-Syn / Spider-Realistic，共 7 个。\n- **指标**：Execution Accuracy (EX)，预测查询与 gold 查询执行结果完全一致才算对。\n- **基线**：闭源（GPT-4o/mini、Chase-SQL、OpenSearch-SQL、DeepEye-SQL、Agentar-Scale-SQL）；开源 3B（Qwen2.5-Coder-3B、CodeS-3B、XiYanSQL-3B、SQL-R1-3B）；开源 7B（Qwen2.5-Coder-7B、CodeS-7B、SENSE-7B、XiYanSQL-7B、ROUTE-7B、OmniSQL-7B、SQL-R1-7B）。\n- **主要结果**：\n  - **3B**：BIRD-Dev **56.0**、Spider-Dev **79.7**、Spider-Test **79.7**、Spider-DK 69.9、Spider-Syn 67.2、Spider-Realistic 73.4；私有 BIRD-Test **66.4**（8 候选 + 多数投票）。相比同规模最佳 XiYanSQL-3B，在 Spider-Dev/Test、BIRD-Dev 上分别高 **9.6 / 6.3 / 5.1** 个点。\n  - **7B**：BIRD-Dev **65.0**、Spider-Dev **86.7**、Spider-Test 85.0、DK 76.4、Syn 80.9、Realistic 85.6；BIRD-Test 68.0。与单次 GPT-4o 系列可比，但不及多步 agent 系统（后者延迟/token 成本高得多）。\n  - **数据效率**：仅用 **6.4K** 合成样本，对比 CodeS-7B 的 20GB+ SQL 语料、OmniSQL 的 2.5M 合成查询、XiYanSQL 的多任务大规模合成数据。\n- **消融（表 2，固定数据与训练流程，仅换表示）**：F-Schema+F-SQL 在三个基座（Qwen2.5-Coder-3B/7B、DeepSeek-Coder-6.7B）上全面最优；BIRD-Dev 提升最明显（如 7B：DDL 55.3 / M-Schema 56.3 / MAC-SQL 54.0 → **63.2**）。\n- **解耦消融（表 3）**：单独用 F-Schema 或单独用 F-SQL 提升有限（如 3B BIRD-Dev：48.7 → 48.6 / 48.9），**两者组合才到 53.1**，说明增益来自\"对齐\"本身而非任一组件。\n- **训练组件增量（表 4，7B）**：SFT(Spider+BIRD) → 过滤后数据 → +SYNSQL-6.4K → +GRPO，BIRD-Dev 从 52.6 逐步升到 65.0，Spider-Realistic 从 75.0 升到 85.6。\n- **Schema grounding 错误分析（图 4）**：F-Schema 即使不训练也能平均降低 grounding 错误；SFT 大幅降低；GRPO 进一步降低（执行奖励显式惩罚不可执行 SQL）。Align-SQL-3B 平均 grounding 错误率 **1.9%**（对比 DDL 27.8%、F-Schema 无训练 33.7%、SQL-R1-3B 2.7%）；7B 为 **1.0%**。3B 尺度上收益更明显，说明表示对齐对弱模型更重要。\n\n## 创新点与贡献\n1. **问题定位**：明确指出小模型 Text2SQL 的瓶颈之一是 schema 与 SQL 之间的**表示不匹配**（长距离列—表依赖 + AI 不透明别名），并用错误统计（~35% grounding 错误）支撑。\n2. **column-atomic binding**：一个简单但通用的表示机制，把列显式锚定到父表，同时统一 schema 输入与 SQL 输出两个空间。\n3. **F-Schema / F-SQL**：一对互补的输入/输出重写方案；F-SQL 的\"只删冗余别名 + 执行一致性校验\"是务实且可复用的数据构造流程。\n4. **面向 F-SQL 的复合奖励 GRPO**：格式/可执行性/结果正确性三层奖励，且用运行时约束抑制过复杂 SQL。\n5. **数据效率论证**：用 6.4K 合成样本 + 表示对齐，击败依赖海量合成数据的同规模方法，提供了\"表示优于数据量\"的实证。\n\n## 局限性与可疑之处\n**作者承认/隐含的局限**\n- 仍是端到端单模型，不及基于闭源大模型的多步 agent 系统（Chase-SQL、DeepEye-SQL、Agentar-Scale-SQL）的绝对精度，只是效率—精度折中更好。\n- F-SQL 改写依赖 AST 解析 + 执行校验 + 辅助 LLM 兜底，流程较重；少量复杂查询（0.51%）无法改写、保留原格式，造成训练/推理格式不完全一致。\n- 实验仅覆盖 Spider/BIRD 系列（单轮、单库、相对规整的 schema），未涉及多轮对话、超大规模 schema、跨库查询。\n\n**审稿人视角的问题**\n- **\"对齐\"的因果归因仍不够干净**：表 3 显示单独 F-Schema 或 F-SQL 几乎无增益、组合才有效，这既支持\"对齐\"假说，也可能只是\"输入输出格式一致降低了分布偏移\"这一更平凡的解释；缺少对\"为何单独无效\"的机制性分析（如 token 级对齐率、注意力可视化）。\n- **F-SQL 改变了输出分布**：模型学的是非标准 SQL 方言，部署时需再反向转换回带别名的标准 SQL（文中未讨论反向转换的正确性与成本），这在实际系统中是额外一环。\n- **BIRD-Test 66.4% 用了 8 候选 + 多数投票**，而多数开源基线是单次结果，比较口径不完全对等（表中用 † 标注了部分，但 3B 组的对比公平性需谨慎解读）。\n- **grounding 错误的判定标准**未在正文给出明确定义（如何自动区分\"grounding 错误\"与\"语义错误\"），图 4 的红/蓝划分依赖作者内部标注流程，可复现性存疑。\n- **数据过滤可能引入选择偏差**：剔除\"无外键但存在 join\"的库、剔除执行 >5s 的样本，会让训练/评测分布偏向\"结构规整、查询高效\"的场景，对真实脏 schema 的泛化性未知。\n- 超参（LoRA rank 128/64、rollout 8、温度 0.8 等）与 2×H20 的配置较具体，但缺少对 GRPO 奖励权重（1/2/3 的量级）的敏感性分析（正文称在补充材料）。\n- 相关工作里引用的部分文献年份标注为 2025/2026，需注意该稿的时效性与引用准确性。\n\n## 对我的研究的启发\n1. **GeoSQL 的\"表示对齐\"可直接迁移**：空间 SQL 的 schema grounding 问题比通用 Text2SQL 更严重——几何列（`geom`）、空间参考系（SRID）、拓扑关系（`ST_Intersects`/`ST_Within`）都要求模型准确绑定\"哪张表的哪个几何列\"。可以把 column-atomic binding 扩展为 **`table.column` + 几何类型/SRID/空间索引标注** 的绑定单元，并设计对应的 **F-GeoSQL**（去别名、列引用全限定、空间函数参数显式绑定到列），验证\"输入 schema 与输出 GeoSQL 同空间对齐\"是否同样能降低小模型的几何列错绑率。这是最直接、成本最低的一个实验。\n2. **构造 GeoSQL 的 grounding 错误分类体系与自动检测**：本文用 ~35% grounding 错误率作为动机，但判定标准不透明。我可以在 PostGIS/SpatiaLite 上做更严格的自动化判定：解析生成 SQL 的 AST，检查每个列引用是否属于其 FROM/JOIN 作用域内的表、几何列是否与空间函数类型匹配（如 `ST_Area` 只接受面/几何）、SRID 是否一致。这套\"可执行的 grounding 错误检测器\"既能做 benchmark 评测指标，也能直接作为 RL 奖励的一部分。\n3. **把复合奖励改造成空间 SQL 版 GRPO**：本文的 format/execution/result 三层奖励可加一层 **空间语义奖励**——例如结果几何的拓扑关系是否与 gold 一致（`ST_Equals`/`ST_Touches` 而非仅结果集相等）、SRID 是否匹配、空间谓词是否用对（`ST_Contains` vs `ST_Within` 的方向性）。地学查询的\"结果正确\"往往需要几何层面的等价判定，这比通用 SQL 的行级比对更有研究空间，也正好呼应我当前 GeoSQL benchmark 的评测设计。\n4. **数据构造的过滤策略可借鉴到地学代码生成**：本文\"库级过滤（结构不一致的库剔除）+ 样本级过滤（执行超时剔除）+ 小量高质量合成数据（6.4K）胜过海量数据\"的结论，对地学代码生成 benchmark 构建很有参考价值——与其堆砌大量 GEE/GeoPandas 合成代码，不如先做**可执行性过滤**（代码能跑通、输出与 gold 一致、运行时间可控）和**结构一致性过滤**（数据 schema 与代码中引用的字段/几何列一致），再用表示对齐（如统一 `dataset.column` 与 `gdf.geometry` 的引用规范）提升小模型的地学代码 grounding。可以设计一个对照实验：同一基座、同一数据量下，\"表示规范化 + 可执行过滤\" vs \"纯数据扩增\"，看哪个对地学代码生成 EX 更有效。\n\n## 值得关注的相关工作\n- **XiYanSQL** (Gao et al. 2024)：同规模最强基线之一，多任务合成数据训练，是 Align-SQL 在 3B/7B 上的主要对照，值得细读其数据构造。\n- **OmniSQL** (Li et al. 2025b)：2.5M 合成 SQL 数据 + 开源模型，代表\"数据规模路线\"，与本文\"表示路线\"形成直接对照。\n- **SQL-R1** (Ma et al. 2026) / **ReasoningSQL** (Pourreza et al. 2025)：RL 后训练用于 Text2SQL 的代表，可对比其奖励设计与本文复合奖励的差异。\n- **M-Schema** (Gao et al. 2024) / **MAC-SQL** (Wang et al. 2025a)：本文消融中对比的两种 schema 表示，理解\"已有 schema 丰富化\"与\"表示对齐\"的区别。\n- **GRPO** (Shao et al. 2024)：本文 RL 阶段的基础算法，若要在 GeoSQL 上做 RL 需先掌握其 rollout/优势估计细节。",
+   "fulltext_used": true
+  },
+  {
+   "id": "arxiv:2612.07105",
+   "title": "UrbanAgentBench : Evaluating Multimodal Agents for Real-world Urban Task Solving in Fragmented Spatial Environments",
+   "abstract": "Urban environments require AI agents to reason over fragmented, multimodal information sources, including maps, web data, and visual observations, under partial observability. However, existing benchmarks evaluate urban reasoning in a passive setting, where all relevant information is pre-assembled into static prompts. This masks a key limitation: real-world deployment demands active information seeking, multi-step tool use, and interactive clarification. We introduce UrbanAgentBench, a novel interactive benchmark for evaluating agentic reasoning in urban environments. UrbanAgentBench embeds models in a simulated multimodal ecosystem where they must iteratively retrieve missing information, engage in multi-turn clarification, and construct cross-domain API tool chains to achieve verifiable spatial goals. The benchmark consists of 242 verified long-horizon scenarios across Urban-Map-Web and Urban-Satellite, constructed via a hybrid pipeline combining expert annotation, LLM-driven synthesis, and multi-stage verification to ensure spatial validity and execution feasibility. Evaluating eight state-of-the-art LLMs and VLMs reveals a significant gap between reasoning and agency. In Urban-Map-Web tasks, performance degrades from moderate component accuracy to 50% end-to-end success due to compounding errors. In Urban-Satellite tasks, models frequently fail at perceptual grounding despite correct tool usage, resulting in only 35% success. UrbanAgentBench reveals systematic failures in interactive spatial reasoning for agentic urban AI.",
+   "authors": [
+    "Tien Anh Nguyen",
+    "Mohammed Eunus Ali",
+    "Muhammad Aamir Cheema",
+    "Tanzima Hashem",
+    "Md Rizwan Parvez"
+   ],
+   "url": "https://arxiv.org/abs/2612.07105",
+   "pdf_url": "https://arxiv.org/pdf/2612.07105v1",
+   "doi": "",
+   "venue": "arXiv cs.CL",
+   "source": "arxiv",
+   "published": "2026-12-04",
+   "keyword_hits": 34,
+   "score": 7.5,
+   "relevant": true,
+   "reason": "属于 LLM4GIS 智能体与空间推理评测，其交互式、多步工具调用与长程场景构建思路可借鉴到 GeoSQL 的 agent 式空间数据库问答与 benchmark 设计。",
+   "tags": [
+    "LLM4GIS",
+    "Benchmark/评测",
+    "空间推理"
+   ],
+   "tldr": "提出 UrbanAgentBench，评测多模态智能体在碎片化城市空间环境中主动检索信息、多轮澄清与工具链推理的能力。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.07530",
+   "title": "UrbanAtlas: An Agentic Vision-Language Model for Spatio-Temporal Reasoning in Dynamic Urban Sensing",
+   "abstract": "Cities continuously evolve across space and time, yet existing urban vision-language models mainly focus on static perception, single-time socioeconomic prediction, or isolated change understanding. This leaves dynamic urban sensing, which requires jointly reasoning over locations, temporal evolution, visual perspectives, and socioeconomic signals, largely underexplored. We introduce \\textbf{UrbanAtlas}, an 8B agentic vision-language model for spatio-temporal reasoning in dynamic urban sensing. We first construct a large-scale Spatio-Temporal Sensing Dataset spanning satellite, street-view, and cross-view observations, with five task families covering socioeconomic reasoning, temporal evolution, spatial localization and correspondence, spatial ordering, and auxiliary visual reasoning. We then formulate these heterogeneous tasks as an agentic reasoning process with virtual tools, enabling the model to select and execute task-relevant reasoning operations and produce structured intermediate trajectories before reaching the final answer. To optimize such reasoning behaviors, we propose a Dynamic Process-Aware reward that jointly evaluates tool use, intermediate reasoning, output structure, and answer accuracy, while dynamically allocating credit across reward components and reasoning steps. Experiments show that UrbanAtlas achieves the strongest overall performance among all evaluated models, with an accuracy of 0.608 across the 12 evaluation settings, outperforming its Qwen3-VL-8B base model by 35.9\\%. UrbanAtlas further exhibits strong transfer to unseen cities and zero-shot generalization to external urban benchmarks, demonstrating the effectiveness of agentic, structured, and process-aware reasoning for dynamic urban sensing.",
+   "authors": [
+    "Tianhui Liu",
+    "Hetian Pang",
+    "Xin Zhang",
+    "Hongyuan Su",
+    "Jie Feng",
+    "Yong Li",
+    "Pan Hui"
+   ],
+   "url": "https://arxiv.org/abs/2612.07530",
+   "pdf_url": "https://arxiv.org/pdf/2612.07530v1",
+   "doi": "",
+   "venue": "arXiv cs.AI",
+   "source": "arxiv",
+   "published": "2026-12-04",
+   "keyword_hits": 18,
+   "score": 6.5,
+   "relevant": false,
+   "reason": "多模态地学/城市时空推理与智能体框架，与地图理解相关；其工具调用与过程奖励设计对地学代码生成智能体有参考，但非核心 GeoSQL。",
+   "tags": [
+    "多模态/地图",
+    "LLM4GIS",
+    "空间推理"
+   ],
+   "tldr": "提出 8B 智能体视觉语言模型 UrbanAtlas，用虚拟工具与过程感知奖励做城市时空推理。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.07126",
+   "title": "A natural language interface for urban 3DGS scene representations using large language models",
+   "abstract": "While 3D Gaussian Splatting (3DGS) has significantly advanced 3D urban reconstruction, raw splat representations lack object-level semantic awareness. This paper presents a model-agnostic natural language interface that enables intuitive, conversational interaction with urban 3DGS environments through Large Language Model (LLM) agents. The proposed pipeline decomposes urban scenes into discrete entities via top-down segmentation and annotates each entity with vision-language descriptions and vector embeddings for semantic search. Our agent uses a provider-agnostic backend capable of running entirely offline on consumer-grade hardware, relying on a text-only dynamic view context to maintain a manageable LLM context window. The system supports real-time per-entity modifications, including visibility toggling and color adjustments, while preserving high frame rates. We demonstrate the system's capabilities across four diverse urban scenes, highlighting its potential for enhancing situational awareness and decision-making in complex 3D environments.",
+   "authors": [
+    "Benjamin Kahl",
+    "Marcus Hebel",
+    "Michael Arens"
+   ],
+   "url": "https://arxiv.org/abs/2612.07126",
+   "pdf_url": "https://arxiv.org/pdf/2612.07126v1",
+   "doi": "10.1117/12.3116582",
+   "venue": "arXiv cs.CV",
+   "source": "arxiv",
+   "published": "2026-12-04",
+   "keyword_hits": 13,
+   "score": 6.0,
+   "relevant": false,
+   "reason": "属 LLM4GIS 中城市三维场景的自然语言交互，与地图/空间场景理解相关，但不涉及代码生成或空间 SQL，借鉴有限。",
+   "tags": [
+    "多模态/地图",
+    "LLM4GIS"
+   ],
+   "tldr": "为城市 3DGS 场景构建 LLM 驱动的自然语言交互接口，支持实体级语义检索与修改。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.07444",
+   "title": "Building New York City with Agents",
+   "abstract": "We present an agentic framework for reconstructing real-world cities as articulated 3D digital twins with semantic parts, operable joints, carved openings and interior floors, starting from building map locations. While prior works are restricted to static surface shells or generic procedural layouts, we equip coding agents with a structured domain harness to synthesize faithful, executable 3D building programs. The harness first retrieves and grounds multi-modal data from maps, street and aerial imagery, and web facts into a specification fixing each building's coarse structure. Conditioned on this specification, the agent iteratively programs the facades, architectural elements and shapes using a hierarchical building SDK, refining with geometric and visual verifier checks. Furthermore, because scaling frontier agents across thousands of buildings is prohibitively expensive, we introduce harness evolving, which distills and merges recurring 3D structures from a small set of strong runs into tested skill functions to transfer frontier capabilities to a low-cost agent. Experimental results across thousands of city buildings demonstrate that our approach outperforms bare coding agents while scaling near-frontier accuracy and diversity across an entire urban district at a fraction of the cost.",
+   "authors": [
+    "Zizhang Li",
+    "Carlos Esteves",
+    "Haochen Wang",
+    "Aleksander Holynski",
+    "Noah Snavely",
+    "Jiajun Wu",
+    "Ameesh Makadia"
+   ],
+   "url": "https://arxiv.org/abs/2612.07444",
+   "pdf_url": "https://arxiv.org/pdf/2612.07444v1",
+   "doi": "",
+   "venue": "arXiv cs.CV",
+   "source": "arxiv",
+   "published": "2026-12-03",
+   "keyword_hits": 11,
+   "score": 6.0,
+   "relevant": false,
+   "reason": "编码智能体+领域SDK+几何验证器的框架，与LLM生成地学/空间代码及自我纠错思路相通，可借鉴其harness与验证机制，但非SQL方向。",
+   "tags": [
+    "地学代码生成",
+    "LLM4GIS"
+   ],
+   "tldr": "用编码智能体从地图位置生成可执行3D建筑程序，重建城市数字孪生。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.07180",
+   "title": "AgentEOS-Bench: Benchmarking LLM Agents for Multi-Satellite Earth Observation Scheduling",
+   "abstract": "The multi-satellite Earth observation scheduling problem (MSEOSP) requires maximizing observation reward under coupled time-window, attitude slewing, and dynamic resource constraints. However, traditional solvers need manual tuning, while direct prompting, function-level evolution, and preset pipelines limit how large language models (LLMs) design solvers. To address these issues, we introduce AgentEOS-Bench, a benchmark for evaluating LLM agents on multi-satellite scheduling. AgentEOS-Bench provides a realistic scheduling model and multi-scale datasets with synthetic instances. Its evaluator returns detailed feedback, including objective scores, specific constraint violations, runtimes, and error messages. For fair comparison, the benchmark supports two modes: function-level generation and solver-level development from scratch. Using AgentEOS-Bench, we evaluate metaheuristics, deep reinforcement learning (DRL), evolutionary frameworks, and LLM agents. Without external optimization libraries, LLM agents build complete solvers from scratch using one to four formal evaluations. These solvers adapt to problem scale by combining greedy construction, dynamic programming, and local search. Our best agent achieves the highest mean reward across all six scales on development and unseen instances. Its frozen solvers also transfer well to larger scales without extra development. Compared with evolutionary baselines, it cuts formal evaluations by over tenfold and averages 0.54 hours per scale. Our code is available at https://github.com/YYan99/AgentEOS-Bench.",
+   "authors": [
+    "Yu Yan",
+    "Ran Sun",
+    "Chengxi Zhang",
+    "Jihe Wang"
+   ],
+   "url": "https://arxiv.org/abs/2612.07180",
+   "pdf_url": "https://arxiv.org/pdf/2612.07180v1",
+   "doi": "",
+   "venue": "arXiv cs.AI",
+   "source": "arxiv",
+   "published": "2026-12-04",
+   "keyword_hits": 26,
+   "score": 5.5,
+   "relevant": false,
+   "reason": "属 LLM 智能体做科学/工程求解与 benchmark，但任务是卫星调度而非 GIS 代码或空间 SQL，仅评测框架与反馈式迭代思路有间接参考。",
+   "tags": [
+    "Benchmark/评测",
+    "AutoResearch/科研智能体",
+    "其他"
+   ],
+   "tldr": "提出 AgentEOS-Bench，评测 LLM 智能体从零构建多卫星对地观测调度求解器的能力。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.06651",
+   "title": "Generalist VLMs Are (Almost) Natural Earth Observers",
+   "abstract": "Vision-Language Models (VLMs) promise to replace fragmented, task-specific remote sensing pipelines with a single framework that aligns diverse sensors and image sequences to language. However, because each new geospatial VLM changes the encoder, dataset, and training recipe all at once, it is difficult to ascertain which design choices actually matter. We study this through a controlled analysis with $\\approx$10M training instructions, distributed over 28 evaluation tracks and six downstream use cases, where we fix the VLM backbone and training setup, isolating the contribution of bespoke geospatial encoders. Surprisingly, we find that an off-the-shelf VLM, without dedicated encoder for geospatial data, already establishes a strong baseline for Earth observation. The frustratingly simple trick is to render non-RGB bands as additional three-channel images and process them within the same multi-image context. Fine-tuning a generic VLM with this RGB re-projection and LoRA matches or surpasses custom multi-modal architectures, both at million-sample scale and in few-shot settings with as few as 128 labels. Moreover, while fine-tuning to a specific geospatial domain does not guarantee zero-shot transfer, the associated adapters are highly reusable and straightforward to update for a new domain.",
+   "authors": [
+    "Niccolo Avogaro",
+    "Adrian Selk",
+    "Li Mi",
+    "Benedikt Blumenstiel",
+    "Konrad Schindler",
+    "Mattia Rigotti"
+   ],
+   "url": "https://arxiv.org/abs/2612.06651",
+   "pdf_url": "https://arxiv.org/pdf/2612.06651v1",
+   "doi": "",
+   "venue": "arXiv cs.CV",
+   "source": "arxiv",
+   "published": "2026-12-04",
+   "keyword_hits": 6,
+   "score": 5.0,
+   "relevant": false,
+   "reason": "属多模态地学大方向，结论对地学多模态建模有参考，但与GeoSQL/代码生成关联有限。",
+   "tags": [
+    "多模态/地图",
+    "LLM4GIS"
+   ],
+   "tldr": "系统分析通用VLM做地球观测，发现RGB重投影+LoRA即可媲美专用模型。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.07012",
+   "title": "T4D: Comprehending the Dynamic World with MLLMs",
+   "abstract": "Multimodal large language models (MLLMs) have made rapid progress on 3D spatial reasoning, yet their understanding of dynamic scenes remains limited. Real scenes evolve, and understanding them requires reasoning jointly over space and time, which we call 4D spatial reasoning. Existing benchmarks cover important parts of this problem, but a systematic evaluation of dynamic spatial intelligence, including paired egocentric-allocentric transformation, remains limited. We present T4D, a systematic study of dynamic spatial intelligence. Building on prior work in spatial intelligence, we organize dynamic spatial reasoning from a temporal perspective. This yields six dimensions, instantiated as T4D-Bench: 10 tasks and 3,250 expert-verified QA pairs. Two difficulties stand in the way of scale: clips do not share one 4D annotation. Outdoor video supplies boxes, tracks, and ego poses, while egocentric video needs another geometric readout. Language references can also be ambiguous among similar objects. Our automated pipeline computes each answer from native measurements and marks the queried entity on the frame, producing the benchmark and about 600K training QA pairs. On the algorithm side, (1) we propose the T4D network, which fuses explicit 3D point trajectories of instances with vision and achieves state-of-the-art performance on T4D-Bench among MLLMs of comparable scale. (2) Trajectory-aligned training (TAP) supervises instance trajectories in a fixed reference frame, aligning 2D vision tokens with trajectory tokens and improving dynamic metric reasoning.",
+   "authors": [
+    "Yidan Zhang",
+    "Zeyu Jin",
+    "Ruiyang Wu",
+    "Mutian Xu",
+    "Anran Lin",
+    "Xu Yan",
+    "Dave Zhenyu Chen",
+    "Xiaoguang Han"
+   ],
+   "url": "https://arxiv.org/abs/2612.07012",
+   "pdf_url": "https://arxiv.org/pdf/2612.07012v1",
+   "doi": "",
+   "venue": "arXiv cs.CV",
+   "source": "arxiv",
+   "published": "2026-12-04",
+   "keyword_hits": 10,
+   "score": 4.0,
+   "relevant": false,
+   "reason": "属多模态空间推理评测，与GIS代码/SQL关联弱，仅空间推理评测方法略有参考。",
+   "tags": [
+    "空间推理",
+    "Benchmark/评测"
+   ],
+   "tldr": "提出T4D动态4D空间推理基准与融合轨迹的MLLM网络。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.07138",
+   "title": "SHARP: A Self-Improving Hyperspectral Agent for Restoration and Planning",
+   "abstract": "Hyperspectral images (HSIs) often suffer from diverse composite degradations during acquisition, which challenge restoration methods with fixed capabilities. Cascaded task-specific models accumulate errors, while all-in-one models suffer from interference among degradations in shared parameters. In this work, we propose SHARP, a self-improving HSI restoration agent that grows by filling its measured capability gaps. By evaluating the spatial and spectral quality of its restoration tools, SHARP locates coverage gaps where its tools perform worst and decision gaps where it overlooks suitable tools. For coverage gaps, a coding agent constructs base tools, spatial-spectral coordinators that fuse tool outputs across locations and bands, and adapters that make tool chains compatible. SHARP records new tools once they pass staged admission. To use these tools under user requirements such as spectral fidelity and efficiency, we build a shared decision model that performs pre-execution planning and post-execution assessment without clean references. The model is retrained when selection regret reveals a decision gap. Experiments on natural and remote sensing HSIs show that SHARP outperforms state-of-the-art all-in-one models and restoration agents, while demonstrating generalization and real-world applicability. Code is available at https://github.com/ZhehuiWu/SHARP.",
+   "authors": [
+    "Zhehui Wu",
+    "Yong Chen",
+    "He Huang",
+    "Yu Sheng",
+    "Wei He",
+    "Naoto Yokoya"
+   ],
+   "url": "https://arxiv.org/abs/2612.07138",
+   "pdf_url": "https://arxiv.org/pdf/2612.07138v1",
+   "doi": "",
+   "venue": "arXiv cs.CV",
+   "source": "arxiv",
+   "published": "2026-12-04",
+   "keyword_hits": 6,
+   "score": 4.0,
+   "relevant": false,
+   "reason": "编码智能体自动构建工具+规划评估的框架对地学代码生成智能体有借鉴，但任务为遥感复原，非GIS/SQL。",
+   "tags": [
+    "地学代码生成",
+    "AutoResearch/科研智能体"
+   ],
+   "tldr": "自改进高光谱复原智能体，用编码智能体构建工具并规划决策。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.07901",
+   "title": "Hit or Miss? Synthetic In-Context Demonstrations for Spatial Reasoning in Vision-Language Models",
+   "abstract": "Vision-language models (VLMs) recognize objects well but remain unreliable at spatial reasoning, and whether synthetic exemplars improve reasoning on real images remains unclear. We introduce SCoRE (Spatial Consensus-based Rationale Extraction), a training-free framework that transforms synthetic tasks into worked examples by selecting the best-grounded rationale from $K$ VLM-generated trajectories following spatial grounding, spatial projection, and deduction, using ground-truth agreement or majority consensus. Across four 4-7B VLMs on EmbSpatial-Bench and SpatialMQA, the best configuration achieves the highest accuracy in seven of eight model-benchmark pairs, with a 13.1-point gain for the weakest zero-shot model, although improvements elsewhere remain within statistical uncertainty and require calibration. Beyond accuracy, SCoRE improves answer stability, recovers otherwise unusable responses, and reduces answer-letter bias. Ablations show that a single demonstration, a small sampling budget, label-free consensus, and even the simplest synthetic source can suffice, suggesting that demonstration structure matters more than content. We will open source the code and datasets at: https://github.com/lavi-unibg/synthetic-in-context-learning.",
+   "authors": [
+    "Davide Fiorentini",
+    "Saptarshi Neil Sinha",
+    "Subhankar Roy"
+   ],
+   "url": "https://arxiv.org/abs/2612.07901",
+   "pdf_url": "https://arxiv.org/pdf/2612.07901v1",
+   "doi": "",
+   "venue": "arXiv cs.CV",
+   "source": "arxiv",
+   "published": "2026-12-04",
+   "keyword_hits": 4,
+   "score": 4.0,
+   "relevant": false,
+   "reason": "涉及VLM空间推理评测，与地理空间推理能力评测沾边，但不涉及SQL或代码生成，借鉴价值有限。",
+   "tags": [
+    "空间推理",
+    "Benchmark/评测"
+   ],
+   "tldr": "提出免训练框架SCoRE，用合成示例提升视觉语言模型的空间推理能力。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.06606",
+   "title": "Sat360: Mask-Guided Text Alignment for Satellite Images",
+   "abstract": "Understanding the relationship between satellite images and ground-level images is crucial for numerous geospatial applications, including autonomous navigation, urban planning, and search and rescue operations. Relevant works, such as GRAFT and Sat2Cap, have leveraged pre-trained vision-language models to learn the correspondence between satellite images and ground-level image descriptions. One key limitation of the existing approaches is that they learn a single ground-level representation for a given satellite image, resulting in coarse-grained information. In this work, we propose Sat360, a framework that learns how satellite images correspond to ground-level image descriptions for a given viewing direction. By matching directional crops from street-view panoramas to simple directional overhead masks, we learn fine-grained region alignment without manual labeling. We also study occlusion-aware masks as an exploratory visibility refinement and find that simple directional masks capture most of the benefit while requiring substantially less mask generation machinery. By leveraging the joint vision-language space, Sat360 enables zero-shot tasks such as fine-grained cross-view retrieval, orientation estimation, and open-vocabulary aerial segmentation.",
+   "authors": [
+    "Brian Song",
+    "Aayush Dhakal",
+    "Nathan Jacobs"
+   ],
+   "url": "https://arxiv.org/abs/2612.06606",
+   "pdf_url": "https://arxiv.org/pdf/2612.06606v1",
+   "doi": "",
+   "venue": "arXiv cs.CV",
+   "source": "arxiv",
+   "published": "2026-12-03",
+   "keyword_hits": 2,
+   "score": 4.0,
+   "relevant": false,
+   "reason": "多模态跨视角地理对齐，属LLM4GIS边缘，但不涉及代码生成或地图问答，借鉴有限。",
+   "tags": [
+    "多模态/地图"
+   ],
+   "tldr": "提出Sat360，用掩码引导实现卫星图像与街景描述的方向性细粒度对齐。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.06777",
+   "title": "LLM-Guided Multi-Agent Evacuation Coordination via Episodic Memory and Cognitive Task Analysis",
+   "abstract": "We demonstrate an LLM-guided multi-agent platform for coordinating evacuations during wildfires. A lightweight Commander agent observes traffic congestion and wildfire spread in a simulated environment and issues high-level routing decisions that mimic emergency management actions. User agents receive these decisions, locally observe nearby behavior, and choose how to evacuate. We design the Commander to be safe, interpretable, and intended to transfer across settings (number of agents, geographies, wildfire scenarios). On a synthetic city benchmark with 150 user agents, our reinforcement learning policy achieves strong in-distribution performance (92.6% evacuation rate) but degrades under a zero-shot fire shift to 67.1%. The LLM Commander improves the zero-shot evacuation rate to 74.2% without memory, and up to 82.5% with episodic memory, mainly by reducing agent timeouts. We also introduce a cognitive task analysis perspective that makes the Commander decision making process fully auditable by humans. Our interactive demo illustrates these results and supports debugging, ablations, and future learning for both AI systems and human operators.",
+   "authors": [
+    "Roman Sultimov",
+    "Aleksandr Volkov",
+    "Mile Mitrovic",
+    "Yury Maximov"
+   ],
+   "url": "https://arxiv.org/abs/2612.06777",
+   "pdf_url": "https://arxiv.org/pdf/2612.06777v1",
+   "doi": "10.65109/SEYR5220",
+   "venue": "arXiv cs.MA",
+   "source": "arxiv",
+   "published": "2026-12-04",
+   "keyword_hits": 13,
+   "score": 3.5,
+   "relevant": false,
+   "reason": "涉及地理空间场景下的 LLM 智能体决策，但聚焦疏散仿真而非 GIS 代码或空间 SQL，借鉴价值有限。",
+   "tags": [
+    "LLM4GIS",
+    "其他"
+   ],
+   "tldr": "用 LLM 指挥官智能体协调野火疏散中的多智能体路径决策，并做认知任务分析。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.06788",
+   "title": "RESPOND: Realistic Environment Simulation of Population and Natural Disasters with LLM-Driven Agents",
+   "abstract": "Climate change is driving more frequent and severe disasters, putting people and infrastructure at risk. Protecting communities requires models that capture both natural disasters dynamics and how people behave under extreme conditions. This demo presents RESPOND, a multi-agent LLM-enhanced platform that jointly simulates natural hazards and human response. RESPOND couples high-fidelity flood AI forecasting an agent-based model of human behavior. LLM modules improve each agent decision-making, enabling context-aware reasoning over alerts, road closures, social signals, and changing water levels. The system simulates evacuation flows, resource seeking, and communication patterns producing actionable outputs for emergency management, urban planning, and policy. In the live demo one can run what-if or predicted scenarios, adjust assumptions, and observe emergent population behavior and risk hot spots in real time. By tightly coupling dynamic hazards with LLM-driven multi-agent behavior, RESPOND moves beyond fragmented tools and offers a practical, integrated platform for disaster preparedness and response.",
+   "authors": [
+    "Roman Sultimov",
+    "Mikhail Mozikov",
+    "Dmitrii Abramov",
+    "Maria Kovalchuk",
+    "Maksim Malykh",
+    "Ilya Makarov",
+    "Andrei Osiptsov",
+    "Aleksandr Volkov",
+    "Yury Maximov"
+   ],
+   "url": "https://arxiv.org/abs/2612.06788",
+   "pdf_url": "https://arxiv.org/pdf/2612.06788v1",
+   "doi": "10.1609/aaai.v40i48.42384",
+   "venue": "arXiv cs.MA",
+   "source": "arxiv",
+   "published": "2026-12-04",
+   "keyword_hits": 12,
+   "score": 3.5,
+   "relevant": false,
+   "reason": "LLM 智能体用于地理灾害仿真，属广义 LLM4GIS，但与地学代码生成、GeoSQL 核心方向关联弱。",
+   "tags": [
+    "LLM4GIS",
+    "其他"
+   ],
+   "tldr": "RESPOND 平台耦合洪水预测与 LLM 驱动的多智能体人群行为仿真，用于灾害应急推演。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.07039",
+   "title": "Where Sight Ends, Silence Begins: CLEG, an Evidence-Sufficiency Discriminator for Vision-Language Models",
+   "abstract": "Spatial reasoning in vision-language models (VLMs) presupposes complete local visual observations. In high-stakes observation scenarios, exemplified by disaster-response remote sensing, clouds, smoke, or shadows frequently cause severe local occlusions that deprive the model of reasoning evidence, making unsupported guesses particularly dangerous. We propose CLEG (Claim-Level Evidence Gating), which uses ClaimZoom for aperture-aligned local views and Aperture-Conditioned Witness Statistics (ACWS) to aggregate multi-ring visibility, occlusion, geometric coverage, and context-residual cues, then places a one-way safety gate behind a frozen answerer to retain YES/NO only when evidence suffices and downgrade unsupported guesses to UNKNOWN. Through teacher-student distillation, we further compress this capability, originally reliant on pre-event imagery and prior maps, into CLEG-Student, a post-event-only module enabling zero-overhead plug-and-play deployment. On SpaceNet-8 Germany, CLEG retains 99.13% of clear samples while suppressing evidence-deficient submissions to 3.95%. On xBD-SoCal at 80.00% coverage, CLEG cuts answered error rate from 7.74% to 4.39% over answer-confidence baselines and boosts answered balanced accuracy (BAcc) to 95.75% (95.24% with CLEG-Student), transferring zero-shot across unseen disasters and VLM backbones. By empowering VLMs to \"acknowledge ignorance rather than fabricate answers\" under insufficient evidence, our framework establishes a reliable foundation poised to benefit diverse downstream tasks across remote sensing and general computer vision.",
+   "authors": [
+    "Yuxuan Hu",
+    "Haojian Liang",
+    "Hao Wang",
+    "Xinyi Liu",
+    "Zijun Zhou",
+    "Shaohua Wang"
+   ],
+   "url": "https://arxiv.org/abs/2612.07039",
+   "pdf_url": "https://arxiv.org/pdf/2612.07039v1",
+   "doi": "",
+   "venue": "arXiv cs.CV",
+   "source": "arxiv",
+   "published": "2026-12-04",
+   "keyword_hits": 4,
+   "score": 3.0,
+   "relevant": false,
+   "reason": "遥感场景下的VLM可靠性研究，与LLM4GIS关联弱，其'证据不足则拒答'思路对空间问答可靠性略有启发。",
+   "tags": [
+    "空间推理",
+    "其他"
+   ],
+   "tldr": "提出CLEG证据充分性判别器，让VLM在遮挡下拒答而非臆测。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.07850",
+   "title": "Evaluating AlphaEarth Foundations for Tree Genus or Species Classification: Site Effects and Label Transfer",
+   "abstract": "Classifying tree genus or species is a decades-old problem essential for carbon accounting, biodiversity monitoring, and fire-risk assessment. Airborne hyperspectral and LiDAR campaigns can provide high-fidelity data locally, but scaling these methods to continental extents with frequent revisit remains challenging due to cost and logistical constraints. Satellite-only approaches, in contrast, have more frequent revisits. However, it has coarser resolution and requires rigorous data cleaning, bias correction, and spatial alignment. Recent advances in remote sensing foundation models, such as Google's AlphaEarth Foundations (AEF), have generated dense multimodal embeddings that can mitigate this gap by accounting for heterogeneous data from various sources, but their effectiveness in discriminating tree species or genus remains unexplored. We benchmark AEF embeddings on NEON field inventories from several ecologically diverse U.S. sites, probing (i) cross-site consistency of species-specific embeddings, (ii) the effect of different classifier heads, (iii) performance relative to conventional multi-sensor satellite inputs, (iv) the usefulness of AEF alone for site-specific genus classification, (v) the benefit of adding tree-structure information, (vi) the effect of higher-spatial-purity pure-pixel subsets, (vii) transferability from GBIF occurrence records, and (viii) the effect of restricting the prediction set using prior information on locally occurring taxa. The results show that AEF embeddings provide useful species or genus information when labels are sufficient locally. We show that AEF embeddings outperform traditional multisensor baselines and adding supplementary structural information or finer-resolution pixel selections only adds a modest improvement. However, transferring this information to large scale regions requires substantially better spatial and temporal sampling.",
+   "authors": [
+    "Patrick N. Hadinata",
+    "Zachary Crennen",
+    "Rodman R. Linn",
+    "Adam Atchley",
+    "Ertugrul Taciroglu"
+   ],
+   "url": "https://arxiv.org/abs/2612.07850",
+   "pdf_url": "https://arxiv.org/pdf/2612.07850v1",
+   "doi": "",
+   "venue": "arXiv cs.CV",
+   "source": "arxiv",
+   "published": "2026-12-04",
+   "keyword_hits": 3,
+   "score": 3.0,
+   "relevant": false,
+   "reason": "遥感基础模型分类评测，不涉及LLM代码生成或SQL，属低相关纯遥感研究。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "评测AlphaEarth Foundations嵌入在树种/属分类上的效果与迁移性。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.06662",
+   "title": "COIN: Training-Free Remote-Sensing Mapping From a Few Labeled Regions via TabPFN In-Context Learning",
+   "abstract": "Dense labels for remote-sensing segmentation are expensive, and boundaries such as smoke margins or ecotones are hard to label reliably, whereas an analyst can quickly mark a limited number of regions with confidence. We propose COIN, a training-free method that propagates such labeled regions to a full map: it decomposes each scene into superpixels, describes every region with a compact descriptor, and labels all remaining regions by in-context prediction with a frozen tabular foundation model (TabPFN), using the labeled regions as its context. On twelve hyperspectral smoke scenes, each mapped from seed regions that an analyst drew in it, COIN reached a mean smoke F1 of 0.71, against at most 0.63 for random forests, gradient-boosted trees and nearest-neighbor classifiers trained on the same seeds, and had the highest F1 in ten of the twelve scenes. A multispectral vegetation benchmark of six sites, on which region labels were simulated from dense reference masks, allowed a controlled study of the labeling budget and of COIN's design: with 1000 labeled regions per site COIN reached a present-class mean intersection over union (mIoU) of 0.71 on test tiles from separate spatial blocks, against at most 0.67 for the same classifiers, and it was the most accurate method in every site with 250 or 1000 regions; tree ensembles given up to 44 times more regions did not close the gap on average. Ablations showed that the region descriptor, above all the near-infrared band, mattered more than how the context was built.",
+   "authors": [
+    "Sha Lu",
+    "Jixue Liu",
+    "Lin Liu",
+    "Jiuyong Li",
+    "Kaylen Smith",
+    "Stefan Peters"
+   ],
+   "url": "https://arxiv.org/abs/2612.06662",
+   "pdf_url": "https://arxiv.org/pdf/2612.06662v1",
+   "doi": "",
+   "venue": "arXiv cs.CV",
+   "source": "arxiv",
+   "published": "2026-12-04",
+   "keyword_hits": 5,
+   "score": 2.0,
+   "relevant": false,
+   "reason": "纯遥感分割方法，不涉及LLM代码或SQL，借鉴价值低。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "用TabPFN上下文学习从少量标注区域做免训练遥感制图。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.07028",
+   "title": "Neuro-Simulator: first principle modeling for city crowds",
+   "abstract": "Neuro-Simulator is an agent-level, mechanism-grounded modeling paradigm for city crowd flows. It learns probabilistic agent decisions and social corrections within an executable environment, so collective flow emerges through repeated individual state transitions. Its first-principles basis lies in explicit agent states, admissible movement, population change, and facility constraints, while behavioral decision laws are learned from data. Neuro-Simulator bridges the learning gap between probabilistic individual actions and aggregate crowd measurements by building predictions of collective behavior from models of individual actions. It aims to provide accurate, generalizable, and interpretable simulations. Neuro-Simulator has the potential to establish a new paradigm for studying urban crowd behavior.",
+   "authors": [
+    "Xu Geng",
+    "Yan Xia",
+    "Hao Wang",
+    "Min Liu",
+    "Ruifei Ma",
+    "Min Qi",
+    "Zhoujin Tang"
+   ],
+   "url": "https://arxiv.org/abs/2612.07028",
+   "pdf_url": "https://arxiv.org/pdf/2612.07028v1",
+   "doi": "",
+   "venue": "arXiv cs.AI",
+   "source": "arxiv",
+   "published": "2026-12-04",
+   "keyword_hits": 4,
+   "score": 2.0,
+   "relevant": false,
+   "reason": "城市人流仿真，不涉及LLM代码生成或空间SQL，与核心方向无关。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "提出Neuro-Simulator，基于智能体与第一性原理建模城市人群流动。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.07719",
+   "title": "Sensing Downstream Uncertainty via Spectral-Adaptive Conformal Prediction",
+   "abstract": "Machine learning models onboard Earth observation platforms increasingly perform critical tasks autonomously, yet incoming sensor data can be degraded by calibration drift, detector artifacts and noise. Such disturbances shift the distribution between calibration and inference data without changing scene semantics: covariate shift. To study such integrated sensor-AI systems we turn to conformal prediction, which returns a set of labels rather than a point prediction and carries a finite-sample, distribution-free coverage guarantee: the true label lies in the prediction set with probability at least $1-α$, provided calibration and test data are exchangeable. Distribution shift breaks exactly this condition. This work proposes a label-free framework that restores it. A first-order perturbation analysis identifies two quantities governing how far a prediction can move: the magnitude of the corruption, measured by the reconstruction error of a frozen autoencoder, together with the local sensitivity of the model, measured by its input-output Jacobian. Their product defines an ordinal score that partitions the input space into separately calibrated groups, a conformal Mondrian construction, so that the shift is absorbed among groups rather than corrected by density ratios. The framework requires no labels, no access to the test inputs and no retraining, reducing to one threshold per group. Across five remote sensing datasets spanning hyperspectral, multispectral and aerial imagery, three tasks, four CNN and foundation models and four corruption types, it attains the $1-α$ level in up to 89% of configurations against 41% for weighted conformal prediction, the standard baseline under shift. It is optimal in the undercoverage versus set size trade-off in eight of ten dataset and severity pairs, with the most stable coverage across methods and provides operating limits at deployment.",
+   "authors": [
+    "Luis Marchante Arjona",
+    "Protim Bhattacharjee",
+    "Peter Jung"
+   ],
+   "url": "https://arxiv.org/abs/2612.07719",
+   "pdf_url": "https://arxiv.org/pdf/2612.07719v1",
+   "doi": "",
+   "venue": "arXiv cs.LG",
+   "source": "arxiv",
+   "published": "2026-12-04",
+   "keyword_hits": 3,
+   "score": 2.0,
+   "relevant": false,
+   "reason": "遥感不确定性量化方法，与LLM4GIS及GeoSQL无直接关联。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "提出谱自适应共形预测框架，应对遥感传感器数据分布漂移。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "doi:10.5281/zenodo.24839701",
+   "title": "From Non-Amplifying 4-Bit Plateaus to Sub-4-Bit Cliffs: Quantization, Cross-Lingual Tool Mismatch, and Contract-Scoped Adaptation",
+   "abstract": "Edge tool-calling agents routinely combine low-bit quantization with cross-lingual prompt-schema mismatch, yet prior benchmarks study these stressors in isolation. We present Q-MALR, a factorial evaluation, margin-diagnostic, and mitigation framework partitioning 2-to-16-bit multilingual tool-calling reliability into a three-region phase diagram and bounded deployment rule. Across 5,760 paired first-call decisions (180 BFCL tasks, 4 3B-8B models), 4-bit NF4 does not amplify cross-lingual mismatch (Delta_error = -2.15 pp, 90% CI upper bound -0.91 pp < 0, symmetric bound +/-3.39 pp; -1.18 pp within +/-2.50 pp after schema-only type normalization T2), replicating across GGUF Q4_K_M, FP16-unpacked AWQ-calibrated W4 rounding, and Qwen3-8B. Across 12,456 GGUF calls down to 2 bits (3B-14B), sub-4-bit reliability tracks model scale (Qwen2.5-3B reaches 16.76% error at Q3_K_M while Qwen2.5-7B holds 6.36% and 14B Q8_0->Q2_K shifts +1.16 pp on EN/EN) without detectable cross-lingual amplification (practical equivalence not established below 4 bits). Four-language evaluation (EN/ZH/HI/IG) and prior-trajectory re-scoring separate 4-bit-robust entity echoing (Regime I: ZH/HI) from low-resource comprehension collapse (Regime II: IG). Zero-training Contract-Scoped Adaptation (CSA) cuts held-out English-canonical error by -13.60/-11.20 pp (FP16/NF4) beyond T2 while altering 0/40 locale-cued local contracts where unconditional post-translation matched at Stage 1 adds +30.50/+21.25 pp. Version 2.0.0 Notes: Completes all extended empirical suites promised in v1.0.0 (12,456 GGUF trajectories across 3B-14B, 5,760 teacher-forced logit-margin rows, four-language EN/ZH/HI/IG attribution, and 80-task bidirectional CSA), refines statistical reporting (post hoc +/-3.0/+/-5.0 pp Student-t TOST, uniform Student-t172 Holm control, and FP16-unpacked AWQ rounding terminology), and ships the complete 20-page preprint (14-page Main + Appendices A-E) alongside clean LaTeX source.",
+   "authors": [
+    "Xinyuan He"
+   ],
+   "url": "https://doi.org/10.5281/zenodo.24839701",
+   "pdf_url": "https://zenodo.org/records/24839703/files/Q_MALR_v1_preprint.pdf",
+   "doi": "10.5281/zenodo.24839701",
+   "venue": "Zenodo (CERN European Organization for Nuclear Research)",
+   "source": "openalex",
+   "published": "2026-12-05",
+   "keyword_hits": 2,
+   "score": 2.0,
+   "relevant": false,
+   "reason": "主题是边缘端工具调用的量化与跨语言失配，与GIS、空间SQL、地学代码生成均无关，仅agent可靠性评测有极弱借鉴。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "研究低比特量化下多语言工具调用智能体的可靠性评测与适配方法。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.06381",
+   "title": "Clustering-Based Real-Time Traffic Accident Prediction with Explainable AI for Improved Risk Assessment",
+   "abstract": "This paper presents a novel approach for real-time traffic accident prediction that leverages a clustering-based methodology and integrates multiple data sources, including historical accident records, traffic conditions, weather information, and road infrastructure characteristics. The proposed system identifies accident-prone zones by analyzing geospatial patterns in accident occurrences and clusters these zones based on multi-criteria similarities. Subsequently, six predictive models are trained separately on each cluster to capture context-specific risk factors. The performance of the cluster-based models is evaluated against a global model trained on the entire dataset, showing that specialized models outperform the global model in detecting accident occurrences, with significant improvements in recall and F1-score. Further, the generalization ability of the approach is assessed by predicting accident occurrences in previously unseen zones, demonstrating the effectiveness of the clustering approach. To enhance interpretability, the integration of LIME (Local Interpretable Model-agnostic Explanations) is proposed to provide textual explanations for each prediction, supporting informed decision-making and proactive accident prevention.",
+   "authors": [
+    "Mohamed Mouaici",
+    "Fr{é}d{é}ric Royet"
+   ],
+   "url": "https://arxiv.org/abs/2612.06381",
+   "pdf_url": "https://arxiv.org/pdf/2612.06381v1",
+   "doi": "",
+   "venue": "arXiv cs.LG",
+   "source": "arxiv",
+   "published": "2026-12-03",
+   "keyword_hits": 1,
+   "score": 2.0,
+   "relevant": false,
+   "reason": "虽涉及地理空间聚类，但无LLM、无代码生成或SQL，属传统GIS+ML，借鉴价值有限。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "用聚类与可解释AI做实时交通事故预测，含地理空间模式分析。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "doi:10.1558/jma.39529",
+   "title": "The Return of the Marshes: Spatial Modelling of Settlement Dynamics and Hydraulic Equilibria in the Lucca Plain (Italy, First–Sixth Centuries AD)",
+   "abstract": "The floodplain surrounding the Roman city of Lucca (northern Tuscany, Italy) offers a case study in the long-term durability and eventual failure of an intensively managed agricultural landscape. This paper examines the transformation of the plain between the first and sixth centuries AD, asking whether the patterns of settlement abandonment and persistence documented in the archaeological record were randomly distributed or systematically structured by hydrogeological susceptibility, how environmental and socio-economic pressures interacted in driving rural contraction and whether environmental risk was reduced or instead redistributed across the landscape as the system came under stress. Combining a GIS-based model of flood susceptibility, legacy excavation data and palaeoenvironmental evidence with Monte Carlo simulation and point process modelling, the analysis shows that the relationship between settlement and flood-prone land reversed over time. In the first century AD, sites preferentially occupied high-susceptibility areas, a pattern sustained by active hydraulic management; from the fourth century AD onwards, however, settlement increasingly avoided these same areas, as the contraction of maintenance allowed the structural fragility of the lowlands to reassert itself. Read through the framework of socio-ecological resilience, these dynamics suggest that the plain’s apparent recovery was achieved less through the restoration of system-wide resilience than through its uneven redistribution, with vulnerability displaced onto the lowland sectors and those least able to withstand it. The study contributes to broader debates on resilience and human–environment interaction in late antique rural societies.",
+   "authors": [
+    "Salvatore Basile"
+   ],
+   "url": "https://doi.org/10.1558/jma.39529",
+   "pdf_url": "https://journal.equinoxpub.com/JMA/article/download/39529/38207",
+   "doi": "10.1558/jma.39529",
+   "venue": "Journal of Mediterranean Archaeology",
+   "source": "openalex",
+   "published": "2026-12-04",
+   "keyword_hits": 1,
+   "score": 2.0,
+   "relevant": false,
+   "reason": "考古GIS空间建模，无LLM成分，与GeoSQL/地学代码生成无直接借鉴。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "结合GIS洪水脆弱性模型与蒙特卡洛模拟分析古罗马时期聚落动态。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "doi:10.3390/smartcities9120211",
+   "title": "Screening-Grade Assessment of Typhoon-Induced Street-Tree Failure and Its Cascading Impact on Road and Power Networks in a Township Without a Tree Inventory",
+   "abstract": "Fallen street trees dominate typhoon damage reports in Taiwanese cities, yet most townships hold no tree inventory, so tree-mediated lifeline disruption cannot be assessed where it matters most. This study chains four modules, functional grouping of species from a municipal inventory, a tapered-cantilever wind-damage model with stem-breakage and uprooting limit states, Monte Carlo fragility analysis, and geometric blockage and cable-collision criteria propagated through a radial feeder, and applies them to Luodong Township, Taiwan, with a crown detector transferred from Taipei imagery as exposure layer. The outputs are screening-grade rankings, not predictions of absolute damage. With literature wood properties and an uprooting constant of 150 N·m/kg, uprooting governs every group; half the trees fail at three-second gusts of 34–58 m/s, and at the 39 m/s gust recorded in Taipei during Typhoon Soudelor the model reproduces the observed fall of about 10% of street trees. Road blockage peaks for stems falling toward 135° and, under the three-class layer, outage for 0°, so the two systems need separate direction-conditioned warnings, while segment and span rankings are stable across the literature range of the uprooting constant. Open road, pole and imagery layers yield screening-grade pruning and restoration priorities for cities without a street-tree register.",
+   "authors": [
+    "Cheng-En Tsai",
+    "Chi‐Ying Lin"
+   ],
+   "url": "https://doi.org/10.3390/smartcities9120211",
+   "pdf_url": "https://www.mdpi.com/2624-6511/9/12/211/pdf",
+   "doi": "10.3390/smartcities9120211",
+   "venue": "Smart Cities",
+   "source": "openalex",
+   "published": "2026-12-04",
+   "keyword_hits": 1,
+   "score": 2.0,
+   "relevant": false,
+   "reason": "传统GIS空间分析与脆弱性建模，不涉及LLM，与核心方向无关。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "构建台风街道树木失效及对道路电力网络级联影响的筛查级评估模型。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.07771",
+   "title": "Agent One Technical Report",
+   "abstract": "Agent One is an AI-native imaging platform that integrates a picture archiving and communication system (PACS), a radiology information system (RIS), and a DICOM viewer with embedded artificial intelligence (AI) tools. This technical report describes its three AI modules: Agent Mammo for digital screening mammography, Agent X-Ray for chest radiography, and Agent Neuro for volumetric brain MRI. Each module separates image analysis from report drafting. Deep learning models first detect, localize, segment, or quantify findings, and a second stage then drafts a structured report for the radiologist. In Agent X-Ray and Agent Neuro, this report is built from fixed templates by deterministic rules. In Agent Mammo, a vision-language model describes the study and deterministic safety rules decide whether that description is used: a report is drafted only for studies classified as negative or benign, and every other study receives a fixed report that defers interpretation to the radiologist. We evaluated the malignancy and breast density outputs of Agent Mammo on five cohorts that differ in geography, acquisition equipment, disease prevalence, and reference standard; Agent X-Ray in a multi-reader observer study of COVID-19 pneumonia and against three radiologists on 200 CheXpert studies; and Agent Neuro in studies of volumetric concordance, scanner robustness, lesion segmentation, atrophy prevalence, and clinical decision impact. Agent One is an assistive tool: every AI output and draft report must be reviewed, edited, and signed by a qualified physician. We describe the operating boundaries and limitations of each module.",
+   "authors": [
+    "Trinidad Monreal",
+    "Paula Riba",
+    "Hernán Chaves",
+    "Diego Fernández Slezak",
+    "Mauricio F. Farez"
+   ],
+   "url": "https://arxiv.org/abs/2612.07771",
+   "pdf_url": "https://arxiv.org/pdf/2612.07771v1",
+   "doi": "",
+   "venue": "arXiv cs.AI",
+   "source": "arxiv",
+   "published": "2026-12-04",
+   "keyword_hits": 17,
+   "score": 1.0,
+   "relevant": false,
+   "reason": "医学影像报告生成，与 GIS、空间 SQL、地学代码生成均无关。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "介绍医学影像 AI 平台 Agent One 的三个影像分析与报告生成模块。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.06581",
+   "title": "AGI-Coop: A Real-World Air-Ground-Infrastructure Cooperative Perception Dataset",
+   "abstract": "Existing cooperative perception (CP) systems primarily rely on ground vehicles and roadside sensors, whose coverage is constrained by occlusions and fixed deployment locations. Unmanned aerial vehicles (UAVs) are promising complements to ground agents by providing flexible bird's-eye viewpoints with broader coverage and reduced occlusions. However, multimodal, multi-agent CP involving both ground and aerial sensing units remains underexplored. To bridge this gap, we introduce AGI-Coop, the first real-world Air-Ground-Infrastructure CP dataset collected at a signalized urban intersection using two instrumented vehicles, one roadside infrastructure, and two UAVs operating in hovering and escort modes at different altitudes. The dataset comprises 54K synchronized multi-agent frames with over 3.6M annotated 3D bounding boxes, including 163K LiDAR sweeps from three ground agents and 84K UAV images. A photogrammetry-based alignment pipeline accurately registers UAV imagery with ground sensor observations in a shared metric frame. We provide benchmarks of representative ground-level and air-ground CP methods across diverse agent configurations and fusion strategies. Results highlight the strength of cooperative agents and the complementary benefits of UAV observations. A sample dataset of AGI-Coop is available at https://purr.purdue.edu/projects/cooperativepercep. The full dataset and codebase will be publicly released upon publication.",
+   "authors": [
+    "Tianheng Zhu",
+    "Yumeng Bai",
+    "Zhenhao Wang",
+    "Ismaila A. Olaniyi",
+    "Zichong Yang",
+    "Juntong Peng",
+    "Vamsi K. Bandaru",
+    "Mario A. Romero",
+    "Jiayu Zhu",
+    "Wangzhi Li",
+    "Gengyue Han",
+    "Yongkang Li",
+    "Yilin Wang",
+    "Jinha Jung",
+    "Andrew Tarko",
+    "Ziran Wang",
+    "Yiheng Feng"
+   ],
+   "url": "https://arxiv.org/abs/2612.06581",
+   "pdf_url": "https://arxiv.org/pdf/2612.06581v1",
+   "doi": "",
+   "venue": "arXiv cs.CV",
+   "source": "arxiv",
+   "published": "2026-12-03",
+   "keyword_hits": 9,
+   "score": 1.0,
+   "relevant": false,
+   "reason": "纯感知数据集，不涉及LLM与地理代码/SQL，无关。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "发布空地协同感知数据集与3D检测基准。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.06771",
+   "title": "EVHW: An RGB-Event Dataset and Benchmark for Roadside Highway Perception Across Lighting Conditions",
+   "abstract": "Roadside highway vehicle perception requires continuous monitoring across daytime and nighttime conditions. When road lighting is absent, poorly visible vehicle bodies, severe headlight glare, and high-speed motion challenge conventional RGB-based vehicle detection. While event cameras offer high dynamic range and microsecond temporal resolution, existing traffic datasets primarily focus on vehicle-mounted perception or urban roadside monitoring. Real-world benchmarks combining paired RGB-Event sensing, fixed highway viewpoints, and coverage of both lit and unlit nighttime conditions remain limited. To bridge this gap, we present EVHW, a paired roadside RGB-Event dataset and benchmark, collected on two highways in urban and mountainous environments. EVHW covers five operating conditions, including daytime, dusk, and nighttime with and without road lighting. Extensive evaluations across RGB, Event, and multimodal baselines show that while conventional detectors degrade severely in unlit scenes, event-based models achieve remarkable accuracy and cross-site transferability by capturing clean, motion-focused dynamics. The evaluated RGB-Event fusion baselines exhibit wide performance variance across architectures and have yet to consistently surpass the strongest uni-modal models, indicating that further architectural advances are needed to fully unlock dual-modality complementarity. EVHW establishes a testbed for studying illumination robustness, cross-site generalization, and reliable multimodal fusion for roadside highway perception. Dataset is avaliable at: https://haidongwang96.github.io/evhw/",
+   "authors": [
+    "Haidong Wang",
+    "Weipeng Hu",
+    "Hengxing Cai",
+    "Junzhou Chen",
+    "Kaifeng Lin",
+    "Xiying Li",
+    "Xiaogang Xiong",
+    "Renxin Zhong"
+   ],
+   "url": "https://arxiv.org/abs/2612.06771",
+   "pdf_url": "https://arxiv.org/pdf/2612.06771v1",
+   "doi": "",
+   "venue": "arXiv cs.CV",
+   "source": "arxiv",
+   "published": "2026-12-04",
+   "keyword_hits": 6,
+   "score": 1.0,
+   "relevant": false,
+   "reason": "纯视觉感知数据集，与LLM4GIS及代码/SQL无关。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "发布路侧RGB-事件高速感知数据集与基准。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "doi:10.1017/chr.2026.10054",
+   "title": "LLM-based translation and topic modelling of folk songs: A computational comparison of Ukrainian and Estonian oral traditions",
+   "abstract": "Folk songs function as repositories of cultural memory, encoding collective values and oralformulaic patterns across generations. Although Ukrainian and Estonian folk songs belong to different language groups (East Slavic and Finnic), the two traditions share historical connections that can be traced back to the early Middle Ages and earlier, making them a productive pair for cross-cultural computational comparison. This study compares 5,614 Ukrainian and Estonian folk songs (2,762 songs from the Podillia region and 2,852 runosongs from the Järvamaa region) using a computational workflow that combines large language model (LLM)-based translation with topic modelling and clustering methods. To enable cross-linguistic comparison, both corpora were translated into English using Claude 3.5 Sonnet. Prompts incorporated genre or song-type labels, dialect descriptions, and instructions for literal translation to support lexical consistency across texts. The translated texts were preprocessed using standard natural language processing (NLP) techniques. They were then analysed with four complementary methods: Latent Dirichlet Allocation (LDA; 30 topics) and BERTopic (52 topics) for topic modelling, Ward's hierarchical clustering (30 clusters) and t-SNE (t-distributed stochastic neighbour embedding) for visualisation of textual similarity. The analysis identifies both shared and tradition-specific topics. Sibling and family bonds and youthful social activity are similarly represented in both corpora. By contrast, love and courtship, including Cossack imagery, are concentrated in the Ukrainian corpus, whereas singing, war and departure, the in-laws' household, and servitude are more strongly represented in the Estonian one. The topics partly align with, and partly cut across, folklorists' established song categories. Comparing whole songs by the wording of their English translations, the analysis finds that, on average, about 88 percent of a song's five nearest lexical neighbours share its tradition of origin, indicating that shared thematic concerns are expressed through tradition-specific lexical repertoires.",
+   "authors": [
+    "Olha B. Petrovych",
+    "M. Väina",
+    "K. Veskis",
+    "L. Saarlo"
+   ],
+   "url": "https://doi.org/10.1017/chr.2026.10054",
+   "pdf_url": "https://www.cambridge.org/core/services/aop-cambridge-core/content/view/11773A7CB396D6CF81FCBFFA10199B4D/S2977815826100542a.pdf/div-class-title-llm-based-translation-and-topic-modelling-of-folk-songs-a-computational-comparison-of-ukrainian-and-estonian-oral-traditions-div.pdf",
+   "doi": "10.1017/chr.2026.10054",
+   "venue": "Computational Humanities Research",
+   "source": "openalex",
+   "published": "2026-12-04",
+   "keyword_hits": 4,
+   "score": 1.0,
+   "relevant": false,
+   "reason": "计算人文与NLP应用，与GIS及Text-to-SQL均无关。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "用LLM翻译民歌并结合主题建模比较乌克兰与爱沙尼亚口头传统。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.07085",
+   "title": "Forecasting Global Ocean Eddies with Physics-Informed Deep Learning",
+   "abstract": "Mesoscale eddies, spanning tens to hundreds of kilometers, transport ocean heat, nutrients, and energy on daily to weekly timescales, dominating and influencing marine ecosystems, species distribution, and ocean-atmosphere interactions. Therefore, accurate forecasting of global ocean eddies is crucial for marine ecosystem management and understanding Earth system evolution. Deep learning resolves the trade-off between accuracy and efficiency in numerical models, but it struggles to address the spatial-temporal heterogeneity among eddies caused by Earth system evolution, presenting scientific challenges for global forecasting. To this end, we propose GC-EdCastX, a physics-informed deep learning model trained on 27-year datasets. It introduces general physical formulas and geographic factors to construct physical knowledge, while incorporating reversible adaptive normalization and multi-scale modeling as physical constraints, solving challenges posed by heterogeneity. GC-EdCastX reduces errors by up to 57% compared to state-of-the-art models. The incorporation of physical information leads to improvements of up to 43% in GC-EdCastX. The physical information can be transferred to other models, reducing their errors by up to 45%. The physics-informed paradigm further ensures the physical consistency and practical value of GC-EdCastX forecasting results. Our results highlight that using Physics-Informed Deep Learning to address heterogeneity is a promising research paradigm for global forecasting.",
+   "authors": [
+    "Chengqing Yu",
+    "Mingfang Miao",
+    "Zeyu Ding",
+    "Zezhi Shao",
+    "Tangwen Qian",
+    "Bin Xu",
+    "Zhongbin Sun",
+    "Yongjun Xu",
+    "Fei Wang",
+    "Zhiwei Zhang"
+   ],
+   "url": "https://arxiv.org/abs/2612.07085",
+   "pdf_url": "https://arxiv.org/pdf/2612.07085v1",
+   "doi": "",
+   "venue": "arXiv cs.LG",
+   "source": "arxiv",
+   "published": "2026-12-04",
+   "keyword_hits": 1,
+   "score": 1.0,
+   "relevant": false,
+   "reason": "纯海洋遥感/物理深度学习预报，不涉及LLM，与LLM4GIS及GeoSQL无借鉴价值。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "提出物理信息深度学习模型GC-EdCastX用于全球海洋中尺度涡预报。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "doi:10.58944/cupw2760",
+   "title": "Integration of Artificial Intelligence into a Web Blogging Platform - An ASP.NET Core Case Study of Content Automation and Intelligent Text Processing.",
+   "abstract": "This paper aims to design and implement an intelligent blogging platform, BlogPlatformAI, which integrates artificial intelligence technologies to automate and enhance the system’s core functionalities. The platform supports user management, post creation and publishing, automated generation of summaries and tags, assistance through an intelligent chatbot, and automatic detection of spam and toxic comments. In addition, the system logs artificial intelligence activities for monitoring and analytical purposes. The platform is developed using ASP.NET Core, Entity Framework Core, SQL Server, OpenAI API and ML.NET, which are integrated to build a modern and scalable system. The adopted methodology encompasses system requirements analysis, database and application architecture design, implementation of the core components, and testing of the developed functionalities. For each functionality, the implementation steps and corresponding outcomes are specified. The study also provides a comparative analysis of BlogPlatformAI and traditional blogging platforms. Furthermore, the paper presents the platform’s main user interfaces and provides a visual demonstration of the implemented system. The results indicate that the integration of artificial intelligence contributes to process automation, enhanced system security, and an improved user experience. The developed platform demonstrates that incorporating AI into content management systems can provide more efficient and intelligent solutions compared with traditional blogging platforms.",
+   "authors": [
+    "Albin BIBA",
+    "Blerta (KRISTO) NAZARKO"
+   ],
+   "url": "https://doi.org/10.58944/cupw2760",
+   "pdf_url": "https://uet.edu.al/ingenious/wp-content/uploads/2026/12/Integration-of-Artificial-Intelligence-into-a-Web-Blogging-Platform-An-ASP.NET-Core-Case-Study-of-Content-Automation-and-Intelligent-Text-Processing.pdf",
+   "doi": "10.58944/cupw2760",
+   "venue": "Ingenious",
+   "source": "openalex",
+   "published": "2027-01-01",
+   "keyword_hits": 1,
+   "score": 1.0,
+   "relevant": false,
+   "reason": "通用Web应用集成LLM，与地理、空间SQL、地学代码生成无关。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "基于ASP.NET Core与OpenAI API构建智能博客平台，实现内容自动化。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.06937",
+   "title": "Towards a Procedural Gastrointestinal Tract Simulator for Surgical Autonomy",
+   "abstract": "Developing autonomous medical systems requires realistic data, yet collecting diverse, well-annotated in vivo data is challenging because human anatomy varies widely across patients and physiological conditions. To address this gap, we present a realistic gastrointestinal (GI) tract simulator that reproduces key visual and geometric properties of endoscopic environments. Our current simulation models the GI tract with tumor-like lesions and supports the controlled generation of scenes to evaluate perception algorithms. As an initial demonstration, we use the simulator to study monocular depth estimation in clinically relevant settings. We evaluate both zero-shot depth prediction and fine-tuned models trained on simulated data, highlighting how simulation can provide scalable supervision and controlled experimental variation. This work aims to support the safer development and validation of medical autonomy by providing a reproducible platform to test perception methods before deployment in real-world clinical environments.",
+   "authors": [
+    "Anmol Gupta",
+    "Prabin Kumar Rath",
+    "Morteza Ghiyasi Varzaghan",
+    "Nakul Gopalan",
+    "Hamid Marvi"
+   ],
+   "url": "https://arxiv.org/abs/2612.06937",
+   "pdf_url": "https://arxiv.org/pdf/2612.06937v1",
+   "doi": "",
+   "venue": "arXiv cs.AI",
+   "source": "arxiv",
+   "published": "2026-12-04",
+   "keyword_hits": 0,
+   "score": 1.0,
+   "relevant": false,
+   "reason": "医学仿真与单目深度估计，与地理信息、LLM代码生成均无关。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "提出胃肠道手术自主性的仿真器，用于感知算法评测与深度估计。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "doi:10.5281/zenodo.24823403",
+   "title": "AI-Powered Cybersecurity: A Review of Machine Learning, Deep Learning and Large Language Models for Threat Detection and Defense",
+   "abstract": "Cyber attacks are growing in volume and sophistica-tion, and conventional rule-based defenses often cannot keep pace. Artificial intelligence (AI) is therefore being used to detect threats, analyze intelligence and automate responses. This paper reviews AI-powered cybersecurity for a reader new to the field, drawing mainly on a study of machine learning and deep learning for net-work threat identification and on a PRISMA-guided review of 149 studies on large language models (LLMs) in cybersecurity. It sum-marizes the major attack categories, compares classical machine learning, deep learning and LLM-based techniques, and examines applications in intrusion detection, threat intelligence, phishing detection and secure coding. A layered AI-driven defense archi-tecture is then proposed that links data collection, preprocessing, detection, LLM-assisted analysis and human-supervised response, with safeguards for the AI itself. Finally, the dual-use nature of AI, current limitations and directions for future work are discussed. The literature suggests that AI is best used to augment human analysts rather than to replace them.",
+   "authors": [
+    "Vishwasrao Snehal Balu",
+    "Divya Ashok Rahane"
+   ],
+   "url": "https://doi.org/10.5281/zenodo.24823403",
+   "pdf_url": "https://zenodo.org/records/24823404/files/IJSRET_V12_issue6_243.pdf",
+   "doi": "10.5281/zenodo.24823403",
+   "venue": "Zenodo (CERN European Organization for Nuclear Research)",
+   "source": "openalex",
+   "published": "2026-12-04",
+   "keyword_hits": 6,
+   "score": 0.0,
+   "relevant": false,
+   "reason": "与地理、Text-to-SQL、代码生成均无关。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "综述AI/ML/LLM在网络安全的威胁检测与防御应用。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "doi:10.5281/zenodo.24850739",
+   "title": "Climate Adaptation Economics",
+   "abstract": "For more than three decades, climate economics has centered primarily on the economics of mitigation—evaluating carbon pricing, emissions abatement trajectories, and clean-energy transitions. While mitigation remains essential for limiting long-term global warming, escalating physical climate hazards—including extreme heat, intensifying floods, prolonged droughts, coastal storm surges, and compounding supply-chain disruptions—are already reshaping capital stocks, labor productivity, sovereign fiscal balances, and human development trajectories. Despite the macroeconomic scale of these impacts, the economic analysis of adaptation has historically remained fragmented across disaster risk management, agricultural economics, urban planning, insurance actuarial science, and project-level cost-benefit studies. This foundational research monograph formally establishes Climate Adaptation Economics as a distinct, rigorous, and unified sub-discipline of economic science. Developed by Hunter Hughes, Founder of H Heuristics (DOI: 10.5281/zenodo.24850740), Climate Adaptation Economics is defined as the study of how economic systems, institutions, industries, communities, and infrastructure can allocate resources, develop capabilities, and implement strategies to reduce climate-related vulnerability, strengthen resilience, and sustain economic and human development under changing climatic conditions. The field systematically examines the costs, benefits, investment requirements, economic incentives, development multipliers, and distributional consequences of climate adaptation. Across ten sections, the report constructs the discipline's conceptual taxonomy—distinguishing reactive (ex-post) from proactive (ex-ante) strategies, autonomous from planned adaptation, and systemic resilience from maladaptation—while formalizing dynamic adaptive capital optimization, Real Options valuation under deep uncertainty, and macroeconomic sovereign-risk transmission channels. Integrating empirical valuation through the Triple Dividend of Resilience, market-failure and insurance diagnostics, global adaptation finance architecture, five sectoral deep dives (infrastructure, agriculture, urban labor, water and coastal nature-based solutions, and health), distributional equity analysis, and the H Heuristics Ten-Point Research Agenda, this work provides the theoretical canons, standardized metrics, and institutional roadmap required to operationalize climate adaptation as a core pillar of twenty-first-century economic policy.",
+   "authors": [
+    "Hunter Hughes"
+   ],
+   "url": "https://doi.org/10.5281/zenodo.24850739",
+   "pdf_url": "https://zenodo.org/records/24850740/files/Climate_Adaptation_Economics_Foundational_Research_Report.pdf",
+   "doi": "10.5281/zenodo.24850739",
+   "venue": "Zenodo (CERN European Organization for Nuclear Research)",
+   "source": "openalex",
+   "published": "2026-12-05",
+   "keyword_hits": 3,
+   "score": 0.0,
+   "relevant": false,
+   "reason": "气候经济学专著，与LLM、GIS、代码生成完全无关。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "系统阐述气候适应经济学作为独立经济学子学科的理论框架。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "doi:10.1007/978-3-032-40275-2_7",
+   "title": "Multilocal Lifestyle in Alpine Resorts: A Chronotopic Approach to Inter-Residential Occupancy",
+   "abstract": "The way second-home owners divide their time between multiple residences is often discussed in research but remains challenging to quantify. Census and administrative data, typically designed for sedentary populations, fail to capture the complexity of multilocal living, especially when households own more than one second home. While such datasets provide information on individuals and properties, they rarely reflect actual patterns of mobility and use. This study addresses this gap through a survey conducted in Alpine resorts in France, Switzerland, and Slovenia, where multilocality is more likely due to seasonal tourism dynamics. Respondents reported how the amount of time they spent in each of their residences in 2022, including overnight stays in other places, allowing for a mapping of the temporal and spatial distribution of annual residential occupancy. This information was analysed using a chronotopic approach to discuss the strengths and limitations of time-space methods to study multilocal residential practices. The results reveal significant variations in time allocation depending on the distance between residences, their location, and the number of the household’s properties. This approach offers additional perspectives for studying inter-residential connections and mobility patterns, contributing to the identification of emerging link areas that extend beyond traditional administrative boundaries.",
+   "authors": [
+    "Quentin Benoît Guillaume Drouet"
+   ],
+   "url": "https://doi.org/10.1007/978-3-032-40275-2_7",
+   "pdf_url": "https://link.springer.com/content/pdf/10.1007/978-3-032-40275-2_7.pdf",
+   "doi": "10.1007/978-3-032-40275-2_7",
+   "venue": "Geographies of tourism and global change",
+   "source": "openalex",
+   "published": "2026-12-05",
+   "keyword_hits": 1,
+   "score": 0.0,
+   "relevant": false,
+   "reason": "人文地理调查研究，不涉及LLM或空间SQL，完全无关。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "用时空方法调查研究阿尔卑斯度假区第二住宅的多地居住模式。",
+   "deep_read": null,
+   "fulltext_used": false
+  }
+ ],
+ "generated_at": "2026-12-07T18:05:40+08:00"
+}
