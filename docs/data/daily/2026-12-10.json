@@ -1,0 +1,604 @@
+{
+ "date": "2026-12-10",
+ "papers": [
+  {
+   "id": "arxiv:2612.14463",
+   "title": "FINCH 2.0: Knowing When Not to Answer in Conversational Financial Text-to-SQL",
+   "abstract": "Large language models perform well on single-turn text-to-SQL but degrade on multi-turn, ambiguous, or analytically complex questions. Existing benchmarks test these capabilities separately, and none combines a per-turn decision to answer, ask for clarification, or refuse with compound queries and adversarial variants of the same turns. We address this gap in finance. A seeded planner fixes each conversation's structure over 43 protocols in six series before an LLM writes any text, yielding FINCH 2.0: 16 databases in 7 financial verticals, with 469 tables, 3,674 columns, 13,024 conversations, and 176,860 turns, of which 158,118 are answerable question-SQL pairs. Automated checks validate every turn, and seven domain experts rate 86.0% of 1,287 sampled turns fully correct (95.7% in the test split). On a 2,400-conversation test split, three open-weight models refuse unanswerable questions reliably (recall 89.5-95.3%) but ask on only 34.9-57.7% of turns that need clarification; all fall below the 94.0% Action Accuracy of always answering; on turns a text-only classifier misjudges, ASK recall drops to 20.1-48.8%. SQL quality falls from 0.53-0.57 on easy queries to 0.28-0.33 on hard ones.",
+   "authors": [
+    "Avinash Kumar Singh",
+    "Shikhar Dave. Bhaskarjit Sarmah",
+    "Stefano Pasquali"
+   ],
+   "url": "https://arxiv.org/abs/2612.14463",
+   "pdf_url": "https://arxiv.org/pdf/2612.14463v1",
+   "doi": "",
+   "venue": "arXiv cs.CL",
+   "source": "arxiv",
+   "published": "2026-12-09",
+   "keyword_hits": 11,
+   "score": 7.0,
+   "relevant": true,
+   "reason": "多轮歧义处理与拒答/澄清决策、复合查询评测方法可迁移到 GeoSQL 的交互式空间问答评测。",
+   "tags": [
+    "Text-to-SQL",
+    "Benchmark/评测"
+   ],
+   "tldr": "构建金融多轮 Text-to-SQL 基准，评测模型何时回答/澄清/拒答。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.15172",
+   "title": "Adaptive Spatial Reasoning with Evolving Visual Expert Selection",
+   "abstract": "Geometric priors from pretrained 3D reconstruction models have become a common way to improve 3D spatial understanding {and reasoning} in multimodal large language models (MLLMs). However, different spatial tasks may benefit from {distinct} visual priors, suggesting the need for adaptive selection and integration of complementary representations rather than relying primarily on geometry alone. To this end, we introduce MoVE-MLLM, a mixture-of-visual-experts framework that adaptively selects and integrates complementary pretrained representations spanning semantic, object-centric, temporal, generative, and geometric priors. A language-guided hierarchical router conditions on the evolving reasoning states to select relevant experts across layers while preserving their spatial structure during fusion. Experiments on 3D scene understanding and spatial reasoning benchmarks reveal distinct preferences for visual experts across tasks and demonstrate the benefits of adaptive expert selection. Notably, our 3B model outperforms larger 7B geometry-enhanced baselines on 3D detection and grounding.",
+   "authors": [
+    "Yu Cheng",
+    "Zhipeng Du",
+    "Hakan Bilen"
+   ],
+   "url": "https://arxiv.org/abs/2612.15172",
+   "pdf_url": "https://arxiv.org/pdf/2612.15172v1",
+   "doi": "",
+   "venue": "arXiv cs.CV",
+   "source": "arxiv",
+   "published": "2026-12-09",
+   "keyword_hits": 7,
+   "score": 4.0,
+   "relevant": false,
+   "reason": "属多模态空间推理，但面向 3D 场景理解而非地学代码或地图问答，与 GeoSQL 关联弱。",
+   "tags": [
+    "空间推理",
+    "多模态/地图"
+   ],
+   "tldr": "混合视觉专家框架，自适应选择 3D 几何等先验增强多模态空间推理。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.15301",
+   "title": "Shared roots, national divides: Mapping the commercial data supply network for large language models",
+   "abstract": "The structure of data supply chains for large language model (LLM) developers has not been analysed, limiting our understanding of critical dependencies in LLM supply chains. We reconstructed the commercial supply network from multiple public sources to assess risks from shared dependence and trace cross-border sourcing patterns. In our framework, research agents actively traced supply ties from both developers and suppliers, guided by an initial ontology of entities and relationships derived from a systematic scoping review of 341 works. We then applied ontology-based extraction, hierarchical attribution, entity resolution and independent source verification to the retrieved evidence, identifying 1,950 typed supply relationships among 1,386 nodes. These transactions yielded the first network-wide map of the main flows of data, annotation labour and models. Network analysis showed that leading developers, including OpenAI, Google and Anthropic, shared direct data and labour suppliers more extensively than expected given the number of trading partners on each side. Faulty inputs at a shared supplier could thus affect several LLMs, and contamination could spread downstream via model reuse. Community detection without geographic labels revealed clusters along national lines, the two largest centred on US and Chinese firms. Domestic labour and in-house or equity-linked sourcing were more common in mainland China, while US developers relied more on independent suppliers and overseas labour. Among the main communities, direct ties between US and Chinese firms were sparse. US firms mainly provided model access to Chinese buyers, while Chinese firms mainly supplied data or annotation to US buyers. The network not only offers a system-wide view of commercial data supply, its shared risks and geopolitical structure but also gives regulators a tool to set priorities and choose oversight methods.",
+   "authors": [
+    "Haolang Zhao",
+    "Yunbo Long",
+    "Alexandra Brintrup"
+   ],
+   "url": "https://arxiv.org/abs/2612.15301",
+   "pdf_url": "https://arxiv.org/pdf/2612.15301v1",
+   "doi": "",
+   "venue": "arXiv cs.AI",
+   "source": "arxiv",
+   "published": "2026-12-09",
+   "keyword_hits": 11,
+   "score": 3.0,
+   "relevant": false,
+   "reason": "涉及科研智能体做信息抽取与网络分析，但主题是数据供应链而非地学/空间分析，借鉴有限。",
+   "tags": [
+    "AutoResearch/科研智能体",
+    "其他"
+   ],
+   "tldr": "用研究智能体追踪并构建 LLM 商业数据供应链网络图。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.14252",
+   "title": "Follow the BEEP: Belief over Entities for Embodied Spatial Perception",
+   "abstract": "We introduce BEEP (Belief over Entities for Embodied Spatial Perception), a spatial model that predicts the state of a scene as a belief over its entities directly from RGB views. Given a query that specifies sets of objects, rooms or cameras, BEEP estimates metric 3D attribute distributions of every matching entity, such as the position, size and orientation of an object, including entities that the views show only in part or not at all. A frozen vision-language model (VLM) agent uses this belief as its single interface for spatial reasoning and active exploration, and the distribution spreads quantify estimation uncertainty, telling it where to look and when to stop. Trained on 3D annotations alone, BEEP leads twelve of thirteen benchmarks of passive spatial question answering, 3D grounding from unposed RGB, and active embodied question answering and goal navigation, including our new BEEP-Bench, and improves on the best prior method by 8.1 points on ReVSI, 5.5 on Multi3DRefer and 24.9 on BEEP-Bench.",
+   "authors": [
+    "Daniel Wang",
+    "Lan Wang",
+    "Yu-Jhe Li",
+    "Ayush Jain",
+    "Phillip Lee",
+    "Ruxiao Duan",
+    "Patrick Rim",
+    "Jui-Hsin Lai",
+    "Leonidas Guibas",
+    "Alex Wong",
+    "Ming-Hsuan Yang"
+   ],
+   "url": "https://arxiv.org/abs/2612.14252",
+   "pdf_url": "https://arxiv.org/pdf/2612.14252v1",
+   "doi": "",
+   "venue": "arXiv cs.CV",
+   "source": "arxiv",
+   "published": "2026-12-09",
+   "keyword_hits": 3,
+   "score": 3.0,
+   "relevant": false,
+   "reason": "涉及VLM空间推理与具身问答，但非GIS/地学场景，也无SQL或代码生成，借鉴有限。",
+   "tags": [
+    "空间推理",
+    "其他"
+   ],
+   "tldr": "以实体信念表示场景空间状态，供冻结VLM智能体做空间推理与主动探索。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "doi:10.14719/pst.16758",
+   "title": "Transforming sustainable agriculture through digital soil mapping and artificial intelligence",
+   "abstract": "Digital soil mapping (DSM) and artificial intelligence (AI) are two innovative methodologies that can be applied for efficient soil evaluation, soil management and sustainable agricultural practices. This literature review considers recent developments in the field of DSM and AI and their joint application to soil characterisation and monitoring. Major DSM data sources such as remote sensing, geographic information system (GIS), digital elevation models (DEMs), proximal soil sensing, climate data and environmental factors are considered in relation to soil property prediction. Applications of machine learning (ML) and deep learning (DL) algorithms, namely random forest (RF), support vector machine (SVM), artificial neural networks (ANN), gradient boosting and convolutional neural networks (CNN), in soil property prediction, soil fertility, nutrient management, precision agriculture and climate-smart agriculture (CSA) are analysed. Integration of AI with satellite imagery, unmanned aerial vehicles (UAVs), Internet of Things (IoT) sensors and geospatial technologies ensures more accurate soil monitoring and efficient soil resource management. Major challenges associated with DSM-AI integration include availability of data, transferability, uncertainty, interpretability and integration of data from multiple sources.",
+   "authors": [
+    "S Sminu",
+    "D Jayanthi",
+    "K.M. Sellamuthu",
+    "A. Senthil",
+    "Subramanian Karthikeyan",
+    "P. Malathi",
+    "Seenapuram Palaniswami Thamaraiselvi"
+   ],
+   "url": "https://doi.org/10.14719/pst.16758",
+   "pdf_url": "https://horizonepublishing.com/journals/index.php/PST/article/download/16758/17391",
+   "doi": "10.14719/pst.16758",
+   "venue": "Plant Science Today",
+   "source": "openalex",
+   "published": "2026-12-09",
+   "keyword_hits": 7,
+   "score": 2.0,
+   "relevant": false,
+   "reason": "传统 GIS+机器学习综述，不涉及 LLM 或代码/SQL 生成，借鉴价值低。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "综述数字土壤制图与 AI/ML 在土壤属性预测中的应用。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "doi:10.3390/land15122395",
+   "title": "Nonlinear Visual Perception of Urban River Corridors: Contextual Variations and Compensatory Associations of Visual Features",
+   "abstract": "Evaluating perceived quality in urban river corridors is essential, yet existing studies often conflate visual indicators with physical attributes and assume linear causal relationships. This study analyzed 1979 panoramic images from four river corridors in Zhengzhou, China, using a framework combining semantic segmentation, random forest regression, and SHAP analysis. By integrating crowdsourced labeling with explainable AI, we characterized the non-linear associations between visual features and perceived quality. Results indicate that perceived quality is highly context-dependent. For instance, older urban areas exhibited higher spatial definition, but lower perceived quality due to deficits in visual pedestrian infrastructure and openness, highlighting that perception is deeply shaped by the surrounding urban fabric. Furthermore, visual features do not simply accumulate to improve perception; we identified specific threshold ranges for color diversity (around 0.58), visual tree canopy (around 0.35), and visual water exposure (around 0.19), where their perceptual impacts shift significantly. Partial dependence plots also revealed model-learned compensatory patterns, such as high visual tree canopy maintaining safety perceptions despite moderate visual water exposure, and visual pedestrian infrastructure enhancing recreational value when direct water access was limited. Ultimately, this study highlights the limitations of simple visual proxies and provides practical, correlational evidence for context-sensitive water-front renewal.",
+   "authors": [
+    "Yinzhe Li",
+    "Wenhan Li",
+    "Jingyu Liu",
+    "Meng Wang",
+    "Jing Li",
+    "Yan Feng"
+   ],
+   "url": "https://doi.org/10.3390/land15122395",
+   "pdf_url": "https://www.mdpi.com/2073-445X/15/12/2395/pdf",
+   "doi": "10.3390/land15122395",
+   "venue": "Land",
+   "source": "openalex",
+   "published": "2026-12-08",
+   "keyword_hits": 5,
+   "score": 2.0,
+   "relevant": false,
+   "reason": "传统可解释 ML 的城市感知研究，无 LLM 参与，与 GeoSQL/地学代码生成无关。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "用语义分割+随机森林+SHAP 分析城市河道视觉感知的非线性关联。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.14645",
+   "title": "PIGS: Sparse-View Urban Asset Mining with Pretrained Geometry and Promptable Segmentation",
+   "abstract": "Mining structured urban assets (windows, doors, roof surfaces, facades) from a handful of aerial photographs is a foundational data-mining task for automated digital-twin construction, yet existing pipelines either solve geometry without semantics (sparse-view reconstruction systems) or require per-scene semantic optimisation on dense captures (open-vocabulary Gaussian-splatting systems). We introduce PIGS, a zero-shot semantic mining pipeline that handles both constraints simultaneously by combining a pretrained visual-geometry transformer, a promptable instance segmentor, and a 2D Gaussian-Splatting substrate, with no semantic parameters trained. A depth-tested footprint lift attributes per-image instance masks to per-disk semantic entries, and a spatial-semantic octree exposes the resulting attributes through four mining operators (retrieval, counting, clustering, anomaly detection) on a single shared substrate. On a 40-view urban aerial scene anchored against CityGML LoD3 ground truth, PIGS delivers a +13.83 dB PSNR improvement over the strongest sparse-view geometry baseline in the strict 12-view input regime, and retrieves 15-28x more ground-truth structured disks than the strongest semantic-Gaussian baselines across four out of five evaluated prompts. End-to-end inference on an unseen scene completes in under one hour on a single NVIDIA RTX 4090.",
+   "authors": [
+    "Zuan Gu",
+    "Boyang Li",
+    "Tianhan Gao"
+   ],
+   "url": "https://arxiv.org/abs/2612.14645",
+   "pdf_url": "https://arxiv.org/pdf/2612.14645v1",
+   "doi": "",
+   "venue": "arXiv cs.CV",
+   "source": "arxiv",
+   "published": "2026-12-09",
+   "keyword_hits": 4,
+   "score": 2.0,
+   "relevant": false,
+   "reason": "纯三维重建/分割的CV工作，不涉及LLM或代码生成，与GeoSQL及地学代码生成无借鉴点。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "用预训练几何与可提示分割从稀疏航拍图零样本挖掘城市结构化资产。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.14524",
+   "title": "GeoRefiner: Ephemeris- and Attitude-Free Georeferencing of Satellite Imagery via Deep Feature Matching and Rational Function Models",
+   "abstract": "Small satellites often lack accurate geolocation, limiting their use in precision Earth observation applications such as disaster monitoring. For PhiSat-2, the observed onboard georeferencing errors reach 5.6-35.9 km. We present GeoRefiner, a largely automated pipeline that corrects these errors without satellite ephemeris, attitude records, a sensor model or manually collected ground control points. GeoRefiner matches each tile against a temporally close Sentinel-2 L1C reference with deep feature matchers, assigns each correspondence a digital elevation model (DEM) height and fits a 3D rational function model (RFM) with height-free denominators from scratch. Because the correspondences contain many outliers, hypotheses are generated with a six-point first-order RFM and the full model is estimated by local optimization (RFM1-LO). Per-pixel georeferencing maps are obtained by inverting the RFM, and monotonicity-constrained refinement (MCR) replaces local coordinate reversals. On seven PhiSat-2 tiles spanning coastal, urban, arid, forested and mountainous terrain, evaluated at 13-15 independent check points per tile, GeoRefiner reduces the RMSE with respect to Sentinel-2 to 4.9-18.4 m (mean 10.6 m). Among nine sparse and dense matchers, only RoMa stays below 19 m at every site. Compared with RANSAC on the full RFM, RFM1-LO lowers the error in most matcher-site pairs and halves RoMa's worst-site error. DEM heights reduce the error 20-fold on Alpine terrain viewed about 12° off nadir, whereas an optional water filter and MCR bring no significant gain.",
+   "authors": [
+    "Luca Marini",
+    "Joris Timmermans",
+    "Gabriele Meoni",
+    "Jian Guo"
+   ],
+   "url": "https://arxiv.org/abs/2612.14524",
+   "pdf_url": "https://arxiv.org/pdf/2612.14524v1",
+   "doi": "",
+   "venue": "arXiv cs.CV",
+   "source": "arxiv",
+   "published": "2026-12-09",
+   "keyword_hits": 3,
+   "score": 2.0,
+   "relevant": false,
+   "reason": "传统遥感几何处理流程，不含LLM，对GeoSQL与地学代码生成无迁移价值。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "用深度特征匹配与有理函数模型对卫星影像做无星历几何校正。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.15206",
+   "title": "H2RBoxGeo: Weakly Supervised Rotated Box Learning for Cross-View Object Geo-Localization",
+   "abstract": "Cross-View Object Geo-Localization (CVOGL) aims to localize a query-specified target by establishing object-level correspondence between the query target and its corresponding instance in a geo-referenced reference image. Existing methods usually represent object locations with horizontal bounding boxes (HBBs). However, many objects in remote sensing images exhibit diverse geometric layouts, for which HBBs provide limited geometric representations and often fail to accurately capture object locations and spatial extents, thereby restricting localization precision. Furthermore, due to the high annotation cost of oriented bounding boxes (OBBs) and segmentation masks, existing CVOGL datasets and methods remain predominantly focused on HBB-based localization. To address this gap, we formulate HBB-to-OBB CVOGL, a weakly supervised localization task that aims to learn OBB representations across views using only HBB annotations. To facilitate research on this problem and support standardized evaluation, we construct the CVROGL dataset and establish a corresponding benchmark. We further propose H2RBoxGeo, a weakly supervised framework for learning OBB localization from HBB-only supervision. Extensive experiments on CVROGL show that, despite using only HBB annotations, H2RBoxGeo learns effective OBB representations and achieves state-of-the-art performance across most OBB localization metrics, demonstrating that accurate localization can be achieved under low-cost HBB supervision.",
+   "authors": [
+    "Bo Lv",
+    "Le Wu",
+    "Xinwang Xiao",
+    "Guoqi Wang",
+    "Yingying Zhu"
+   ],
+   "url": "https://arxiv.org/abs/2612.15206",
+   "pdf_url": "https://arxiv.org/pdf/2612.15206v1",
+   "doi": "",
+   "venue": "arXiv cs.CV",
+   "source": "arxiv",
+   "published": "2026-12-09",
+   "keyword_hits": 2,
+   "score": 2.0,
+   "relevant": false,
+   "reason": "纯遥感视觉定位与benchmark构建，不涉及LLM，与GeoSQL无方法关联。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "弱监督下用水平框标注学习旋转框，实现跨视角目标地理定位。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.14238",
+   "title": "Hierarchical Rank Aggregation: A Unified Framework for Conformal Prediction",
+   "abstract": "We propose Hierarchical Rank Aggregation (HRA), a rank-based framework for multivariate conformal prediction. Classical score-based methods compress multidimensional structure into scalar summaries. This distorts geometry, reduces dimensional adaptivity, and risks covering zero-density regions. HRA instead builds valid prediction sets through layer-wise rank consensus. It applies localized discrepancy operators across sequential coordinate tiers, combining the distribution-free robustness of ordinal ranking with the geometric clarity of metric evaluations. Theoretically, HRA achieves envelope fidelity and local ordinal stability. This circumvents the rank volatility implied by Arrow's Impossibility Theorem under sample augmentation. The resulting prediction regions are decoupled, geometrically transparent hyper-rectangles. Moreover, the hierarchical design prevents over-expansion into empty domains, regardless of the discrepancy metric used. Experiments on synthetic vector distributions, functional trajectories, and satellite remote sensing benchmarks show that HRA produces compact, adaptive prediction sets with exact finite-sample coverage.",
+   "authors": [
+    "Lan Wei",
+    "Yi Ding",
+    "Wenlin Dai",
+    "Xuehu Zhu"
+   ],
+   "url": "https://arxiv.org/abs/2612.14238",
+   "pdf_url": "https://arxiv.org/pdf/2612.14238v1",
+   "doi": "",
+   "venue": "arXiv stat.ME",
+   "source": "arxiv",
+   "published": "2026-12-09",
+   "keyword_hits": 2,
+   "score": 2.0,
+   "relevant": false,
+   "reason": "统计不确定性量化方法，仅实验用到遥感数据，与LLM4GIS及GeoSQL无关。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "提出分层秩聚合的多元共形预测框架，含遥感基准实验。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.14409",
+   "title": "MapLift: Multi-View Pointmap Prediction from Orthorectified Satellite Imagery",
+   "abstract": "Overlapping satellite maps capture buildings from different viewing directions, offering a source of observations for urban 3D reconstruction. Their geometry, however, differs from that of raw satellite images: terrain orthorectification aligns the ground while leaving elevated structures displaced in each view. We present MapLift, which reconstructs dense building surfaces from overlapping map images. The key is to model the residual displacement through building height and an image-wide projection vector. MapLift jointly estimates these quantities and relative registration translations across views, combining them with the map grid and a shared scale to produce metric pointmaps in a common coordinate frame. We construct Sat3D, a dataset of real and simulated maps with dense geometric labels, and train MapLift with this dataset and terrain-orthorectified US3D observations. On held-out Seattle and US3D test locations, MapLift outperforms seven publicly released reconstruction models transferred to this task. Increasing the input from one to four observations reduces building point error by 28.8% and 33.4%, respectively. Controlled comparisons show that distinct source images improve reconstruction and that joint prediction produces more accurate pointmaps and higher fused-surface F1 than independent prediction with the same model. We further demonstrate reconstruction over a 4.43 km$^2$ area of London. The code and model are available at https://github.com/duetfinder/MapLift.",
+   "authors": [
+    "Jingfeng Wang",
+    "Ganchao Liu",
+    "Yichen Yang",
+    "Cheng Bi",
+    "Yang Zhao"
+   ],
+   "url": "https://arxiv.org/abs/2612.14409",
+   "pdf_url": "https://arxiv.org/pdf/2612.14409v1",
+   "doi": "",
+   "venue": "arXiv cs.CV",
+   "source": "arxiv",
+   "published": "2026-12-09",
+   "keyword_hits": 17,
+   "score": 1.0,
+   "relevant": false,
+   "reason": "纯三维重建/遥感几何，不涉及 LLM、代码生成或 SQL，与 GeoSQL 无借鉴价值。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "从正射卫星影像多视角重建建筑三维点图，构建 Sat3D 数据集。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "doi:10.22214/ijraset.2026.86161",
+   "title": "AdaptShield: Adaptive Semantic Defense for LLM Prompt Injection Attacks",
+   "abstract": "Large language models (LLMs) are increasingly deployed in healthcare, finance and enterprise workflows, which exposes them to prompt injection and jailbreak attacks that hide malicious instructions inside ordinary-looking text. Keyword filters miss paraphrased, encoded and document-borne attacks, and many defences rely on the same LLM that writes the answer to judge the input. This paper presents AdaptShield, a dual-layer security middleware that keeps threat detection separate from response generation. The first layer scores every request before the model sees it. An Input Guard fuses sentence-embedding similarity, heuristic patterns and technical-injection rules into a prompt risk score R1. A Document Engine and Document Analyzer separate visible from hidden text in PDF, DOCX, HTML, EML and TXT files and measure the semantic intent divergence between the user’s request and the hidden content, which gives a document risk score R2. A Unified Scorer combines R1, R2 and divergence through an evidence gate and defence floors into a SAFE, WARN or BLOCK verdict. The second layer, an Output Guard, inspects model responses for system-prompt leakage and jailbreak-persona adoption. A FastAPI backend and a desktop console expose every per-layer score for explainability. On 1,900 documents (1,000 malicious and 900 clean), AdaptShield found hidden content in 80.0% of the malicious files with no false alarms on clean files. On prompt-injection benchmarks it reached a 92.27% detection rate with 95.50% precision, at about 0.18 s of added latency per request.",
+   "authors": [
+    "Amulya H",
+    "Anushree K N",
+    "Chirayu Gowda K",
+    "Vedanth M",
+    "Mrs. Meghashree C"
+   ],
+   "url": "https://doi.org/10.22214/ijraset.2026.86161",
+   "pdf_url": "https://doi.org/10.22214/ijraset.2026.86161",
+   "doi": "10.22214/ijraset.2026.86161",
+   "venue": "International Journal for Research in Applied Science and Engineering Technology",
+   "source": "openalex",
+   "published": "2026-12-31",
+   "keyword_hits": 6,
+   "score": 1.0,
+   "relevant": false,
+   "reason": "通用 LLM 安全论文，与地理、Text-to-SQL、代码生成均无关。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "提出双层提示注入防御中间件，检测恶意输入与输出泄露。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.14367",
+   "title": "GeoSurprise: Geometry-Aware Spatial Surprise Diffusion for Low-Altitude Remote Sensing Shadow Removal",
+   "abstract": "Cast shadows in low-altitude remote sensing (LARS) imagery obscure surface appearance and hinder downstream visual understanding. Existing LARS shadow-removal methods face three major challenges: (1) scarcity of real paired datasets; (2) ambiguity between dark non-shadow and cast-shadow regions across diverse urban land-cover types; (3) high-resolution inference constrained by model input size, with detail loss from downsampling or illumination inconsistency from tiling. To address these issues, we make three contributions: (1) CCSR, a large real-world urban LARS shadow-removal dataset comprising over 11K aligned shadow/shadow-free pairs, evaluation images at 2K+/4K+ resolutions, and 4.44 km$^2$ of ground coverage; (2) GeoSurprise, a diffusion framework that models cast shadows as anomalous illumination attenuation within locally geometry-consistent surface neighborhoods and introduces geometry-aware spatial surprise (SpS) to measure this anomaly, thereby providing explicit spatial guidance for restoration and reducing over-correction of intrinsically dark regions; and (3) a hierarchical fusion strategy in Lab space for full-resolution restoration, providing multi-scale neighborhood context for SpS estimation and recursively fusing global references with local restorations to preserve illumination consistency and detail fidelity. Experiments on UAV-SC and CCSR show that GeoSurprise outperforms representative competing methods while supporting reliable restoration on high-resolution LARS imagery.",
+   "authors": [
+    "Yuqian Meng",
+    "Ding Yuan",
+    "Yangyan Deng",
+    "Yifan Yang",
+    "Jiaxu Wan"
+   ],
+   "url": "https://arxiv.org/abs/2612.14367",
+   "pdf_url": "https://arxiv.org/pdf/2612.14367v1",
+   "doi": "",
+   "venue": "arXiv cs.CV",
+   "source": "arxiv",
+   "published": "2026-12-09",
+   "keyword_hits": 5,
+   "score": 1.0,
+   "relevant": false,
+   "reason": "纯遥感影像复原，不涉及 LLM，属不感兴趣方向。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "面向低空遥感的几何感知扩散模型去阴影方法及数据集。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "openalex:https://openalex.org/W7250171136",
+   "title": "Digital/4.0 Agriculture Towards the Sustainable Development Goals: From Applications to Policies",
+   "abstract": "The adoption of digital/4.0 technologies in agriculture offers significant potential for achieving the Sustainable Development Goals (SDGs). However, existing research tends to focus on specific technologies or a limited set of goals. It also frequently lacks a robust theoretical framework to guide effective policy development. This paper addresses these critical gaps by making three clear contributions. Firstly, it provides a systematic mapping of digital/4.0 technology applications across the entire spectrum of the 17 SDGs in agriculture. Secondly, it develops a novel analytical framework, integrating empirical evidence with socio-technical Information Systems (IS) perspectives and theories of innovation and sustainable development to analyse systemic barriers and trade-offs. Thirdly, it derives seven actionable policy pathways to steer innovation towards the 2030 Agenda based on this integrated framework. Reading the mapping across five thematic blocks reveals three conditions that consistently mediate between a technical advance and a development outcome: layered access, data governance and institutional capacity. The review confirms the significant contributions of technologies such as the Internet of Things, artificial intelligence and remote sensing to key goals including SDG 1 (no poverty), SDG 2 (zero hunger), SDG 12 (responsible consumption and production) and SDG 13 (climate action), driving both economic and human development. However, critical research and application gaps concerning the governance and equity dimensions of digitalisation were identified, particularly with regard to SDG 10 (reduced inequalities) and SDG 16 (peace, justice and strong institutions). The theoretical synthesis reveals the necessity of managing systemic trade-offs, such as those between productivity gains and labour displacement, and highlights the risks of exacerbating the digital divide and data extractivism. To realise the full potential of digital/4.0 agriculture, it is necessary to move beyond techno-optimism and adopt a more strategic, theoretically informed and context-sensitive approach to data governance and inclusive innovation. The key policy recommendations derived from our integrated analysis provide a clear roadmap for this transition, directing innovation towards a more sustainable, equitable and resilient future.",
+   "authors": [
+    "Carlos Parra-López",
+    "Saker B en Abdallah",
+    "Hana Trollman",
+    "Guillermo Garcia‐Garcia",
+    "Abdo Hassoun",
+    "Tarek Ben Hassen",
+    "Sandeep Jagtap",
+    "Franco d a Silveira",
+    "Nilesh Nirmal",
+    "Carmen Carmona‐Torres"
+   ],
+   "url": "https://aisel.aisnet.org/itd_forthcoming/40",
+   "pdf_url": "https://aisel.aisnet.org/context/itd_forthcoming/article/1040/viewcontent/auto_convert.pdf",
+   "doi": "",
+   "venue": "AIS Electronic Library (AISeL)",
+   "source": "openalex",
+   "published": "2027-01-01",
+   "keyword_hits": 4,
+   "score": 1.0,
+   "relevant": false,
+   "reason": "政策与信息系统综述，仅泛泛提及AI与遥感，无LLM方法或空间SQL内容。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "综述数字农业4.0技术如何支撑可持续发展目标并给出政策路径。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.14905",
+   "title": "Target-Conditioned Spatial Audio Reasoning in Multi-Event Scenes",
+   "abstract": "Large audio-language models (LALMs) have advanced rapidly in semantic audio understanding, but still struggle to reason about the spatial properties of queried sound events under interference, especially in multi-event binaural mixtures. Acoustic scenes often contain a variable number of interfering events, making full-scene decomposition difficult. We therefore study target-conditioned spatial audio reasoning, where a model extracts spatial evidence for a specified event while ignoring competing sources. We introduce TC-SpARQ (Target-Conditioned Spatial Audio Reasoning for Questions), a binaural question-answering benchmark covering static and dynamic spatial reasoning, absent-event queries, and held-out interference. We further propose SMOSS-Audio, which augments a LALM with an event-conditioned spatial encoder that combines binaural cues with query and mixture evidence to estimate frame-level activity, azimuth, elevation, and distance. Experiments show that SMOSS-Audio achieves higher macro QA accuracy than the evaluated baselines, while ablation and control studies confirm the importance of query conditioning, absent-event training, and audio-spatial evidence.",
+   "authors": [
+    "Yongqiang Chen",
+    "Peiwei Chang",
+    "Yuelan Cheng",
+    "Yaru Chen",
+    "Liting Gao",
+    "Junqi Zhao",
+    "Wei Xie",
+    "Xiatian Zhu",
+    "Wenwu Wang"
+   ],
+   "url": "https://arxiv.org/abs/2612.14905",
+   "pdf_url": "https://arxiv.org/pdf/2612.14905v1",
+   "doi": "",
+   "venue": "arXiv cs.SD",
+   "source": "arxiv",
+   "published": "2026-12-09",
+   "keyword_hits": 2,
+   "score": 1.0,
+   "relevant": false,
+   "reason": "音频空间推理，与地理空间、SQL、代码生成均无关。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "构建双耳空间音频问答基准并提出事件条件化的空间推理模型。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "doi:10.5281/zenodo.24988143",
+   "title": "Fairfield Wildlife Surveillance: Event-Triggered Edge Detection, Multi-Object Deduplication, and Human-in-the-Loop Verification",
+   "abstract": "Automated camera-trap and roadside wildlife surveillance systems reduce the manual review burden and storage overhead of continuous video monitoring, yet naive object-detection prototypes suffer from frame-level duplicate logging, uncalibrated confidence thresholds, dataset domain gaps, and false-positive drift. In this paper, we present Fairfield Wildlife Surveillance, an end-to-end, event-triggered wildlife monitoring system targeting five ecologically and locally relevant Iowa species (bobcat, deer, opossum, raccoon, and squirrel) across real monitoring stations in Fairfield, Iowa (Waterworks Park, Jefferson County Park, and Chautauqua Park). We audit the 5,836-image Fairfield Wildlife Detector dataset across its training ($n=5,106$), validation ($n=487$), and previously unreported held-out test ($n=243$) splits, diagnosing class imbalance, web-scraped domain gaps, and the close_mosaic training dynamic that governs late-epoch loss reduction. We modernize the legacy prototype into a production-ready architecture combining ONNX Runtime / Ultralytics YOLOv8s inference, Supervision ByteTrack multi-object deduplication, a FastAPI + SQLite backend with Server-Sent Events (SSE) alerting, and a Next.js human-in-the-loop verification dashboard designed to filter background false positives such as spurious squirrel detections. Finally, we report held-out test-set detection performance and CPU inference latency benchmarks comparing PyTorch and ONNX Runtime deployment.",
+   "authors": [
+    "Muja Kayadan"
+   ],
+   "url": "https://doi.org/10.5281/zenodo.24988143",
+   "pdf_url": "https://zenodo.org/records/24988144/files/main.pdf",
+   "doi": "10.5281/zenodo.24988143",
+   "venue": "Zenodo (CERN European Organization for Nuclear Research)",
+   "source": "openalex",
+   "published": "2026-12-09",
+   "keyword_hits": 2,
+   "score": 1.0,
+   "relevant": false,
+   "reason": "纯CV目标检测与边缘部署，不涉及LLM、代码生成或空间SQL，与GeoSQL及地学代码生成无关。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "构建事件触发的野生动物监控系统，用YOLOv8+ByteTrack去重并配人工核验面板。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.15289",
+   "title": "Robust Open Vocabulary Anomaly Segmentation Across Domain and Semantic Shifts",
+   "abstract": "The ability to instantaneously adapt out-of-distribution segmentation models to entirely new domains at inference time remains a critical bottleneck for robust computer vision. Current state-of-the-art methods require extensive retraining when deployed in distinct settings and struggle significantly with domain generalization, particularly under class-specific subpopulation shifts (such as encountering dirt roads instead of paved highways). To overcome this, we propose an open-vocabulary anomaly segmentation framework designed explicitly for zero-shot domain adaptation. By preserving the broad CLIP~\\cite{CLIP} semantic space during out-of-distribution (OOD) training, our unconstrained representation allows the model to perform zero-shot anomaly segmentation in radically different environments, including transitioning from autonomous driving to indoor scenes, simply by dynamically switching the target class vocabulary at inference time. Furthermore, because this approach prevents feature overfitting to the training region, it simultaneously guarantees strong domain generalization, maintaining high robustness to geographic distribution changes and localized per-class appearance shifts.",
+   "authors": [
+    "Klara Reichard",
+    "Nikolas Brasch",
+    "Nassir Navab",
+    "Federico Tombari"
+   ],
+   "url": "https://arxiv.org/abs/2612.15289",
+   "pdf_url": "https://arxiv.org/pdf/2612.15289v1",
+   "doi": "",
+   "venue": "arXiv cs.CV",
+   "source": "arxiv",
+   "published": "2026-12-09",
+   "keyword_hits": 1,
+   "score": 1.0,
+   "relevant": false,
+   "reason": "纯视觉分割方法，虽提及地理分布变化但无LLM与GIS代码/SQL内容，无可借鉴价值。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "提出开放词汇零样本异常分割框架，用CLIP语义空间应对域与语义漂移。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "doi:10.58346/jowua.2026.i4.235",
+   "title": "A Context-Sensitive Privacy Policy Negotiation Framework for Pervasive Location-Aware Mobile Services",
+   "abstract": "Constant Sharing of a user’s location can contribute to personalized mobile services; however, it increases vulnerability to personal privacy risks due to the limitations of traditional access control, which relies on static authorization and fails to account for variations in user context. This could result in either the unintended release of sensitive personal information about a location or excessive restrictions on privacy services that lower the quality of services provided. This paper proposes a framework for Context-Sensitive Privacy Policy Negotiation (CSPN), which assists users and location-based service (LBS) providers in performing context-aware negotiations to make dynamic decisions about their privacy disclosures. The framework considers the acquisition of multidimensional context information, realtime estimation of user location sensitivity, a repository of users' privacy policies, multi-round concessional negotiation, and a Bayesian-based trust management model for determining privacy disclosures based on dynamic context. The experiment used 500 synthetic users, 15 heterogeneous LBSs, and 30 days of simulation to evaluate the prototype system with respect to negotiation success, privacy leakage prevention, user satisfaction, negotiation time, trust prediction accuracy, and policy acceptance rate. The results demonstrated that CSPN achieved an average negotiation success rate of 92.7%, a 73.9% reduction in privacy leakage, a user satisfaction rate of 90.1%, an average negotiation latency of 1.3s, 94.5% trust prediction accuracy, and an F1-score of 0.918. A comparison was conducted among Static Policy, Platform for Privacy Preferences (P3P), and Automated Trust Negotiation (ATN), with the CSPN approach yielding better performance on all evaluation measures. CSPN also achieved modest computational overhead compared to Static Policy. From results, concludes that context-aware negotiation serves as an efficient approach to resolve privacy–service utility tradeoff and provides better support for trust management.",
+   "authors": [
+    "R. Hannah Jessie Rani",
+    "S. Gowri",
+    "R. Harshini",
+    "Lokesh Ravilla",
+    "Vishal B. Ambhore",
+    "Amit Gaurav",
+    "R. Rajamanickam"
+   ],
+   "url": "https://doi.org/10.58346/jowua.2026.i4.235",
+   "pdf_url": "https://doi.org/10.58346/jowua.2026.i4.235",
+   "doi": "10.58346/jowua.2026.i4.235",
+   "venue": "Journal of Wireless Mobile Networks Ubiquitous Computing and Dependable Applications",
+   "source": "openalex",
+   "published": "2026-12-30",
+   "keyword_hits": 0,
+   "score": 1.0,
+   "relevant": false,
+   "reason": "涉及位置数据但属隐私访问控制，不含LLM或空间查询生成，与研究方向无关。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "面向位置感知移动服务的上下文敏感隐私策略协商框架。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "doi:10.58346/jowua.2026.i4.271",
+   "title": "Knowledge Graphs and Secure Semantic Information Systems for Intelligent Educational Content Organization and Retrieval",
+   "abstract": "The rapid growth of online educational repositories, varied learning resources, and multi-source information flows has far outpaced the existing retrieval methods for organizing them, in particular, the keyword-based systems that are very limited in detecting the contextual connections between various educational content types as well as the pedagogical relationships between the different materials and students' knowledge base. Advanced retrieval systems designed to fill this gap often utilize detailed learner profiles and behavior-oriented requests, but that do not have proper encryption or access control, which makes the use of those systems dangerous for users in terms of profiling or data leaks. The present study describes an architecture of secure semantically-oriented information systems developed on the basis of knowledge graphs that ensure the intelligent organization of educational content and the implementation of ontology-based retrieval methods and privacy-enhancing access control. Semantic triples, node classifications, and weighted relations are supported by attribute-based encryption and searchable encryption, and multi-hop reasoning through the withdrawal of the encryption process in a semantically oriented verification module .The performance evaluations of the proposed system based on query delays and processing speed as well as semantic F1-score and threat resistance outputs, confirm the good performance of the researched systems as the semantic F1-score meets 81.2% compared to 89.6% of the proposed architecture, while the threat resistance of the architecture is 19.8% against 96.1% of the proposed system at a low delay rate. The ablation research focuses on the distinction between the semantic reasoning and cryptographic overhead to prove that both contribute separately to the final result that has been obtained. The findings show that knowledge-graph retrieval with multihop reasoning is the most practical alternative for the intelligent and safe organization of the educational processes in educational institutions.",
+   "authors": [
+    "Fayzullayeva Gulchexra Sharipboyevna",
+    "Vazira Shamshieva",
+    "N.D. Sulajmanova",
+    "Нилуфар Кадирова",
+    "Khalikova Umida",
+    "Saitxanova Ruslanovna Dinara",
+    "Zarina Ashurova",
+    "Gulnoza Samiyeva"
+   ],
+   "url": "https://doi.org/10.58346/jowua.2026.i4.271",
+   "pdf_url": "https://doi.org/10.58346/jowua.2026.i4.271",
+   "doi": "10.58346/jowua.2026.i4.271",
+   "venue": "Journal of Wireless Mobile Networks Ubiquitous Computing and Dependable Applications",
+   "source": "openalex",
+   "published": "2026-12-30",
+   "keyword_hits": 0,
+   "score": 1.0,
+   "relevant": false,
+   "reason": "教育内容检索与加密，虽有多跳推理但非LLM/空间SQL，与GeoSQL无借鉴点。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "基于知识图谱与加密的安全语义教育内容组织与检索系统。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "doi:10.58346/jowua.2026.i4.256",
+   "title": "Hypervisor Introspection Driven VM Escape Attack Detection in Multi-Tenant Cloud Virtualization Platforms",
+   "abstract": "Multi-tenant cloud virtualization platforms bundle together multiple independent workloads and any failure to the boundary of the hypervisor leaves co-resident tenants vulnerable to significant cross-VM compromise by an attack that manages to escape from the VM. Traditional in-VM monitoring agents can also be compromised once an attacker obtains hypervisor control, so moving to out-of-band detection is a logical move – out-of-band from the compromised guest. This paper introduces a new detection framework, namely HIVES (Hypervisor Introspection-driven VM Escape Sentinel), that passively scans the state of the guest registers, memory-page differences, and hypercall traces from a Virtual Machine Introspection (VMI) tap within the hypervisor without requiring any agent installation inside the tenant virtual machine. A hybrid CNN–LSTM network is used to process the extracted features and learn both spatial memory-layout irregularities and temporal instruction/hypercall sequence anomalies together, and a parallel branch based on an autoencoder–Mahalanobis scores the deviation of live telemetry from a learned baseline of benign hypervisor behaviour. The two branches are combined and then compared to a dynamically updated exponentially-weighted moving average (EWMA) threshold, which allows to adapt the framework to a slowly changing workload baseline. HIVES was tested on a Xen 4.17 / KVM testbed instrumented with LibVMI and Volatility3, and evaluated on a self-collected sample of 128,400 introspection snapshots that cover benign operation and five VM escape attack families: VM escape via VENOM-style VM devices, VM escape via Dirty-COW privilege escalation, hypervisor breakout via Cloudburst, hyperjacking attempts, and hypercall fuzzing. HIVES achieved 98.3% accuracy, 97.7% F1-score, 1.4% false positive rate and 82ms mean detection delay on a held-out test split compared to in-VM agent-based, LBR-profiling and deep-learning baselines. The classification and anomaly-scoring branches' fusion yield the most significant boost in performance compared to the individual branches, as demonstrated by an ablation study.",
+   "authors": [
+    "Anitha D Souza J",
+    "Debkumar Ghosh",
+    "R. Harshini",
+    "Vivek A. Saraswat",
+    "Kajal Sanjay Diwate",
+    "Rahul Kumar Singh",
+    "K. Shantha Shalini"
+   ],
+   "url": "https://doi.org/10.58346/jowua.2026.i4.256",
+   "pdf_url": "https://doi.org/10.58346/jowua.2026.i4.256",
+   "doi": "10.58346/jowua.2026.i4.256",
+   "venue": "Journal of Wireless Mobile Networks Ubiquitous Computing and Dependable Applications",
+   "source": "openalex",
+   "published": "2026-12-30",
+   "keyword_hits": 4,
+   "score": 0.0,
+   "relevant": false,
+   "reason": "云计算安全方向，与LLM4GIS、Text-to-SQL、代码生成完全无关。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "基于虚拟机自省与CNN-LSTM的云平台VM逃逸攻击检测框架。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "doi:10.31234/qtzxa_v1",
+   "title": "An Empirical Realist Ontology of Deep Learning: Causal Fields, Error and a Characterisation of Synthetic Cognition",
+   "abstract": "Dispassionately evaluating Artificial Intelligence (AI) is a serious epistemic problem for psychology, and one likely hampered by the vicissitudes of current public discourse. Deep Learning, the dominant paradigm of AI, lacks both a descriptive theory of the learning process (Simon et al., 2026) and a commensurate ontology (Hawley, 2019). Accurate epistemology presupposes sound ontology, so following Armstrong (1997), this paper proposes that a Deep Learning system is a conjunction of states of affairs, being irreducible, ontologically fragile and lacking internal hierarchy, while exhibiting phase state variation, irrecoverable learning trajectories, a material internal state and partial identity through time. Deep Learning systems induce causal fields (Anderson, 1938), within which Pearl-like (Pearl, 1995) interventions are INUS conditions (Mackie, 1965). Catastrophic Forgetting, the Lottery Ticket Hypothesis and Dataset Shift are effects relative to the causal fields instantiated by Deep Learning systems rather than algorithmic irregularities. Deep Learning systems cannot resolve their ”adversarial” and ”hallucination” errors, these being analogous to human second order cognitive failure (Rantzen, 1993). This distinguishes their behaviour from human cognition, and suggests the reduction of second-order error to either first order error or veridicality, via manipulation of causal relations between external situations, is a genuine hallmark of cognition. Whilst aware that humans can resolve second order error, Rantzen (1993) did not articulate the role that manipulation of causal fields plays in restoring cognition. The result is a conceptually economical and scientifically informed ontology that clarifies the metaphysical nature of Deep Learning systems.",
+   "authors": [
+    "Andrew Kyngdon"
+   ],
+   "url": "https://doi.org/10.31234/qtzxa_v1",
+   "pdf_url": "https://www.psyarxiv.org/files/238109fde27af20a2217cd4baa42eaebc0fb8394060c7857d9850f4023e00c5b/PsyArxiv.pdf",
+   "doi": "10.31234/qtzxa_v1",
+   "venue": "",
+   "source": "openalex",
+   "published": "2026-12-09",
+   "keyword_hits": 1,
+   "score": 0.0,
+   "relevant": false,
+   "reason": "哲学本体论讨论，与LLM4GIS、Text-to-SQL、代码生成均无技术关联。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "从本体论角度分析深度学习系统的因果场、错误与合成认知特性。",
+   "deep_read": null,
+   "fulltext_used": false
+  }
+ ],
+ "generated_at": "2026-12-10T23:35:08+08:00"
+}
