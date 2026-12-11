@@ -1,0 +1,597 @@
+{
+ "date": "2026-12-12",
+ "papers": [
+  {
+   "id": "doi:10.1080/13658816.2026.2772039",
+   "title": "DGGS-Q: a multi-agent framework for traceable natural language querying over DGGS-indexed geospatial data",
+   "abstract": "",
+   "authors": [
+    "Mingke Erin Li Steve H. L. Liang a Department of Geography, Environment & Geomatics, College of Social and Applied Human Sciences, University of Guelph, Guelph, Canadab Department of Geomatics Engineering, Schulich School of Engineering, University of Calgary, Calgary, Canadac SensorUp Inc., Calgary, AB, CanadaMingke Erin Li is an assistant professor in the Department of Geography, Environment & Geomatics at the University of Guelph, working on GeoAI and multi-source geospatial data for the analysis of dynamic environmental and urban systems. Her main contributions to the paper are conceptualization, methodology, formal analysis, software, visualization and writing-original draft.Steve H. L. Liang is a professor at the University of Calgary and co-director of the UbiSensing & AI Lab, working on a global sensor web to make environmental data accessible and actionable. He is the editor of the Open Geospatial Consortium SensorThings API. His main contributions to the paper are conceptualization, funding acquisition, supervision, and writing-review and editing."
+   ],
+   "url": "https://www.tandfonline.com/doi/full/10.1080/13658816.2026.2772039?af=R",
+   "pdf_url": "",
+   "doi": "10.1080/13658816.2026.2772039",
+   "venue": "IJGIS",
+   "source": "rss",
+   "published": "2026-12-11",
+   "keyword_hits": 4,
+   "score": 9.0,
+   "relevant": true,
+   "reason": "直接命中空间数据库自然语言查询核心方向，多智能体可追溯查询设计对GeoSQL高度可借鉴。",
+   "tags": [
+    "GeoSQL/空间SQL",
+    "LLM4GIS",
+    "空间推理"
+   ],
+   "tldr": "面向DGGS索引地理空间数据的多智能体自然语言查询框架。",
+   "deep_read": "> **说明：本解读仅基于论文标题、作者信息与期刊来源（IJGIS），未获取到摘要与全文。** 因此下文对方法、实验、数据的具体描述均无法核实，凡涉及细节处一律标注“摘要未提及/原文未提供”，仅依据标题中的关键词（DGGS、multi-agent、traceable natural language querying、DGGS-indexed geospatial data）做有限推断，并明确区分“推断”与“事实”。\n\n## 一句话总结\n\n论文提出 DGGS-Q，一个面向 **DGGS（Discrete Global Grid System，离散全球格网系统）索引地理空间数据** 的多智能体（multi-agent）自然语言查询框架，核心卖点是查询过程与结果**可追溯（traceable）**；具体架构、实验与指标原文未提供，无法核实。\n\n## 研究问题与动机\n\n**可确认的部分（来自标题）：**\n- 任务形态：自然语言 → 对地理空间数据的查询（NL querying over geospatial data），属于 NL2Query / 空间数据问答范畴。\n- 数据组织方式：数据以 **DGGS 索引**组织。DGGS 用规则多面体剖分地球表面、以层级化单元 ID（cell ID）编码位置，天然适合多分辨率聚合与全球一致性索引。\n- 方法形态：**multi-agent** 框架。\n- 核心诉求：**traceable**，即查询的中间步骤、数据来源、推理链条可被追溯与核验。\n\n**推断的动机（原文未提供，属合理推测，需以全文核实）：**\n1. 传统空间数据库/空间 SQL 查询要求用户掌握 schema、空间函数与坐标参考系知识，自然语言接口可降低门槛；但 LLM 直接生成查询存在幻觉、空间语义误解、结果不可验证的问题，因此引入多智能体分工 + 可追溯性来约束与审计。\n2. DGGS 索引数据与传统矢量/栅格 schema 差异大（以 cell ID、层级、分辨率、邻接关系为核心），通用 Text-to-SQL 方法难以直接迁移，需要专门的查询抽象与工具层。\n3. 现有 NL2GeoQuery 工作多关注“答对与否”，较少关注“答案从哪来、经过哪些步骤”，在科学/决策场景中可追溯性是刚需。\n\n**现有方法不足（推断）：** 单模型端到端 NL→SQL/查询的不可解释性；缺乏对 DGGS 这类层级格网数据模型的适配；缺少过程级审计机制。以上均需全文验证。\n\n## 方法详解\n\n**原文未提供方法细节。** 仅能依据标题与领域常识给出“可能的技术骨架”，以下均为待核实的推断，不应作为论文事实引用：\n\n- **多智能体分工（推断）**：典型形态可能包括意图解析/任务规划 agent、schema 与 DGGS 元数据检索 agent、查询构造（可能生成 SQL 或调用 DGGS 专用 API/工具）agent、执行与结果校验 agent、以及负责记录推理链的 trace 生成模块。是否使用工具调用（function calling）、是否含自我纠错回路，摘要未提及。\n- **可追溯性机制（推断）**：可能通过记录每一步的自然语言意图 → 中间表示 → 实际执行的查询/函数调用 → 数据来源（DGGS 层级与 cell 集合）形成审计链；是否提供 provenance 数据结构、是否可视化，摘要未提及。\n- **DGGS 适配（推断）**：可能将 DGGS 的层级（resolution level）、cell ID 编码、邻接/父子关系封装为可被 agent 调用的操作原语，从而把自然语言中的空间关系（“附近”“包含”“聚合到粗层级”）映射到格网操作。具体原语集合摘要未提及。\n\n由于缺少全文，无法给出公式、算法流程或模块间接口的准确描述。\n\n## 数据集与实验\n\n**摘要未提及，原文未提供。** 无法确认：\n- 使用的 DGGS 标准（如 H3、rHEALPix、ISEA4H、S2 等）与数据源；\n- benchmark 是自建还是复用（如 GeoQuery、Seq2SQL 类空间变体）；\n- 对比基线（单 agent LLM、Text-to-SQL 模型、传统空间数据库前端等）；\n- 评价指标（执行准确率、答案正确率、trace 完整性/可追溯性评分、人工评估等）；\n- 主要结果数字与消融实验结论。\n\n在获得全文前，任何关于性能的陈述都不应引用。\n\n## 创新点与贡献\n\n依据标题可主张的贡献（需全文确认其实际落地程度）：\n\n1. **问题设定**：将“可追溯的自然语言查询”明确为 DGGS 索引地理空间数据上的核心需求，把可解释性/可审计性从附属属性提升为一等目标。\n2. **方法组合**：multi-agent 架构 + DGGS 数据模型的结合，针对层级格网数据的查询语义做专门设计（而非直接套用通用 Text-to-SQL）。\n3. **可追溯性机制**：为 NL→空间查询流程提供过程级记录，这在 GeoSQL/NL2GeoQuery 文献中相对少见。\n\n是否包含开源代码、benchmark 发布等，摘要未提及。\n\n## 局限性与可疑之处\n\n**作者承认的局限：** 摘要未提及，无法转述。\n\n**审稿人视角的疑点（在仅有标题的情况下，属于需要全文回答的问题）：**\n\n1. **“traceable”的定义与度量缺失风险**：可追溯性若仅指“展示中间步骤”，则与 chain-of-thought 展示差别不大；真正的可追溯应能回答“该结果依赖哪些数据单元、哪次函数调用、哪条规则”，并支持反事实核查。论文是否给出可操作定义与量化指标，是关键。\n2. **多智能体的必要性存疑**：多 agent 常被批评为“工程复杂度换 marginal gain”。需要消融证明：相比单 agent + 工具调用 + 结构化日志，多 agent 带来的增益是否显著，还是仅增加了 token 成本与延迟。\n3. **DGGS 的通用性边界**：方法是否强绑定某一 DGGS 实现（如 H3）？换格网系统是否需重写？若强绑定，则“DGGS-Q”的普适性主张需收窄。\n4. **评测的外部效度**：若 benchmark 为自建小规模数据集，且问题模板与 agent 设计同源，存在泄漏/过拟合风险；需要跨数据集与人工盲评。\n5. **与 GeoSQL 的关系未明**：查询最终是否落到空间 SQL/空间数据库？若是，则应与 Text-to-SQL 社区的执行准确率评测对齐；若走专用 API，则与 SQL 生态的可比性下降。\n6. **期刊时间线**：来源标注为 IJGIS 2026-12-11，属未来日期，可能为在线预发布信息，引用时需核对最终卷期。\n\n## 对我的研究的启发\n\n结合 GeoSQL 生成与地学代码生成方向，可迁移的点（在全文核实前作为“待验证的借鉴假设”）：\n\n1. **把“可追溯性”做成 GeoSQL 的一等评测维度。** 当前 GeoSQL benchmark 多评执行准确率/结果集匹配，可增加 trace 级指标：生成的 SQL 是否可回溯到 schema 元素（表/列/几何列/CRS）、空间函数选择依据、以及自然语言短语到 SQL 片段的对齐（phrase–SQL alignment）。可构造“给定错误结果，要求模型定位出错的那一步”的诊断子任务，这比单纯准确率更能区分模型能力。\n2. **DGGS 作为 GeoSQL 的新 schema 家族。** 若论文确实把 DGGS 层级/邻接关系封装为查询原语，可借鉴其“领域原语层”设计：在 PostGIS/ DuckDB Spatial 之上定义一层格网语义函数（如 `h3_parent(cell, res)`、`cells_within(geom, res)`），让 LLM 生成调用这些原语的 SQL，而非直接拼几何运算。这既降低生成难度，也天然产生可追溯的中间表示。可作为我当前 GeoSQL 工作的一个扩展 schema 与函数库。\n3. **多智能体 + 自我纠错的对照实验设计。** 可在我的 GeoSQL pipeline 中做受控消融：单 agent 直出 SQL vs. 规划-生成-执行-修复多 agent，固定 token 预算，比较执行准确率与修复轮次收益。这正好回应上面第 2 条疑点，也能产出可发表的实证结论。\n4. **地学代码生成中的 provenance 复用。** 若 DGGS-Q 的 trace 结构可复用，可将其思想移植到 GeoPandas/GEE 代码生成：记录“自然语言意图 → API 选择 → 参数（CRS、分辨率、聚合层级）→ 数据源”的链条，用于错误归因与用户审计，这在地学代码 agent 的可靠性研究中是稀缺能力。\n\n## 值得关注的相关工作\n\n因未获取全文与参考文献列表，无法列出文中实际引用的工作。建议在拿到全文后优先追读三类：DGGS 数据模型与查询（如 H3/rHEALPix 相关系统论文）、NL2GeoQuery / 空间数据库自然语言接口的近期工作、以及 multi-agent + provenance/traceability 的 LLM 系统论文。此处不做具体篇目推荐，以免编造引用。",
+   "fulltext_used": false
+  },
+  {
+   "id": "doi:10.22541/essoar.15013634/v1",
+   "title": "Three-dimensional site geological modelling with a language model agent that marks the data-supported part of the model",
+   "abstract": "A three-dimensional site model is defined everywhere, but only part of it rests on data. We built an agent that constructs such a model from survey files, revises it from remarks, new boreholes and geophysical lines, and answers every question in three parts: the best model the data allow, the part of the target block the data back, and the data that would settle the rest. The backed zone follows a fixed rule: a borehole within the site’s distance scale, perturbed models that agree, and every boundary the logs record. On a pre-registered set of 60 unseen synthetic sites, the zone was at least 95% correct at all 53 sites that drew one, and a median 98% of the model’s errors lay outside it. On a second set of 60 sites built with the completed rule, 48 of 49 zone-drawing sites met the same mark (95% interval 89–100%). The zone covers a median 24% of the target block, and sparse or one-sided campaigns give small zones. The boundary shows where drilling adds little: on 21 synthetic sites, two holes inside the zone raised target-block agreement by a median of 0.01 percentage points, evenly spaced holes, all outside it, gained 5.1 points more in an exploratory comparison, and random holes in the inferred part were not reliably better than holes inside, so the agent states its data needs as geological questions. The boundary widens after a remark that settles a fault relation and after new holes.",
+   "authors": [
+    "Eungyu Park",
+    "Jangwon Park",
+    "Taehun Kim"
+   ],
+   "url": "https://doi.org/10.22541/essoar.15013634/v1",
+   "pdf_url": "https://essopenarchive.org/doi/pdf/10.22541/essoar.15013634/v1",
+   "doi": "10.22541/essoar.15013634/v1",
+   "venue": "ESS Open Archive",
+   "source": "openalex",
+   "published": "2026-12-09",
+   "keyword_hits": 5,
+   "score": 7.0,
+   "relevant": true,
+   "reason": "LLM智能体用于地学建模与数据推理，属AutoResearch/LLM4GIS，其数据支撑边界思想对空间推理评测有启发。",
+   "tags": [
+    "AutoResearch/科研智能体",
+    "LLM4GIS",
+    "空间推理"
+   ],
+   "tldr": "构建语言模型智能体做三维场地地质建模，并标注模型的数据支撑区域。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.16608",
+   "title": "GeoFocus: Reallocating Visual Tokens to Where MLLMs Look for Training-Free Ultra-High-Resolution Remote Sensing VQA",
+   "abstract": "For multimodal large language models (MLLMs), visual question answering on ultra-high-resolution (UHR) remote sensing images is a challenge not only of resolution but also of how a fixed token budget is allocated, as resizing leaves only a few tokens for tiny evidence and a crop drops the scene around it. A pilot study suggests that the MLLM already knows much of where the evidence lies, yet attention sinks mask this signal, as raw attention peaks in the evidence for only 1.6% of held-out questions against 55.5% for relative attention. Inspired by human perception, which resolves fine detail where the eye fixates while peripheral vision keeps the surrounding scene in view, this work presents an Attention-Guided Geospatial Focusing framework (GeoFocus), which reallocates the token budget toward where the model looks. In GeoFocus, sink-suppressed relative attention divides the question attention by its question-independent default and averages the middle layers into a fixation map of where the model looks. Context-preserving focus warping then gives the fixated regions more of the same budget through a continuous warp that keeps the whole scene in view and its objects in order, and scene-anchored native zoom anchors native detail to its place in this focused view, with confidence arbitrating between their answers. Spending a fixed budget where the model looks, GeoFocus resolves small evidence in fine detail while keeping its geospatial context. Training-free and plug-and-play, GeoFocus achieves leading average accuracy among the compared methods on four UHR remote sensing benchmarks and improves a variety of MLLMs. Code and models will be released at https://github.com/YZCU/GeoFocus.",
+   "authors": [
+    "Yuzeng Chen",
+    "Pengyu Dai",
+    "Junjue Wang",
+    "Hongruixuan Chen",
+    "Jian Song",
+    "Junshi Xia",
+    "Naoto Yokoya"
+   ],
+   "url": "https://arxiv.org/abs/2612.16608",
+   "pdf_url": "https://arxiv.org/pdf/2612.16608v1",
+   "doi": "",
+   "venue": "arXiv cs.CV",
+   "source": "arxiv",
+   "published": "2026-12-10",
+   "keyword_hits": 14,
+   "score": 5.0,
+   "relevant": false,
+   "reason": "属多模态大模型+遥感问答的LLM4GIS范畴，但聚焦视觉token分配而非代码/SQL生成，对GeoSQL借鉴有限，可浏览。",
+   "tags": [
+    "多模态/地图",
+    "LLM4GIS"
+   ],
+   "tldr": "提出免训练注意力引导的视觉token重分配框架，提升超高分辨率遥感VQA。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "doi:10.1145/3858432",
+   "title": "The Stretto Execution Engine for Semantic Data Systems",
+   "abstract": "Semantic data systems enable querying over both structured and unstructured data using LLMs, but a central challenge is navigating the performance--accuracy trade-off when selecting among alternative strategies for executing semantic operators. In this paper, we present Stretto, a new execution engine for semantic query processing that combines a novel optimizer with a rich set of physical execution strategies for semantic operators. Unlike prior work, Stretto provides global --- rather than per-operator --- accuracy guarantees while optimizing query performance. To this end, Stretto formulates query planning as a constrained optimization problem and employs a gradient-based optimizer to jointly select operator implementations and allocate error budgets across the full query plan. Furthermore, to enable diverse execution choices, Stretto introduces a new technique that builds on KV-cache compression to realize a spectrum of physical execution strategies for semantic operators with controllable runtime--accuracy trade-offs. Experimental results demonstrate that Stretto outperforms state-of-the-art systems while consistently satisfying quality guarantees.",
+   "authors": [
+    "Gabriele Sanmartino",
+    "Matthias Urban",
+    "Paolo Papotti",
+    "Carsten Binnig"
+   ],
+   "url": "https://doi.org/10.1145/3858432",
+   "pdf_url": "",
+   "doi": "10.1145/3858432",
+   "venue": "Proceedings of the ACM on Management of Data",
+   "source": "openalex",
+   "published": "2026-12-10",
+   "keyword_hits": 1,
+   "score": 5.0,
+   "relevant": false,
+   "reason": "语义算子查询优化与误差预算分配思路或可启发GeoSQL查询规划，但非空间SQL。",
+   "tags": [
+    "Text-to-SQL",
+    "其他"
+   ],
+   "tldr": "面向语义数据系统的查询执行引擎，优化语义算子精度-性能权衡。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.16780",
+   "title": "Spatially-Aware Contrastive Representation Learning for Robust LVLM-Based Image Geolocation",
+   "abstract": "Image geolocation infers an image's geographic location via visual and semantic scene cues. Recent large vision-language model (LVLM) advances have enabled generative geolocation through multimodal understanding and textual reasoning. However, existing LVLM-based methods only optimize location predictions at the output level, with no explicit mechanism to align latent representations with geographic space's continuous, hierarchical structure. This leads to geographically inconsistent feature distributions: spatially adjacent locations may not be proximate in latent space. To address this, we propose GeoSACRL, a spatially-aware contrastive representation learning framework that aligns LVLM latent representations with real-world geography for image geolocation. GeoSACRL has two core components: a geographic contrastive learning module and a topology-aware GRPO optimization strategy. The former explicitly structures LVLM representations via distance-aware soft supervision and reward-aware representation weighting, preserving real-world geographic relations in latent space. The latter further optimizes structured localization outputs using a composite reward function integrating format consistency, administrative hierarchy, and continuous spatial distance feedback, providing coarse-to-fine geographic prediction supervision. The two components jointly enhance latent geographic consistency and output-level localization accuracy. Extensive experiments on three benchmarks (IM2GPS3K, YFCC4K, MP16-Reason-Test) show GeoSACRL consistently outperforms retrieval-free and SFT-based baselines. Further analysis verifies learned latent representations align better with real-world geographic distances, confirming the value of explicitly embedding spatial topology into LVLM-based geolocation.",
+   "authors": [
+    "Chun Liu",
+    "Hao Wei",
+    "Zhengxiang Huo",
+    "Gaoshuang Huang",
+    "Linlin Zhu",
+    "Tao Xu",
+    "Jie Ma"
+   ],
+   "url": "https://arxiv.org/abs/2612.16780",
+   "pdf_url": "https://arxiv.org/pdf/2612.16780v1",
+   "doi": "",
+   "venue": "arXiv cs.CV",
+   "source": "arxiv",
+   "published": "2026-12-10",
+   "keyword_hits": 10,
+   "score": 4.0,
+   "relevant": false,
+   "reason": "涉及地理空间推理与强化学习优化，但任务是图像定位而非SQL/代码生成，方法思路可轻度参考。",
+   "tags": [
+    "多模态/地图",
+    "空间推理"
+   ],
+   "tldr": "用空间感知对比学习与拓扑感知GRPO对齐LVLM表示以做图像地理定位。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.16572",
+   "title": "Robust 3D Spatial Reasoning under Point-Cloud Degradation: From Diagnosis to Geometry-Anchored Visual Token Restoration",
+   "abstract": "Real-world point clouds are often noisy or sparse, as well as incomplete, which can distort the object positions and geometric relations required for spatial reasoning. However, most three-dimensional large multimodal models (3D-LMMs) are evaluated only on clean point clouds, leaving their reliability under practical sensing degradation largely unknown. We therefore investigate two key questions: how different point-cloud degradations cause failures in 3D spatial reasoning, and whether the corrupted visual tokens can be restored without retraining the original 3D-LMM. To answer these questions, we introduce SQA3D-C, a controlled degradation benchmark for situated 3D question answering, and GeoAnchor, a query-independent adapter that repairs decoder-facing visual tokens while keeping the original model frozen. Across representative backbones, SQA3D-C reveals markedly different robustness profiles: local coordinate distortion is more damaging than aggressive sparsification, while stronger clean performance does not necessarily imply greater robustness. Across 15 degradation settings, GeoAnchor recovers 21.7% of the exact-match (EM) loss and 22.4% of the relaxed exact-match (EM-R) loss while preserving clean performance. Without domain-specific tuning, it further yields relative EM gains of 5.5% on ARKitScenes-SQA and 9.6% on MMVR-SQA, which respectively evaluate transfer to imprecise mobile-device point clouds and radar point clouds. These results establish decoder-facing token evidence as a more direct intervention target for robust 3D spatial reasoning.",
+   "authors": [
+    "Chao Hu",
+    "Guanlin Wu",
+    "Yueling Che",
+    "Jie Xu"
+   ],
+   "url": "https://arxiv.org/abs/2612.16572",
+   "pdf_url": "https://arxiv.org/pdf/2612.16572v1",
+   "doi": "",
+   "venue": "arXiv cs.CV",
+   "source": "arxiv",
+   "published": "2026-12-10",
+   "keyword_hits": 6,
+   "score": 4.0,
+   "relevant": false,
+   "reason": "涉及空间推理评测与鲁棒性，但为3D点云VQA，非地学代码或GeoSQL，借鉴价值有限。",
+   "tags": [
+    "空间推理",
+    "Benchmark/评测"
+   ],
+   "tldr": "构建点云退化下的3D空间推理基准并提出几何锚定的视觉token修复适配器。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.16701",
+   "title": "Do VLMs See Space Beyond Their Own Viewpoint?",
+   "abstract": "Spatial reasoning requires not only understanding relations between objects but also making judgments relative to a specific frame of reference. Existing benchmarks for vision-language models (VLMs) focus on whole-object relations and lack systematic evaluation of part-centered reasoning and cross-view correctness. To address this gap, we introduce ORBIT-3D, a controlled synthetic benchmark designed to diagnose failures in spatial judgments anchored to the viewer, objects, and their parts (i.e., heads and bodies), across position and orientation tasks in horizontal and vertical scenes. By rotating the head independently of the body and varying camera viewpoints, ORBIT-3D isolates viewpoint-dependent from viewpoint-invariant relations. Extensive evaluations of open-source, proprietary, and spatially fine-tuned models show that a few frontier models can reason beyond their own viewpoint, yet their performance remains uneven across tasks and less reliable across viewpoints. Most other models remain at chance level on spatial reasoning about objects and their parts, and exhibit distinct failure modes. The best-performing model reaches human-level object-centered accuracy, but trails humans on part-centered relations, especially across views. Finally, probing experiments show that poorly handled positional relations remain largely decodable from hidden states.",
+   "authors": [
+    "Jing Mi",
+    "Sara Buttau",
+    "Marco Fiorucci",
+    "Alberto Testolin",
+    "Lamberto Ballan"
+   ],
+   "url": "https://arxiv.org/abs/2612.16701",
+   "pdf_url": "https://arxiv.org/pdf/2612.16701v1",
+   "doi": "",
+   "venue": "arXiv cs.CV",
+   "source": "arxiv",
+   "published": "2026-12-10",
+   "keyword_hits": 4,
+   "score": 4.0,
+   "relevant": false,
+   "reason": "属VLM空间推理评测，与地理空间推理有间接关联，但无SQL/代码生成借鉴点，仅可参考其基准设计思路。",
+   "tags": [
+    "空间推理",
+    "Benchmark/评测"
+   ],
+   "tldr": "提出ORBIT-3D合成基准，系统评测视觉语言模型在视角相关与视角无关空间判断上的失败模式。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.17323",
+   "title": "Thinking with Spatial Evidence: 3D-Grounded Evidence Learning for Video Spatial Understanding",
+   "abstract": "Video spatial reasoning requires models to integrate visual information across frames to understand spatial relationships. Models trained with final-answer-only supervision can exploit biases in the training distribution without learning to identify the visual evidence that supports their predictions. This motivates explicit supervision of both what spatial evidence a model should extract and how it should reason from that evidence. We present Thinking with Spatial Evidence, a framework for learning task-driven 3D evidence grounding and spatial question answering by reasoning on the same geometric evidence. Our approach decomposes spatial question answering into two stages. First, the vision-language model (VLM) predicts task-driven object instances as frame-wise oriented 3D bounding boxes. Using estimated camera poses, these predictions are aligned and fused into a shared reference coordinate frame. Second, the VLM answers the question based on both the video and the predicted 3D evidence. We supervise evidence grounding and evidence-conditioned spatial reasoning with stage-specific objectives. For evidence grounding, we combine structured-output supervision with a multi-view reprojection objective that enforces geometric consistency across views. For question answering, we distill geometric computation rules into the answering VLM through chain-of-thought (CoT) supervision, and generate response from the video, question, and boxes. Compared with a direct-answer-only baseline, our model improves performance by 13.1 points on ReVSI. By directly supervising the 3D evidence underlying spatial answers, Thinking with Spatial Evidence teaches models not only to predict the correct answer, but also to identify and reason from the spatial evidence. Our code, checkpoints will be publicly available. Project page: https://insait-institute.github.io/EvidenceThinker/",
+   "authors": [
+    "Deheng Zhang",
+    "Letian Shi",
+    "Sayan Deb Sarkar",
+    "Runyi Yang",
+    "Yuqian Fu",
+    "Lei Sun",
+    "Kanzhi Wu",
+    "Luc Van Gool",
+    "Ajad Chhatkuli",
+    "Danda Pani Paudel"
+   ],
+   "url": "https://arxiv.org/abs/2612.17323",
+   "pdf_url": "https://arxiv.org/pdf/2612.17323v1",
+   "doi": "",
+   "venue": "arXiv cs.CV",
+   "source": "arxiv",
+   "published": "2026-12-10",
+   "keyword_hits": 2,
+   "score": 4.0,
+   "relevant": false,
+   "reason": "多模态空间推理与证据链式推理思路可略作参考，但与GIS代码生成/GeoSQL距离较远。",
+   "tags": [
+    "空间推理",
+    "多模态/地图"
+   ],
+   "tldr": "让VLM先预测3D框作为空间证据，再基于证据做视频空间问答。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.16851",
+   "title": "Planopolis: From a Single Layout to a Realistic 3D Urban World",
+   "abstract": "Generating realistic 3D urban scenes from top-down layouts remains challenging, as existing approaches struggle to produce detailed geometry while faithfully preserving the input layout. Moreover, realistic appearance generation benefits from semantic guidance that is not readily available for newly generated geometry. We introduce Planopolis, a framework that generates detailed semantic urban meshes directly from semantic and height maps. Building upon a pretrained 3D generative model, we propose Cascaded Semantic Conditioning, which progressively integrates semantic conditioning and decoding across generation stages. Height-aware semantic distribution lifting guides sparse structure generation, while predicted voxel semantics guide shape generation and subsequent face semantic decoding. The resulting semantic meshes provide spatially aligned depth and semantic conditions for video diffusion, enabling realistic appearance generation along camera trajectories with flexible text-driven control. Extensive experiments across diverse urban layouts demonstrate that Planopolis achieves state-of-the-art layout adherence and structural coherence while producing realistic and semantically faithful urban appearances.",
+   "authors": [
+    "Sangoh Kim",
+    "Jinhyeok Choi",
+    "Soojong Jeon",
+    "Youngjin Shin",
+    "Yoonchan Kim",
+    "Namwoo Kim",
+    "Donghyun Yoon",
+    "Yoonjin Yoon",
+    "Seungryong Kim"
+   ],
+   "url": "https://arxiv.org/abs/2612.16851",
+   "pdf_url": "https://arxiv.org/pdf/2612.16851v1",
+   "doi": "",
+   "venue": "arXiv cs.CV",
+   "source": "arxiv",
+   "published": "2026-12-10",
+   "keyword_hits": 7,
+   "score": 2.0,
+   "relevant": false,
+   "reason": "属3D城市生成，不涉及LLM代码生成或空间SQL，与研究方向基本无关。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "从单一布局生成带语义的三维城市网格与真实感外观。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.17098",
+   "title": "INSIGHTS: a High-Density, Multi-Metropolitan-Scale Aerial LiDAR Dataset for Transportation Digital Twins",
+   "abstract": "High-density airborne LiDAR can support transportation digital twins by providing detailed three-dimensional measurements of road networks, pedestrian infrastructure, bridges, rail corridors, roadside assets, terrain, vegetation, and the surrounding built environment. We present $\\textbf{INSIGHTS}$, the $\\textbf{In}$frastructure $\\textbf{S}$ystems $\\textbf{I}$nsights through $\\textbf{G}$eospatial-sensing for $\\textbf{H}$olistic $\\textbf{T}$ransportation $\\textbf{S}$olutions dataset, a high-density airborne LiDAR resource developed by MIT Lincoln Laboratory and sponsored by the U.S. Department of Transportation Advanced Research Projects Agency - Infrastructure (ARPA-I). INSIGHTS covers approximately $1.6 \\times 10^3~\\text{km}^2$ across the Salt Lake City and Denver metropolitan regions and surrounding transportation corridors, with more than 140 billion points across 82,429 tiles. The release includes three complementary products: processed LiDAR point clouds with SpatioTemporal Asset Catalog (STAC) and GeoParquet indexes, GIS-derived surface labels for mapped transportation surfaces, and a 1.08$\\text{km}^2$ manually annotated semantic segmentation subset with transportation-oriented surface and roadside infrastructure classes. These products support geospatial analysis, weakly supervised learning, semantic segmentation, and transportation digital twin workflows. The LiDAR corpus is research-grade: local geometry is millimetric, but documented georegistration, inter-sortie consistency and noise limitations require user-side assessment.",
+   "authors": [
+    "Jeffrey Liu",
+    "James Kuczynski",
+    "Richard Gervin",
+    "Emma McDaniel",
+    "John Aldridge"
+   ],
+   "url": "https://arxiv.org/abs/2612.17098",
+   "pdf_url": "https://arxiv.org/pdf/2612.17098v1",
+   "doi": "",
+   "venue": "arXiv cs.CV",
+   "source": "arxiv",
+   "published": "2026-12-10",
+   "keyword_hits": 5,
+   "score": 2.0,
+   "relevant": false,
+   "reason": "为地理空间数据集但无LLM成分，与代码生成/GeoSQL无直接关系。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "发布多都市尺度高密度机载LiDAR数据集用于交通数字孪生。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.16338",
+   "title": "From Change Captions to Semantic Tags: Multi-Task Change Understanding in Remote Sensing",
+   "abstract": "Remote sensing change captions describe temporal differences in natural language, but variations in terminology make their semantic content difficult to compare across datasets. We develop a language-model-assisted caption-to-tag procedure that extracts evidence from reference captions and applies two taxonomy mappings to produce multi-label targets for objects, attributes, and events, with masks for unavailable attributes. The resulting LEVIR-C2T, SECOND-C2T, and WHU-C2T datasets are combined into a unified dataset (LSW-C2T) while preserving their original data splits. Across 15 pretrained visual backbones, we compare independent classifiers with a shared multi-task model that predicts tags directly from image pairs without captions at inference. Task sharing yielded average Macro-F1 gains of 0.56--0.83 percentage points on the individual datasets but no average gain on LSW-C2T. Cross-dataset transfer incurred substantial losses, and unified training improved 9 of 18 task--dataset comparisons. The findings are subject to limitations arising from automatically derived targets, test-based model selection, and single-seed evaluation. The derived datasets provide a common basis for evaluating semantic change tagging, and the unified dataset extends label coverage across the included sources. The dataset and source code will be made publicly available upon journal publication at https://github.com/ChangeCapsInRS/LSW-C2T.",
+   "authors": [
+    "Asim Kaymak",
+    "Enes Ozelbas",
+    "Ali Can Karaca"
+   ],
+   "url": "https://arxiv.org/abs/2612.16338",
+   "pdf_url": "https://arxiv.org/pdf/2612.16338v1",
+   "doi": "",
+   "venue": "arXiv cs.CV",
+   "source": "arxiv",
+   "published": "2026-12-10",
+   "keyword_hits": 4,
+   "score": 2.0,
+   "relevant": false,
+   "reason": "纯遥感变化描述数据集工作，不涉及LLM代码生成或空间SQL，与核心方向无关。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "用语言模型把遥感变化描述转成语义标签，构建多任务变化理解数据集。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.16118",
+   "title": "Towards Trustworthy Change Captioning: A Semantic-Guided Framework for Hallucination Suppression in Remote Sensing Images",
+   "abstract": "Remote sensing image change captioning (RSICC) aims to describe bi-temporal changes with natural language, but its reliability is often compromised by object hallucination and insufficient direction-aware modeling. Existing methods may generate visually plausible but non-existent entities due to ambiguous overhead imagery, while symmetric change operators provide limited cues for distinguishing appeared from disappeared objects. To address these issues, we propose TrustCC, a reliability-oriented framework that enhances semantic grounding and asymmetric change perception for trustworthy change captioning. Specifically, TrustCC mines scene-level semantic priors from bi-temporal images via a vision-language foundation model (VLM) and grounds them into visual features to alleviate semantic ambiguity. It further introduces a semantic-guided asymmetric change perception operator that decomposes temporal differences into \"addition\" and \"removal\" streams for more explicit transition modeling. A visual-semantic fusion decoder then adaptively integrates cross-modal contexts for caption generation. Crucially, we adapt Caption Hallucination Assessment with Image Relevance (CHAIR) to the RSICC evaluation protocol for reference-based object hallucination assessment, complementing conventional captioning metrics. Extensive experiments on LEVIR-CC and WHU-CDC demonstrate that TrustCC achieves competitive scores of 79.79 and 88.91 on the unified captioning metric $S_m^*$, while reducing instance-level $\\mathrm{CHAIR}_i$ to 8.72% and 10.87%, respectively. Code and weights will be available at https://github.com/zxXie-Air/TrustCC after a possible publication.",
+   "authors": [
+    "Zhongxiang Xie",
+    "Shuangxi Miao",
+    "Pinzhou Guan",
+    "Yelu Zeng",
+    "Wei Su",
+    "Jianxi Huang",
+    "Pedram Ghamisi",
+    "Jón Atli Benediktsson",
+    "Jing Yao"
+   ],
+   "url": "https://arxiv.org/abs/2612.16118",
+   "pdf_url": "https://arxiv.org/pdf/2612.16118v1",
+   "doi": "",
+   "venue": "arXiv cs.CV",
+   "source": "arxiv",
+   "published": "2026-12-10",
+   "keyword_hits": 3,
+   "score": 2.0,
+   "relevant": false,
+   "reason": "遥感图像描述幻觉抑制，虽涉及VLM但非地学代码或空间SQL，借鉴价值低。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "提出TrustCC框架，用语义引导抑制遥感变化描述中的幻觉。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.17192",
+   "title": "Interpretable Informal Settlement Detection via 2D/3D Building Morphology and Unsupervised Machine Learning",
+   "abstract": "We propose a generalizable, interpretable and unsupervised framework for informal settlement detection and boundary delineation using 2D and 3D building morphology that is transferable across developing cities worldwide. We introduce a Grid Score based on building count and median footprint area, extend it into an Entropic Grid Score (EGS) incorporating Shannon entropy, and further extend the framework into the third dimension through quantile-aligned fusion of building morphology and height-adjusted density. The framework is inherently interpretable, as each mathematical component corresponds to a measurable physical characteristic of settlement morphology, rather than relying on implicitly learned feature representations typical of deep learning models. Departing from conventional fixed-threshold detection, we introduce a percentile-driven ranking strategy that identifies informal settlements through relative morphological extremes, allowing score thresholds to adapt naturally to the urban fabric of each city. Selecting the top $20\\%$ of ranked eligible grid cells and validating against the Mumbai Slum Rehabilitation Authority (SRA) reference boundaries, the baseline Grid Score achieves Intersection over Union (IoU) values of 0.496, 0.568, and 0.617 at 50 m, 100 m, and 200 m resolutions, respectively. The Entropic Grid Score yields corresponding IoUs of 0.527, 0.580, and 0.615, while 3D morphology fusion further elevates them to 0.555, 0.606, and 0.636, with recall reaching $72.9\\%$. These IoU values exceed previously reported Sentinel-2 benchmarks for spectral thresholding (0.4389) and supervised learning (0.5445), although evaluation resolutions differ. Furthermore, combining DBSCAN with the Grid Score enables irregular settlement boundary delineation and identifies candidate settlements absent from historical SRA records.",
+   "authors": [
+    "Srivatsa Kulkarni",
+    "Abhijit Sen",
+    "Kamlesh Kumar",
+    "Debarag Banerjee"
+   ],
+   "url": "https://arxiv.org/abs/2612.17192",
+   "pdf_url": "https://arxiv.org/pdf/2612.17192v1",
+   "doi": "",
+   "venue": "arXiv cs.CV",
+   "source": "arxiv",
+   "published": "2026-12-10",
+   "keyword_hits": 2,
+   "score": 2.0,
+   "relevant": false,
+   "reason": "传统无监督GIS分析，不涉及LLM，属低分不感兴趣类别。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "用2D/3D建筑形态与无监督机器学习做非正规住区检测与边界划定。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.15686",
+   "title": "Knowledge-Guided Geometric Adaptation of Vision-Language Models",
+   "abstract": "Vision-language models (VLMs) encode rich visual-semantic knowledge, yet their transfer to new tasks and specialized domains is limited by similarity relationships learned during pretraining. We hypothesize that relevant information may already exist within these representations but remain insufficiently emphasized by their native geometry. We introduce KGAlign, a training-free framework that uses structured domain knowledge to identify a shared visual-semantic subspace aligned with downstream requirements. By translating relational knowledge into a target geometry, KGAlign adapts frozen representations without labeled target images or encoder updates. We evaluate two complementary forms of transfer. For functional affordance grounding, which requires action-object reasoning beyond conventional visual recognition, KGAlign improves accuracy by 11.68 percentage points over native CLIP under matched inference. For specialized-domain recognition, KGAlign improves performance across seven biological benchmarks and two remote-sensing datasets, demonstrating its effectiveness across both general-purpose and domain-specialized VLMs. Ablations against conventional projections and randomized knowledge further demonstrate the importance of meaningful relational structure.",
+   "authors": [
+    "Akash Rao",
+    "Sathyanarayanan N. Aakur"
+   ],
+   "url": "https://arxiv.org/abs/2612.15686",
+   "pdf_url": "https://arxiv.org/pdf/2612.15686v1",
+   "doi": "",
+   "venue": "arXiv cs.CV",
+   "source": "arxiv",
+   "published": "2026-12-09",
+   "keyword_hits": 1,
+   "score": 2.0,
+   "relevant": false,
+   "reason": "仅涉及遥感VLM表示适配，非地学代码生成或地图问答，借鉴有限。",
+   "tags": [
+    "多模态/地图"
+   ],
+   "tldr": "用领域知识几何适配冻结视觉语言模型表示，含遥感数据集实验。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "doi:10.1016/j.ecolind.2026.115913",
+   "title": "Mapping grassland age and persistence of grassland cover from multi-decadal Sentinel-2 and Landsat time series",
+   "abstract": "Despite its relevance to ecosystem stability, climate resilience, biodiversity, and land management, large-scale operational assessment of grassland persistence remains limited. We used detectable surface disturbance to infer grassland-cover continuity and derive grassland age as the time since the most recent major soil-exposing disturbance. Using Sentinel-2 and Landsat 5/8 imagery from 2000 to 2021 for permanent grasslands in Slovenia, we applied a Bare Soil Marker based on a LightGBM classifier to detect soil exposure associated with grassland turnover or land-use change. The model, originally developed for Sentinel-2, was adapted to Landsat observations to enable consistent multi-decadal mapping. Classifier overall accuracies of 0.95 for Sentinel-2 and 0.92 for Landsat 8 were achieved. Annual bare-soil (BS) presence was derived from valid observations, requiring at least two consecutive detections, and the resulting BS chronology was used to estimate grassland age and cover continuity. Approximately 96% of the permanent-grassland area showed no detected BS disturbance during the observation period, although the relative composition of long-continuity and younger age classes showed clear regional heterogeneity. Because independent data on grassland establishment history were unavailable, complementary temporal, land-use, and orthophoto-based robustness analyses were used to assess the sensitivity and interpretation of the derived age estimates. Uncertainty was concentrated mainly in specific event configurations and spatially mixed pixels, but did not substantially alter the national- and regional-scale conclusion of widespread grassland continuity. The approach demonstrates how harmonised multi-sensor time series can provide an operational indicator of grassland cover persistence and could complement ecological assessment, conservation and degradation monitoring, assessment of agricultural permanence, and official statistical reporting.",
+   "authors": [
+    "Tatjana Veljanovski",
+    "Matic Lubej",
+    "Ana Potočnik Buhvald",
+    "Krištof Oštir"
+   ],
+   "url": "https://doi.org/10.1016/j.ecolind.2026.115913",
+   "pdf_url": "https://www.sciencedirect.com/science/article/pii/S1470160X26013154/pdf",
+   "doi": "10.1016/j.ecolind.2026.115913",
+   "venue": "Ecological Indicators",
+   "source": "openalex",
+   "published": "2026-12-10",
+   "keyword_hits": 6,
+   "score": 1.0,
+   "relevant": false,
+   "reason": "纯遥感时序分类制图，不使用LLM，属不感兴趣的纯遥感方法研究。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "用多十年Sentinel-2与Landsat时序制图草地年龄与覆盖持续性。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.16324",
+   "title": "SAR-2DGS: Resolution-Decoupled 2D Gaussian Surfel Splatting for Explicit 3D Surface Reconstruction from Multi-View SAR Images",
+   "abstract": "Synthetic aperture radar (SAR) provides reliable all-day, all-weather Earth observations, and reconstructing 3D target shapes from 2D SAR images is important for target interpretation. Beyond traditional coherent techniques such as SAR tomography (TomoSAR), pioneering differentiable rendering methods, including DSR and SAR-GS, have opened an effective path for multi-view SAR target reconstruction. Even so, fixed mesh connectivity restricts DSR on slender structures, whereas volumetric 3D Gaussians in SAR-GS yield discrete scatterer point clouds rather than explicit surface meshes. Because high-frequency radar echoes from target exteriors arise primarily from locally planar facets under parallel radar-ray illumination, we propose SAR-2DGS for explicit 3D surface reconstruction from multi-view SAR images. Specifically, we couple oriented planar 2D Gaussian surfels with exact radar-ray intersection and the mapping and projection algorithm (MPA) to model foreshortening, layover, and shadow occlusion, and apply orthographic depth fusion to extract closed triangle meshes. In addition, we introduce an analytic pixel-integrated Gaussian kernel to define spatial resolution independently of surfel size, matching the physical resolution mechanism of real SAR systems. Forward simulations on canonical cuboids and complex targets across resolutions verify the imaging accuracy of our renderer. On five simulated vehicle targets, SAR-2DGS reconstructs cleaner 3D meshes than both baselines, reducing average Chamfer distance by 70.3% over DSR and 30.2% over SAR-GS (to 5.80 cm) and reaching a surface F1-score of 94.79%, while running 4.3 times faster than SAR-GS. On measured MSTAR T-72 data supervised by segmented target and shadow maps, our method recovers clearer 3D target structures, including a more distinct circular turret and protruding gun barrel, than Extended-DSR and SAR-GS.",
+   "authors": [
+    "Hanhong Xu",
+    "Yuqing Lin",
+    "Xiaolan Qiu",
+    "Rongyan Li",
+    "Hong Chen"
+   ],
+   "url": "https://arxiv.org/abs/2612.16324",
+   "pdf_url": "https://arxiv.org/pdf/2612.16324v1",
+   "doi": "",
+   "venue": "arXiv cs.CV",
+   "source": "arxiv",
+   "published": "2026-12-10",
+   "keyword_hits": 3,
+   "score": 1.0,
+   "relevant": false,
+   "reason": "纯SAR三维重建方法，与LLM4GIS及GeoSQL均无关。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "提出SAR-2DGS，用2D高斯面元从多视角SAR图像重建显式三维表面。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "doi:10.1145/3856373",
+   "title": "Should Your Database Systems Use Hardware-Assisted Memory Safety Extensions in Production?",
+   "abstract": "Database systems are predominantly developed in unsafe languages (e.g., C/C++) to meet the performance requirements through low-level memory management, yet this reliance renders them prone to systemic memory-safety issues that compromise reliability, consistency, security, and durability. Through an extensive bug analysis of prominent database systems, we show that these memory-safety issues persist in production environments despite advancements in database testing tools. While emerging hardware-assisted extensions, such as ARM's Memory Tagging Extension (MTE) and CHERI, offer a promising mitigation path for memory safety, their practical applicability and performance overhead within the specialized constraints of database systems remain largely unexplored. In this paper, we evaluate these modern hardware extensions through the lens of what we define as the database trilemma: the fundamental trade-off between safety, performance, and portability, to determine their viability for production-grade database systems. We provide the first side-by-side comparison of MTE and CHERI across a database workload suite. Our bottom-up study spans microarchitecture, the compiler/runtime/OS stack, core data structures (ART, B+Tree, hash table, skip list, linked list, and queue), and full database systems (Redis, LevelDB, SQLite, MySQL, DuckDB, and LadyBugDB) to characterize their performance, safety guarantees, and ease of adoption. We find that while hardware extensions can offer near-deterministic protection, they introduce non-uniform performance taxes: MTE provides high portability with modest overheads (≈10%), while CHERI delivers superior safety guarantees with higher performance penalties (20–60%) and significant porting effort. Our study equips database systems architects with an actionable guide towards building the next generation of reliable, secure databases using hardware-assisted safety mechanisms.",
+   "authors": [
+    "Ilya Meignan--Masson",
+    "Martin Fink",
+    "Masanori Misono",
+    "Dimitrios Stavrakakis",
+    "Pramod Bhatotia"
+   ],
+   "url": "https://doi.org/10.1145/3856373",
+   "pdf_url": "",
+   "doi": "10.1145/3856373",
+   "venue": "Proceedings of the ACM on Management of Data",
+   "source": "openalex",
+   "published": "2026-12-10",
+   "keyword_hits": 2,
+   "score": 1.0,
+   "relevant": false,
+   "reason": "数据库系统底层内存安全研究，与NL2SQL/空间SQL生成方法无关。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "评估硬件辅助内存安全扩展在数据库系统中的安全性与性能权衡。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.15849",
+   "title": "ChemWind-GNN: A Physics-Informed Graph Neural Network for Joint PM2.5 and O3 Forecasting",
+   "abstract": "Accurate short-term forecasting of particulate matter (PM2.5) and ground-level ozone (O3) is essential for effective air-quality management, yet PM2.5-O3 dynamics are governed by tightly coupled transport and photochemical processes that most forecasting models leave implicit and unverified. We propose ChemWind-GNN, a physics-guided, chemistry-aware graph neural network (GNN) for joint PM2.5 and O3 forecasting that makes these mechanisms explicit and testable. The framework combines a dynamic wind-directed graph for atmospheric transport, a cross-species attention operator for PM2.5-O3 coupling, and a physics-informed objective enforcing consistency with atmospheric dynamics. Crucially, we introduce a counterfactual intervention framework that perturbs wind transport and cross-species coupling in the trained model to establish, rather than assume, causal reliance on these mechanisms. Across two geographically distinct regions of the KnowAir-V2 dataset, ChemWind-GNN achieves competitive forecasting and event-detection accuracy, with the interventions providing direct, quantitative evidence that this reliance is causal, not merely correlational.",
+   "authors": [
+    "Douaa Elagrari",
+    "Zineb Bouaziz",
+    "Seif Eddine Bouziane"
+   ],
+   "url": "https://arxiv.org/abs/2612.15849",
+   "pdf_url": "https://arxiv.org/pdf/2612.15849v1",
+   "doi": "",
+   "venue": "arXiv cs.LG",
+   "source": "arxiv",
+   "published": "2026-12-09",
+   "keyword_hits": 1,
+   "score": 1.0,
+   "relevant": false,
+   "reason": "空气质量时空预测，属传统GeoAI但非LLM方向，与GeoSQL/代码生成无关。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "物理约束图神经网络联合预测PM2.5与臭氧。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.16679",
+   "title": "Accurate but Not Always Reliable: Auditing Calibration and Interpretability of Federated Gastrointestinal Endoscopy Classifiers under Client Heterogeneity",
+   "abstract": "Federated learning lets hospitals train gastrointestinal (GI) endoscopy classifiers without pooling images, and such models are routinely reported as both accurate and well-calibrated. We show that this reassurance is conditional: the standard evaluation, on identically distributed (IID) clients, overstates how reliable these models remain once clients differ, as they do in any real multi-institutional setting. Using a combined Kvasir set of 4,000 images across eight classes, we benchmark ten models under a single Federated Averaging protocol and audit the strongest, a fine-tuned federated ConvNeXt-Tiny, not only for accuracy but for calibration and explanation faithfulness. Under balanced IID clients the framework is trustworthy on every axis: it reaches 94.17% accuracy and a 0.996 macro AUC at an expected calibration error (ECE) of 0.007; a controlled comparison shows federated-IID training is statistically indistinguishable from centralized training (McNemar, not significant); and Grad-CAM, LIME, and SHAP agree that predictions rest on clinically meaningful mucosal and lesion regions. Under a realistic non-IID partition, however, reliability degrades faster than headline accuracy implies: for the same backbone, accuracy falls to 84.0% while ECE rises roughly four-fold (0.014 to 0.063), so the model becomes not merely less accurate but overconfident -- precisely the failure that undermines its intended use as a triage-ready second reader. We argue that calibration and interpretability, measured under heterogeneity rather than assumed from IID splits, should be reporting standards for federated clinical imaging.",
+   "authors": [
+    "Muhammad Danial Ahmad Qureshi",
+    "Yasir Mahmood",
+    "Syed Farooq Ali",
+    "Ehtesham ul Haq Dar"
+   ],
+   "url": "https://arxiv.org/abs/2612.16679",
+   "pdf_url": "https://arxiv.org/pdf/2612.16679v1",
+   "doi": "",
+   "venue": "arXiv cs.CV",
+   "source": "arxiv",
+   "published": "2026-12-10",
+   "keyword_hits": 1,
+   "score": 0.5,
+   "relevant": false,
+   "reason": "医学影像联邦学习，与GIS、LLM、SQL均无关，无可借鉴价值。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "审计联邦胃肠内镜分类器在客户端异构下的校准与可解释性。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "doi:10.59435/jocstec.v5i1.864",
+   "title": "Web-Based Vaccination Registration And Service Information System Design At Rumah Vaksinasi Palembang",
+   "abstract": "Vaccination services require a registration and administration process that is fast, structured, and accurate. Rumah Vaksinasi Palembang, a private vaccination clinic, still manages patient registration, scheduling, and vaccination records manually using logbooks, telephone, and WhatsApp, causing slow administration, long queues, and the risk of data loss. This research aims to design and build a web-based vaccination registration and service information system for Rumah Vaksinasi Palembang. The system was developed using a qualitative approach combined with PIECES analysis (Performance, Information, Economy, Control, Efficiency, Service) to identify the weaknesses of the current manual system. The system design uses Unified Modeling Language (UML), consisting of Use Case Diagrams, Activity Diagrams, Sequence Diagrams, and Entity Relationship Diagrams (ERD), while the system was implemented using PHP and MySQL following the Model View Controller (MVC) pattern. The system provides three access levels: administrator, doctor/vaccinator, and patient. Evaluation was conducted through interviews with the three types of users after the system was implemented. The results show that the system successfully speeds up patient registration, simplifies vaccination data management, and helps patients register online, view vaccination schedules, and access vaccination history without visiting the clinic in person. Overall, the system meets the research objectives by improving the effectiveness, efficiency, and quality of vaccination services at Rumah Vaksinasi Palembang.",
+   "authors": [
+    "Widodo",
+    "Anggoro Aryo Pramuditho",
+    "Efniar"
+   ],
+   "url": "https://doi.org/10.59435/jocstec.v5i1.864",
+   "pdf_url": "https://jurnal.padangtekno.com/index.php/jocstec/article/download/864/739",
+   "doi": "10.59435/jocstec.v5i1.864",
+   "venue": "Journal Of Computer Science And Technology (JOCSTEC)",
+   "source": "openalex",
+   "published": "2027-01-28",
+   "keyword_hits": 8,
+   "score": 0.0,
+   "relevant": false,
+   "reason": "纯Web信息系统开发，与LLM、GIS、Text-to-SQL均无关。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "设计并实现一个基于Web的疫苗接种登记与服务信息系统。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.17306",
+   "title": "Smoke on the AI Waters: Benevolent Intentions, Unintended Consequences. A Perspective on AI Alignment through Representational Shifts",
+   "abstract": "AI alignment involves both making systems follow intended objectives and deciding whose intentions and values should guide them. Technical control and independent safety evaluation do not, by themselves, establish the legitimacy of those choices or the accountability of the institutions making them. This perspective examines alignment through seven representational shifts drawing on sociology, industrial history, urban planning, oncology, and philosophy of technology. The tobacco precedent distinguishes declared benevolence from independently supported assurance; urban planning separates operational safety from contested social purposes; oncology motivates differentiated risk assessment and adaptive intervention. A dialogue with Shannon Vallor's AI mirror raises questions about human agency and, drawing on her published talk abstract, epistemic dispossession. Demis Hassabis's call for research outside technology companies connects technical safeguards with independent scrutiny. Each shift makes its assumptions, questions, and limits explicit. Building on work on normative and technical alignment, the article develops a definition-matching distinction, five conceptual propositions, and a Dual Alignment Framework. The framework examines system behavior alongside institutional accountability: who can authorize, contest, and revise objectives, and what evidence supports confidence in the resulting behavior? Reliable behavior and legitimate objective-setting require distinct but interacting forms of scrutiny. The contribution is an analytical instrument for AI safety and governance, not an empirically validated solution. Its analogies establish neither equivalence between industries nor the effectiveness of proposed interventions.",
+   "authors": [
+    "Augusto Camargo"
+   ],
+   "url": "https://arxiv.org/abs/2612.17306",
+   "pdf_url": "https://arxiv.org/pdf/2612.17306v1",
+   "doi": "",
+   "venue": "arXiv cs.AI",
+   "source": "arxiv",
+   "published": "2026-12-10",
+   "keyword_hits": 2,
+   "score": 0.0,
+   "relevant": false,
+   "reason": "AI治理与对齐的思辨文章，与地理信息、SQL、代码生成完全无关。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "从社会学等视角讨论AI对齐的表征转变与双重对齐框架。",
+   "deep_read": null,
+   "fulltext_used": false
+  }
+ ],
+ "generated_at": "2026-12-12T00:43:30+08:00"
+}
