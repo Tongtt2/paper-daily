@@ -56,6 +56,35 @@
    "fulltext_used": false
   },
   {
+   "id": "doi:10.1007/978-3-032-47767-5_13",
+   "title": "A GeoAI Framework for Disruption-Aware Airport Accessibility Modeling with LLM-Derived Urban Disruption Objects",
+   "abstract": "",
+   "authors": [
+    "Isaac Gamez Gress",
+    "Christophe Claramunt",
+    "Maryam Lotfian",
+    "Willington Siabato",
+    "Felix Mata"
+   ],
+   "url": "https://doi.org/10.1007/978-3-032-47767-5_13",
+   "pdf_url": "",
+   "doi": "10.1007/978-3-032-47767-5_13",
+   "venue": "Communications in computer and information science",
+   "source": "openalex",
+   "published": "2027-05-02",
+   "keyword_hits": 6,
+   "score": 6.0,
+   "relevant": false,
+   "reason": "属于LLM4GIS大方向，LLM用于地理对象抽取与空间建模，但与GeoSQL/地学代码生成无直接关系，可浏览。",
+   "tags": [
+    "LLM4GIS",
+    "空间推理"
+   ],
+   "tldr": "提出GeoAI框架，用LLM提取城市扰动对象来建模机场可达性。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
    "id": "arxiv:2612.16608",
    "title": "GeoFocus: Reallocating Visual Tokens to Where MLLMs Look for Training-Free Ultra-High-Resolution Remote Sensing VQA",
    "abstract": "For multimodal large language models (MLLMs), visual question answering on ultra-high-resolution (UHR) remote sensing images is a challenge not only of resolution but also of how a fixed token budget is allocated, as resizing leaves only a few tokens for tiny evidence and a crop drops the scene around it. A pilot study suggests that the MLLM already knows much of where the evidence lies, yet attention sinks mask this signal, as raw attention peaks in the evidence for only 1.6% of held-out questions against 55.5% for relative attention. Inspired by human perception, which resolves fine detail where the eye fixates while peripheral vision keeps the surrounding scene in view, this work presents an Attention-Guided Geospatial Focusing framework (GeoFocus), which reallocates the token budget toward where the model looks. In GeoFocus, sink-suppressed relative attention divides the question attention by its question-independent default and averages the middle layers into a fixation map of where the model looks. Context-preserving focus warping then gives the fixated regions more of the same budget through a continuous warp that keeps the whole scene in view and its objects in order, and scene-anchored native zoom anchors native detail to its place in this focused view, with confidence arbitrating between their answers. Spending a fixed budget where the model looks, GeoFocus resolves small evidence in fine detail while keeping its geospatial context. Training-free and plug-and-play, GeoFocus achieves leading average accuracy among the compared methods on four UHR remote sensing benchmarks and improves a variety of MLLMs. Code and models will be released at https://github.com/YZCU/GeoFocus.",
@@ -111,6 +140,29 @@
     "其他"
    ],
    "tldr": "面向语义数据系统的查询执行引擎，优化语义算子精度-性能权衡。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "url:https://www.sciencedirect.com/science/article/pii/S019897152600178X?dgcid=rss_sd_all",
+   "title": "Discovering spatial and socioeconomic patterns of public views on transportation facilities: A prompt-based LLM approach",
+   "abstract": "",
+   "authors": [],
+   "url": "https://www.sciencedirect.com/science/article/pii/S019897152600178X?dgcid=rss_sd_all",
+   "pdf_url": "",
+   "doi": "",
+   "venue": "CEUS",
+   "source": "rss",
+   "published": "",
+   "keyword_hits": 2,
+   "score": 5.0,
+   "relevant": false,
+   "reason": "属LLM4GIS大方向，用LLM做空间文本分析，但非代码生成或空间SQL，仅可浏览参考其提示设计。",
+   "tags": [
+    "LLM4GIS",
+    "空间推理"
+   ],
+   "tldr": "用基于提示的LLM方法挖掘公众对交通设施看法的空间与社会经济模式。",
    "deep_read": null,
    "fulltext_used": false
   },
@@ -233,6 +285,35 @@
     "多模态/地图"
    ],
    "tldr": "让VLM先预测3D框作为空间证据，再基于证据做视频空间问答。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "doi:10.22214/ijraset.2026.86219",
+   "title": "Helping Hands: A Unified NGO Collaboration and Donation Platform with Proximity-Aware Discov-ery and a Vectorless Retrieval-Augmented Chatbot",
+   "abstract": "Many small NGOs work only in their own city, so not many people know about them, and donors find it hard to trust that their money will reach the right hands. Helping Hands (ANGO) is a website where people search for NGOs, check every detail, donate or become a volunteer, and ask an AI assistant that answers using the information on our website. Only NGOs checked by our team are listed. Each NGO page shows its certification, past drives, location, contact details and a verified payment link or QR code. Nearby NGOs are found from the user’s location using PostGIS, and users can chat directly with an NGO. The AI assistant uses vectorless, tree-based Retrieval-Augmented Generation (RAG): NGO information is stored as a tree of short summaries, and the language model moves through this tree to find the right section, so no embedding model or vector database is needed. The paper describes the system design, data model, nearby search, the chatbot method, security and the testing plan.",
+   "authors": [
+    "Ahire Gayatri",
+    "Abhishek Gawande",
+    "Sakshi Girme",
+    "Siddhesh Kasar",
+    "Pratima Pawar"
+   ],
+   "url": "https://doi.org/10.22214/ijraset.2026.86219",
+   "pdf_url": "https://doi.org/10.22214/ijraset.2026.86219",
+   "doi": "10.22214/ijraset.2026.86219",
+   "venue": "International Journal for Research in Applied Science and Engineering Technology",
+   "source": "openalex",
+   "published": "2026-12-31",
+   "keyword_hits": 2,
+   "score": 4.0,
+   "relevant": false,
+   "reason": "用到PostGIS空间查询但非NL2SQL生成，RAG方法对GeoSQL借鉴有限，仅沾边。",
+   "tags": [
+    "Text-to-SQL",
+    "LLM4GIS"
+   ],
+   "tldr": "NGO协作捐赠平台，用PostGIS做邻近搜索并配无向量RAG聊天机器人。",
    "deep_read": null,
    "fulltext_used": false
   },
@@ -407,6 +488,61 @@
    "fulltext_used": false
   },
   {
+   "id": "doi:10.1007/978-3-032-47767-5",
+   "title": "Geographical Information Systems: 7th Latin American Conference, GIS-LATAM 2026, Mexico City, Mexico, October 5–9, 2026, Proceedings",
+   "abstract": "",
+   "authors": [
+    "Roberto Eswart Zagal-Flores",
+    "Marisol Ugalde-Monzalvo",
+    "Len Kne",
+    "Félix Mata"
+   ],
+   "url": "https://doi.org/10.1007/978-3-032-47767-5",
+   "pdf_url": "",
+   "doi": "10.1007/978-3-032-47767-5",
+   "venue": "Communications in computer and information science",
+   "source": "openalex",
+   "published": "2026-12-11",
+   "keyword_hits": 4,
+   "score": 2.0,
+   "relevant": false,
+   "reason": "仅为会议论文集条目，无摘要无方法，无法判断与LLM4GIS或GeoSQL的相关性。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "GIS-LATAM 2026会议论文集整体介绍，无具体研究内容。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "doi:10.1016/j.trt.2026.100044",
+   "title": "A spatiotemporal detection framework for hurricane mobility using connected vehicle data, points of interest, and H3 indexing",
+   "abstract": "Understanding how travel changes during hurricanes is important for evacuation planning and emergency response. Many mobility studies rely on qualitative descriptions or data intensive machine learning, which are difficult to apply when few storm events are available. This study quantifies hurricane related mobility changes using about 280,000 Connected Vehicle (CV) trips from Hillsborough, Orange, and Bay Counties, Florida, over a unified September 27–30, 2022 window covering Hurricane Ian's approach, landfall, and recovery. Trip endpoints were matched to eight Point of Interest categories from OpenStreetMap and aggregated to H3 hexagons by hour, with the resolution chosen by sensitivity analysis. Emerging Hot Spot Analysis identified visitation clusters, Pruned Exact Linear Time (PELT) change point detection estimated when visitation shifted relative to reference times, and Mann-Whitney U tests with Benjamini-Hochberg correction compared pre-landfall, landfall, and recovery phases. Pharmacy visitation shifted fastest in both exposed counties, 10 and 27 hours after the reference time, and gas stations showed the largest decline during recovery. Detected shifts ranged from 1 hour before to 32 hours after the reference time. In Hillsborough and Orange, 27 of 48 phase comparisons remained significant after correction, most often between landfall and recovery. Nearly all detected shifts occurred at or after the reference time, indicating that the strongest signal reflects post storm disruption and recovery rather than an anticipatory surge. Bay County, which had lower storm exposure, showed no significant shifts. The data cover one storm, so findings are exploratory. The framework gives agencies a reproducible way to identify when, where, and which essential activities change during hurricanes, supporting public messaging, resource staging, and recovery planning.",
+   "authors": [
+    "Shrikant Fulari",
+    "Eren Erman Özgüven",
+    "Mark W. Horner",
+    "Marcia A. Mardis",
+    "Faye Jones"
+   ],
+   "url": "https://doi.org/10.1016/j.trt.2026.100044",
+   "pdf_url": "https://www.sciencedirect.com/science/article/pii/S3051360X26000442/pdf",
+   "doi": "10.1016/j.trt.2026.100044",
+   "venue": "Transportation Research Today",
+   "source": "openalex",
+   "published": "2026-12-09",
+   "keyword_hits": 1,
+   "score": 2.0,
+   "relevant": false,
+   "reason": "传统时空分析方法，未涉及LLM，与GeoSQL及地学代码生成无借鉴价值。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "用联网车辆数据与H3索引检测飓风期间出行时空变化。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
    "id": "doi:10.1016/j.ecolind.2026.115913",
    "title": "Mapping grassland age and persistence of grassland cover from multi-decadal Sentinel-2 and Landsat time series",
    "abstract": "Despite its relevance to ecosystem stability, climate resilience, biodiversity, and land management, large-scale operational assessment of grassland persistence remains limited. We used detectable surface disturbance to infer grassland-cover continuity and derive grassland age as the time since the most recent major soil-exposing disturbance. Using Sentinel-2 and Landsat 5/8 imagery from 2000 to 2021 for permanent grasslands in Slovenia, we applied a Bare Soil Marker based on a LightGBM classifier to detect soil exposure associated with grassland turnover or land-use change. The model, originally developed for Sentinel-2, was adapted to Landsat observations to enable consistent multi-decadal mapping. Classifier overall accuracies of 0.95 for Sentinel-2 and 0.92 for Landsat 8 were achieved. Annual bare-soil (BS) presence was derived from valid observations, requiring at least two consecutive detections, and the resulting BS chronology was used to estimate grassland age and cover continuity. Approximately 96% of the permanent-grassland area showed no detected BS disturbance during the observation period, although the relative composition of long-continuity and younger age classes showed clear regional heterogeneity. Because independent data on grassland establishment history were unavailable, complementary temporal, land-use, and orthophoto-based robustness analyses were used to assess the sensitivity and interpretation of the derived age estimates. Uncertainty was concentrated mainly in specific event configurations and spatially mixed pixels, but did not substantially alter the national- and regional-scale conclusion of widespread grassland continuity. The approach demonstrates how harmonised multi-sensor time series can provide an operational indicator of grassland cover persistence and could complement ecological assessment, conservation and degradation monitoring, assessment of agricultural permanence, and official statistical reporting.",
@@ -516,6 +652,86 @@
    "fulltext_used": false
   },
   {
+   "id": "doi:10.3390/fire9120560",
+   "title": "Editorial: Special Issue on Integrating AI and Remote Sensing for Monitoring and Mapping Fire Impacts on Agroforestry and Wildlife Systems",
+   "abstract": "The transition to more resilient agroforestry and wildland systems requires a fundamental change in how forest fires are perceived [1–3], monitored [4–6], and managed [7–12] [...]",
+   "authors": [
+    "Tommaso Orusa",
+    "Samuele De Petris",
+    "Filippo Sarvia",
+    "Alessandro Farbo",
+    "Annalisa Viani"
+   ],
+   "url": "https://doi.org/10.3390/fire9120560",
+   "pdf_url": "https://www.mdpi.com/2571-6255/9/12/560/pdf",
+   "doi": "10.3390/fire9120560",
+   "venue": "Fire",
+   "source": "openalex",
+   "published": "2026-12-10",
+   "keyword_hits": 4,
+   "score": 1.0,
+   "relevant": false,
+   "reason": "纯遥感应用社论，不涉及LLM代码生成或空间SQL，与研究方向无关。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "关于AI与遥感结合监测火灾影响的专刊社论。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "doi:10.48311/lrr.2026.124276.83400",
+   "title": "The Contribution of Multimodal AI Tools to Multilingual Teachers’ GenAI Literacy: An Interventional Latent Growth Curve Modeling (LGCM) Analysis",
+   "abstract": "",
+   "authors": [
+    "Ali Derakhshan",
+    "Mehdi Solhi",
+    "Farzaneh Shakki"
+   ],
+   "url": "https://doi.org/10.48311/lrr.2026.124276.83400",
+   "pdf_url": "https://lrr.modares.ac.ir/article_29491_7b81c4f46d031aa280f8293efa226a9b.pdf",
+   "doi": "10.48311/lrr.2026.124276.83400",
+   "venue": "Language Related Research",
+   "source": "openalex",
+   "published": "2027-09-01",
+   "keyword_hits": 0,
+   "score": 1.0,
+   "relevant": false,
+   "reason": "与GIS、空间SQL、地学代码生成完全无关，属于教育领域GenAI素养研究，无可借鉴价值。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "研究多模态AI工具对多语种教师生成式AI素养的影响，采用干预性潜变量增长曲线模型分析。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "doi:10.21203/rs.3.rs-11913111/v1",
+   "title": "Extreme cold, tropical cyclones, and compound die-offs in a coastal sentinel species: a 50-year spatiotemporal analysis of Florida manatee mortality",
+   "abstract": "Background Extreme weather harms wildlife, yet its effects on animals are rarely investigated with the same rigorous attribution methods applied to human excess mortality studies. The Florida manatee (Trichechus manatus latirostris) is a cold-intolerant herbivore central to the seagrass estuaries it shares with coastal communities. It meets the same cold, harmful algal blooms, and storms as people, with greater exposure and fewer defenses, making it a One Health sentinel. We asked how much manatee mortality is attributable to extreme cold and to tropical cyclones, and where cause-specific risk concentrates. Methods We analyzed 16,023 manatee carcass recoveries in Florida, 1974–2023. Each carcass was linked to resolution-tiered sea-surface temperature, weekly gridded air temperature, land cover, vessel traffic, seagrass, ocean color, and best-track cyclone swaths. Cause-specific risk was modeled with effort-corrected, down-weighted Poisson generalized additive models (a log-Gaussian Cox process approximation) and validated by spatial-block and temporal hold-out cross-validation. Excess mortality was estimated for extreme cold winters, defined from an independent statewide temperature index, and for 103 tropical cyclones. Both used trend-adjusted baselines from neighboring years, and each carcass was counted once. Results Models discriminated mortality locations well (spatial-block AUC 0.905–0.930; temporal hold-out AUC 0.891–0.928). Watercraft risk rose 13.1-fold (95% CI 6.3–27.5) across the observed range of vessel traffic. Cold-stress deaths increased 1.67-fold (1.39–2.02) per 1°C colder winter. The two extreme winters since cold-stress coding began (2009/10 and 2010/11) produced 355 excess deaths (rate ratios 2.45 and 1.36). In aggregate, tropical cyclones produced no detectable excess (1,532 observed vs 1,530 expected; rate ratio 1.00, 0.95–1.05). A flat whole-record baseline implied 461 excess deaths. Clear storm-associated excess occurred only where storms coincided with a red tide or the 2020–2021 Indian River Lagoon starvation die-off (rate ratios 1.35–5.19). Conclusions For this coastal sentinel, cold extremes are the dominant and most forecastable weather-attributable mortality pathway. Cyclone impacts are episodic and compound with concurrent ecological crises. Excess-mortality estimates from growing surveillance records are highly sensitive to baseline choice, in human and animal studies alike. Manatee deaths mark where and when a shared coastal ecosystem is failing, and they warrant attention as an indicator of human exposure.",
+   "authors": [
+    "Zoua Thao",
+    "Emma L. Svenson",
+    "Johnny A. Uelmen"
+   ],
+   "url": "https://doi.org/10.21203/rs.3.rs-11913111/v1",
+   "pdf_url": "https://www.researchsquare.com/article/rs-11913111/v1.pdf",
+   "doi": "10.21203/rs.3.rs-11913111/v1",
+   "venue": "Research Square",
+   "source": "openalex",
+   "published": "2026-12-11",
+   "keyword_hits": 0,
+   "score": 1.0,
+   "relevant": false,
+   "reason": "纯生态学时空统计分析，未涉及LLM或代码生成，与GeoSQL/地学代码生成无关。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "用50年海牛死亡记录结合气象与空间数据，做极端寒冷与热带气旋的时空归因分析。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
    "id": "arxiv:2612.16679",
    "title": "Accurate but Not Always Reliable: Auditing Calibration and Interpretability of Federated Gastrointestinal Endoscopy Classifiers under Client Heterogeneity",
    "abstract": "Federated learning lets hospitals train gastrointestinal (GI) endoscopy classifiers without pooling images, and such models are routinely reported as both accurate and well-calibrated. We show that this reassurance is conditional: the standard evaluation, on identically distributed (IID) clients, overstates how reliable these models remain once clients differ, as they do in any real multi-institutional setting. Using a combined Kvasir set of 4,000 images across eight classes, we benchmark ten models under a single Federated Averaging protocol and audit the strongest, a fine-tuned federated ConvNeXt-Tiny, not only for accuracy but for calibration and explanation faithfulness. Under balanced IID clients the framework is trustworthy on every axis: it reaches 94.17% accuracy and a 0.996 macro AUC at an expected calibration error (ECE) of 0.007; a controlled comparison shows federated-IID training is statistically indistinguishable from centralized training (McNemar, not significant); and Grad-CAM, LIME, and SHAP agree that predictions rest on clinically meaningful mucosal and lesion regions. Under a realistic non-IID partition, however, reliability degrades faster than headline accuracy implies: for the same backbone, accuracy falls to 84.0% while ECE rises roughly four-fold (0.014 to 0.063), so the model becomes not merely less accurate but overconfident -- precisely the failure that undermines its intended use as a triage-ready second reader. We argue that calibration and interpretability, measured under heterogeneity rather than assumed from IID splits, should be reporting standards for federated clinical imaging.",
@@ -591,7 +807,81 @@
    "tldr": "从社会学等视角讨论AI对齐的表征转变与双重对齐框架。",
    "deep_read": null,
    "fulltext_used": false
+  },
+  {
+   "id": "doi:10.65737/airmcs20261521",
+   "title": "Lucas Multipliers and Cycles with Three or Four Amplifications in GCD-Augmented Fibonacci Recurrences",
+   "abstract": "For the recurrence C(n)=C(n-1)+C(n-2)+gcd(C(n-1),C(n-2)), the cycles of the cofactor map R on coprime pairs are classified by the number of amplifications per period, the steps at which the gcd grows. The author’s earlier work found exactly three cycles with one amplification per period and showed that cycles with two exist; this paper concerns cycles with three or four amplifications per period, none of which was known. In Z[φ], the cycle equation for k amplifications has determinant G-φ^q, with cycle multiplier G and period q; it is a unit exactly when q is even and G is the Lucas number L_q (a Lucas multiplier), and then every factorization of L_q gives a candidate. Modulo 2, a cycle whose period exceeds twice its number of amplifications has only odd step multipliers and odd states; with G=L_q no period is divisible by 3. Cycles with three and with four amplifications exist: with G=L_q the least periods are 28 and 82, with step multipliers 7,7,14503 and 3,163,800483,350207569. A computer-assisted census of 1,015,090,812 patterns finds all such cycles with G=L_q: 1,761 with three amplifications for q≤300 and 4,711 with four for q≤168. Every state of these cycles has both entries at least F_(2q+1)-1.",
+   "authors": [
+    "M. Hawarey"
+   ],
+   "url": "https://doi.org/10.65737/airmcs20261521",
+   "pdf_url": "https://airjournals.org/doi/AIRMCS20261521.pdf",
+   "doi": "10.65737/airmcs20261521",
+   "venue": "AIR Journal of Mathematics & Computational Sciences",
+   "source": "openalex",
+   "published": "2026-12-10",
+   "keyword_hits": 1,
+   "score": 0.0,
+   "relevant": false,
+   "reason": "纯数学数论论文，与LLM、GIS、SQL均无关。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "研究GCD增强Fibonacci递推中Lucas乘子与周期的数论分类。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "doi:10.46773/2r1t2e39",
+   "title": "ARTIFICIAL INTELLIGENCE AND ISLAMIC EDUCATION: RETHINKING ETHICS, KNOWLEDGE, AND HUMAN AGENCY",
+   "abstract": "The rapid development of artificial intelligence (AI) has transformed educational practices, including Islamic education, by expanding access to knowledge, facilitating personalized learning, and reshaping teacher–learner interactions. However, its integration raises fundamental concerns regarding religious knowledge validity, ethical accountability, scholarly authority, and human agency. This study aims to examine how AI reshapes the epistemological, ethical, and pedagogical foundations of Islamic education and to formulate an ethical and human-centered framework grounded in Islamic educational principles. Employing a qualitative library research approach, this study uses an integrative critical literature review to analyze relevant scholarly publications and authoritative documents. The collected literature is examined through thematic synthesis to identify conceptual patterns, emerging challenges, and normative principles. The findings reveal three major dimensions of AI integration: epistemological transformation, ethical challenges, and pedagogical reconfiguration. AI offers opportunities to support personalized learning and critical thinking but cannot replace religious authority, moral reasoning, or the spiritual dimensions of Islamic education. Accordingly, this study proposes an integrated framework consisting of epistemological accountability, Islamic ethical orientation, and human-centered pedagogical agency. The framework is grounded in tabayyun, adab, amanah, ‘adl, and maslahah, complemented by religious moderation values, including tawassuth, tawazun, i‘tidal, and tasamuh. This study concludes that AI should function as a supportive educational instrument guided by Islamic values, human responsibility, and ethical considerations to ensure that technological advancement strengthens rather than diminishes the moral and spiritual purposes of Islamic education.",
+   "authors": [
+    "Ahmad Syaifullah",
+    "Benny Prasetya"
+   ],
+   "url": "https://jurnal.staim-probolinggo.ac.id/iconihum/article/view/5300",
+   "pdf_url": "https://jurnal.staim-probolinggo.ac.id/iconihum/article/download/5300/3115",
+   "doi": "10.46773/2r1t2e39",
+   "venue": "Proceeding of International Conference on Islam and Humanities in the Modern Era",
+   "source": "openalex",
+   "published": "2027-01-07",
+   "keyword_hits": 0,
+   "score": 0.0,
+   "relevant": false,
+   "reason": "教育伦理类论文，与地理信息科学及LLM4GIS完全无关。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "探讨AI对伊斯兰教育的伦理、知识与教学影响并提出框架。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "doi:10.48311/mme.2026.123003.83090",
+   "title": "ارزیابی آزمایشگاهی خوردگی فولاد زنگ‌نزن 316Lمبتنی بر امواج لمب و یادگیری ماشین",
+   "abstract": "",
+   "authors": [
+    "محمد خدادوستی",
+    "عبدالرحیم طاهری"
+   ],
+   "url": "https://doi.org/10.48311/mme.2026.123003.83090",
+   "pdf_url": "",
+   "doi": "10.48311/mme.2026.123003.83090",
+   "venue": "مهندسی مکانیک مدرس",
+   "source": "openalex",
+   "published": "2027-03-01",
+   "keyword_hits": 0,
+   "score": 0.0,
+   "relevant": false,
+   "reason": "材料腐蚀检测研究，与LLM4GIS、GeoSQL均无关。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "基于Lamb波与机器学习评估316L不锈钢腐蚀的实验研究。",
+   "deep_read": null,
+   "fulltext_used": false
   }
  ],
- "generated_at": "2026-12-12T00:43:30+08:00"
+ "generated_at": "2026-12-12T23:45:03+08:00"
 }
