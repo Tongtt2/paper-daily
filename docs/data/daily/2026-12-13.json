@@ -1,0 +1,225 @@
+{
+ "date": "2026-12-13",
+ "papers": [
+  {
+   "id": "doi:10.5281/zenodo.25096353",
+   "title": "Advancing Spatial Intelligence in Large Language Models Through Trainable GIS Tool Integration and Agentic Geospatial Reasoning",
+   "abstract": "The rapid evolution of Large Language Models (LLMs) has transformed natural language processing, automated reasoning, and intelligent decision-making. However, their application to Geographic Information Systems (GIS) remains challenging because geospatial problem-solving requires domain-specific knowledge, precise spatial computations, structured data interpretation, and the execution of complex, multi-step geoprocessing workflows. Although conventional LLMs can explain geographical concepts and generate GIS-related code, they may struggle with accurate tool selection, coordinate reference systems, spatial parameter configuration, topology, and validation of computational outputs. This paper proposes GeoTool-GPT++, an advanced framework designed to enhance the spatial intelligence of LLMs through trainable GIS tool integration, domain-specific instruction tuning, and agentic geospatial reasoning. The framework combines GIS-domain adaptation with an agentic architecture capable of translating natural-language queries into structured spatial workflows, dynamically selecting GIS tools, executing geospatial operations, evaluating intermediate outputs, and refining workflows through feedback-driven reasoning. The proposed architecture incorporates GIS-specific knowledge adaptation, semantic interpretation, intelligent tool discovery and parameter grounding, autonomous multi-step workflow execution, and spatial validation with explanation generation. It is designed to support vector analysis, raster processing, spatial querying, proximity analysis, overlay operations, network analysis, suitability modelling, visualization, and location-based decision support. A model-independent design is proposed for integration with GPT, LLaMA, Gemma, Qwen, DeepSeek, and other LLM families. A systematic evaluation methodology is outlined to assess tool-selection accuracy, parameter correctness, workflow execution success, spatial-output validity, reasoning consistency, and computational efficiency. The framework aims to move beyond conversational GIS assistance toward an autonomous, explainable, and adaptable geospatial intelligence environment.",
+   "authors": [
+    "Neha Sharma"
+   ],
+   "url": "https://doi.org/10.5281/zenodo.25096353",
+   "pdf_url": "https://zenodo.org/records/25096354/files/Advancing-Spatial-Intelligence-in-Large-Language-Models-Through-Trainable-GIS.pdf",
+   "doi": "10.5281/zenodo.25096353",
+   "venue": "Zenodo (CERN European Organization for Nuclear Research)",
+   "source": "openalex",
+   "published": "2026-12-11",
+   "keyword_hits": 32,
+   "score": 9.5,
+   "relevant": true,
+   "reason": "直接命中LLM4GIS核心：自然语言转空间工作流、GIS工具选择与参数配置、多步执行与自我纠错，其工具发现与参数grounding思路可迁移到GeoSQL的空间函数选择与参数生成。",
+   "tags": [
+    "LLM4GIS",
+    "地学代码生成",
+    "空间推理"
+   ],
+   "tldr": "提出GeoTool-GPT++框架，通过可训练GIS工具集成与智能体推理增强LLM空间智能。",
+   "deep_read": "## 一句话总结\n这是一篇**纯概念/架构提案**（无任何实现与实验），提出 GeoTool-GPT++ 框架，把\"可训练的 GIS 工具知识 + agentic 工作流规划 + 沙箱执行 + 空间输出校验闭环\"组合成一个模型无关的 LLM4GIS 系统蓝图，核心主张是**语言推理与确定性空间计算解耦**，用执行反馈与空间验证抑制\"计算幻觉\"。\n\n## 研究问题与动机\n**要解决的问题**：通用 LLM 能\"讲\"地理概念、能\"写\"GIS 代码，但无法可靠地完成真实地理处理任务。\n\n作者列出的五类不足（1.1 节）：\n- **GIS 领域理解有限**：不理解工具功能、参数、依赖关系；\n- **工具选择错误**：混淆相似的 geoprocessing 操作（如 clip vs intersect）；\n- **多步工作流复杂**：实际问题需要多个相互依赖的操作；\n- **缺乏执行意识**：生成的代码不保证能跑通、更不保证输出空间上有效；\n- **空间验证缺失**：文本上\"看起来合理\"≠ 计算正确。\n\n**动机例子**：为城市新医院选址——需满足\"距住宅区 5 km 内、距工业区至少 1 km、可达现有路网\"，这要求数据识别、CRS 检查、缓冲区生成、排除区构建、空间叠加、网络分析、适宜性排序、制图。对话式 LLM 只能\"描述\"这些步骤，而操作系统必须\"执行并验证\"。\n\n**定位**：作者明确承认\"GIS 工具集成\"和\"可训练 GIS 指令微调\"本身不新（已有 GeoGPT、GeoTool-GPT、BB-GeoGPT、ChatGeoAI、GIS Copilot），其贡献在于**组合**：可训练工具知识 + agentic 编排 + 执行反馈 + 空间验证 + 可解释推理。\n\n## 方法详解\n### 整体思路\n任务导向（task-oriented）而非操作导向（operation-oriented）：用户只表达高层地理需求，系统负责翻译为经过验证的空间操作序列。**核心架构原则**：LLM 只做意图理解、规划、协调；精确的几何/栅格计算交给成熟 GIS 库（QGIS/PyQGIS、GeoPandas、GDAL/OGR、Rasterio、PostGIS、NetworkX/OSMnx）。这一\"解耦\"是抑制 computational hallucination 的关键设计。\n\n### 九大模块（3.1 节）\n1. 自然语言地理接口（含歧义澄清：研究区、距离单位、输出格式、要素类定义）\n2. 地理意图与实体抽取\n3. GIS 知识与检索（RAG）\n4. 可训练 GIS 工具智能模块\n5. Agentic 工作流规划器\n6. 动态 GIS 工具注册表\n7. GIS 执行引擎（沙箱）\n8. 空间验证与反馈模块\n9. 可视化与解释模块\n\n### 关键形式化（用文字说明作用）\n- **意图→结构化任务**：`S = f_θ(Q)`，且 `S = {E, R, O, C, D, G}`，即实体、拓扑/度量关系、分析操作、空间与属性约束、候选数据集、期望输出。作用：把模糊自然语言固化为可校验的结构化规格，是后续工具匹配与验证的\"契约\"。\n- **知识检索**：`K_Q = Retrieve(Q, K)`，从 GIS 文档库（QGIS Processing/PyQGIS、GeoPandas、GDAL、Rasterio、PostGIS、CRS 参考）取上下文。\n- **多目标训练损失**：`L_total = λ₁L_instruction + λ₂L_tool + λ₃L_parameter + λ₄L_workflow + λ₅L_validation`。作用：把\"选对工具\"\"填对参数\"\"排对流程\"\"输出可验证\"拆成独立监督信号——这是全文对 GeoSQL/代码生成最有借鉴价值的设计点。\n- **工作流即 DAG**：`W = (V, E)`，节点为操作、边为依赖；上游依赖满足才可执行。作用：显式建模多步依赖，使错误可定位到具体节点并局部重规划。\n- **工具选择即排序优化**：`T* = arg max_i Score(S, T_i)`，Score 综合语义相似度、参数兼容性、输入数据兼容性、上下文相关性；且**排序第一仍须通过 schema 与数据校验**才可执行。\n- **工具规格**：`T_i = {N_i, D_i, I_i, P_i, O_i, R_i}`（名称、描述、输入类型、参数、输出类型、CRS 要求/平台/依赖/限制）。\n- **验证函数**：`V = g(O_s, O_e, C_s)`，比较期望输出规格、实际输出、空间约束；失败则回传结构化诊断。\n- **闭环重规划**：`W(t+1) = h(W(t), F(t))`，F(t) 为第 t 步执行/验证反馈。\n- **Agent 策略**：`A_t = π(Q, S_t, K_t)`，观测 `O_{t+1} = Execute(A_t)`，状态更新 `S_{t+1} = U(S_t, A_t, O_{t+1})`。\n- **LoRA 适配**：`W' = W_0 + BA`，冻结预训练权重，仅训练低秩矩阵，做参数高效领域适配。\n\n### 算法 1（端到端流程）\n查询理解与知识 grounding（步 1–4）→ 任务分解与 DAG 规划（步 5–6）→ 逐子任务：找候选工具、排序、选 top、参数 grounding、检查输入数据与 CRS 兼容性，然后进入**有界重试循环**（执行→收集 telemetry→验证输出→失败则分析错误、改工具/参数、重规划，`attempts < MAX_RETRIES`）→ 已验证中间结果存入 workflow memory（步 7）→ 合成统一结果、出图/报告/统计、生成自然语言解释（步 8–12）。\n\n### 训练数据设计（3.6 节）\n- **指令样本**：如\"为选定区所有医院建 500 m 缓冲\"，期望输出结构化 JSON（tool/input_layer/distance/distance_unit/dissolve/output）。\n- **工作流样本**：加载图层→校验 CRS→必要时重投影→生成缓冲→空间相交→计算覆盖住宅面积→出图与报告。\n- 训练策略组合：GIS 指令微调、工具 schema 学习、工作流级监督、参数 grounding 样例、执行错误样例、空间验证样例。\n\n## 数据集与实验\n**本文没有任何实验、没有实现、没有结果数字。** 第 4、6 节全部是\"拟议\"的研究设计与评测方案，作者在 Figure 1 图注中明确写道\"该图表示拟议的逻辑工作流，而非实验实现的系统\"，第 7 节也承认\"仅组合已有组件不构成新颖贡献，除非有实证增益\"。\n\n**拟议的数据集分类（Table 3）**：GIS-Instruction（指令-响应对）、GIS-Parameter（结构化 JSON schema）、GIS-Workflow（有向工作流图）、GIS-Execution（运行时 telemetry 日志）、GIS-Validation（期望 vs 实际空间输出）、GIS-Agent-Evaluation（完整任务执行轨迹）。以 GeoTool/GeoSolution/GeoTask 资源为基础，另自建 agentic 执行、参数 grounding、空间验证任务；按任务与工作流模板级别划分 train/val/test 以防泄漏。\n\n**拟议的对比基线（5 档递进）**：① 通用 LLM 无 GIS 微调；② GIS 指令微调但无 agentic 编排；③ LLM + GIS 工具集成；④ 再加执行反馈；⑤ 完整 GeoTool-GPT++。\n\n**拟议的候选基座**：GPT（闭源基线）、LLaMA（开源适配）、Gemma（轻量）、Qwen（工具调用与结构化 JSON 保真度）、DeepSeek（复杂推理与多步工作流）。\n\n**拟议的任务分层（Table 5）**：Basic（单工具操作、空间查询）→ Intermediate（多工具工作流、空间聚合）→ Advanced（适宜性建模、网络分析、栅格-矢量集成、多准则决策）。\n\n**拟议的指标**：\n- Tool Selection Accuracy `TSA = N_correct/N_total`\n- Parameter Accuracy `PA = P_correct/P_total`（区分精确匹配、数值容差、语义等价）\n- Workflow Execution Success Rate `WESR = N_successful/N_executed`\n- Spatial Output Correctness：`IoU = |G_p ∩ G_r| / |G_p ∪ G_r|`，辅以距离误差、面积偏差、要素匹配、栅格一致性、属性精度\n- Reasoning/Workflow Consistency（DAG 是否满足依赖与约束）\n- Computational Efficiency（平均延迟、token 开销、内存）\n- Error Recovery Rate `ERR = N_recovered/N_initial_failures`\n\n**拟议的消融（Table 7）**：Variant A 去指令微调、B 去 RAG、C 去 agentic 规划器、D 去动态工具发现、E 去执行反馈、F 去空间/拓扑验证。\n\n**拟议的统计**：均值、标准差、置信区间、配对参数检验或 Wilcoxon 符号秩检验；并强调\"代码生成正确\"\"软件执行成功\"\"空间计算有效\"\"满足地理需求\"是四种不同结果，须分开报告——这一点值得肯定。\n\n**外部资源（Table 6）**：GeoTool/GeoSolution/GeoTask、BB-GeoGPT、GeoAnalystBench、GeoAgentBench、OSM、Natural Earth、USGS EarthExplorer、Copernicus Data Space、GADM。\n\n## 创新点与贡献\n作者自述 8 条（第 7 节），可归纳为：\n1. **可训练的地理工具智能**：让 LLM 学习工具规格、输入要求、参数、依赖、执行前置条件。\n2. **Agentic 工作流规划**：把复杂地理请求分解为依赖感知的可执行 DAG。\n3. **动态工具发现**：通过结构化可扩展注册表灵活接入异构 GIS 库。\n4. **执行感知推理**：把运行时 telemetry 与错误诊断纳入重规划。\n5. **空间输出验证**：自动校验几何有效性、拓扑、CRS 对齐、约束满足。\n6. **模型无关**：标准化工具接口支持多 LLM 家族。\n7. **可解释性**：可追溯的工作流、工具选择、参数、中间图层与自然语言解释。\n8. **统一架构**：把上述要素综合为一个框架。\n\n**审稿人视角**：真正有信息量的\"设计主张\"只有两条——(a) 语言推理与确定性计算解耦；(b) 把\"验证\"作为一等公民（训练损失里含 L_validation、流程里有独立验证模块与有界重试）。其余多为已有组件的重新包装。\n\n## 局限性与可疑之处\n### 作者承认的局限（第 9 节）\n- **数据质量**：要素缺失、位置误差、属性不全、schema 不一致会直接传播到分析结果。\n- **CRS 管理**：距离/面积/拓扑计算依赖合适的局部或投影坐标系，错误选择或静默重投影不匹配会扭曲度量。\n- **多步误差传播**：DAG 早期预处理阶段的细微参数或几何错误会级联放大，使下游叠加/适宜性结果失效。\n- **计算可扩展性**：高分辨率栅格、密集路网、大矢量数据在迭代 agentic 循环下造成内存与时间瓶颈。\n- **自然语言幻觉与歧义**：\"near\"\"accessible\"\"urban core\"等欠定义空间词需结构化澄清协议与显式操作定义。\n- **安全与沙箱风险**：自主执行生成脚本带来文件系统与资源耗尽风险，需严格容器化与权限控制。\n\n### 审稿人视角的问题（更严重）\n1. **零实证**：全文无实现、无数据、无结果。所有\"贡献\"均为拟议，第 7 节自己也承认组合本身不构成贡献。以研究论文标准，这更接近 grant proposal / 立场文章，而非可评审的实证工作。\n2. **发表渠道可疑**：标注为 *International Journal of Computer Techniques* (IJCT)，同时 DOI 指向 Zenodo，日期为 2026-12-11（未来日期）。IJCT 属低门槛期刊，Zenodo 为预印本/存档库，二者混标提示该文可能未经严格同行评审。引用其结论需谨慎。\n3. **\"++\"命名与增量性**：GeoTool-GPT++ 相对 GeoTool-GPT 的增量主要是加了 agentic 编排与验证闭环，但文中未给出任何与 GeoTool-GPT 的机制级差异分析（如原框架缺什么、为何必须加这些模块）。\n4. **形式化流于表面**：`S = f_θ(Q)`、`T* = arg max Score`、`W(t+1) = h(W(t), F(t))` 等公式只是记号，Score 的具体构成、h 的重规划策略、验证函数 g 的判定阈值均未定义，无法据以实现或复现。\n5. **多目标损失的可训练性存疑**：L_tool、L_parameter、L_workflow、L_validation 如何在同一次 SFT 中联合优化、λ 如何选、各子损失标签如何自动构造，均未交代；实际更可能退化为单一序列 SFT。\n6. **验证模块的\"标准答案\"问题**：`V = g(O_s, O_e, C_s)` 需要期望输出规格 O_s，但真实用户查询通常没有参考输出；如何在没有 ground truth 时做空间验证（只能做几何有效性/CRS 一致性等弱校验）是核心难点，文中回避了。\n7. **ERR 指标定义偏乐观**：`N_recovered/N_initial_failures` 未说明\"recovered\"的判定标准，且未与\"重试次数上限\"耦合分析，易被 MAX_RETRIES 调参美化。\n8. **与 GeoSQL 几乎无交集**：全文未涉及空间 SQL / PostGIS 查询生成，工具注册表虽列 PostGIS 但仅作为\"空间 SQL 查询\"一行带过，对读者的 GeoSQL 方向直接价值有限。\n\n## 对我的研究的启发\n尽管实证薄弱，其**架构分层与评测设计**对 GeoSQL 与地学代码生成仍有可迁移价值。以下 4 条具体可执行：\n\n1. **把\"验证\"做成 GeoSQL 的一等训练信号（借鉴 L_validation）**。当前 NL2GeoSQL 工作多只监督\"SQL 文本正确\"，可仿照其多目标损失思路，构造 `L = L_sql_syntax + L_schema_link + L_spatial_func + L_exec_result`，其中 `L_exec_result` 用\"在 PostGIS 上执行后结果集与参考结果集的一致性\"（如结果几何的 IoU、属性表的行级匹配）作为奖励/监督。具体做法：对每个 NL-SQL 对，预先在 PostGIS 上跑出参考结果集，训练时对模型生成的 SQL 也执行并比对，把\"执行结果等价\"而非\"字符串匹配\"作为主指标——这直接对应其\"代码生成正确 ≠ 执行成功 ≠ 空间计算有效\"的四分法。\n\n2. **把工具注册表改造成\"空间函数注册表\"，用于 schema linking 与参数 grounding**。其 `T_i = {N_i, D_i, I_i, P_i, O_i, R_i}` 可平移为 PostGIS 函数规格：函数名、语义描述、输入几何类型、必选/可选参数（如 `ST_Buffer(geom, radius, num_seg_quarter_circle)`）、返回类型、SRID 要求、依赖（如 `ST_Transform` 前置）。用途有二：(a) 作为 RAG 检索库，在生成前检索候选函数，缓解 LLM 编造不存在函数或错配参数；(b) 作为**参数合法性校验器**，在 SQL 生成后静态检查参数个数/类型/SRID 一致性，失败则触发重写——这正是其\"排序第一仍须通过 schema 校验\"的思路在 GeoSQL 上的落地。\n\n3. **借鉴 DAG 工作流 + 有界重试，构造\"多步空间分析 → 多语句 SQL 序列\"的 benchmark**。其 Table 5 的分层（单工具→多工具→适宜性/网络/栅格-矢量集成）可直接映射为 GeoSQL 任务难度分级：Basic = 单条 `ST_Within` 查询；Intermediate = 多 CTE 的 buffer+intersect+aggregate；Advanced = 含 `ST_Distance` 阈值、`ST_Intersects` 拓扑、窗口/聚合的多约束选址查询。评测时记录\"首次执行失败→修正后成功\"的轨迹，计算 ERR 类指标，这比只看 pass@1 更能区分模型的自我纠错能力，也契合读者关注的\"错误修复与自我纠错\"。\n\n4. **用其\"解耦\"原则设计地学代码生成的评测口径**。把评测拆成四层独立报告：(i) 代码语法/API 正确（能否 import、函数是否存在）；(ii) 执行成功（无运行时异常）；(iii) 空间输出有效（几何有效、CRS 一致、IoU 达标）；(iv) 满足地理约束（如\"5 km 内\"的度量在正确投影下成立）。这四层在现有 GeoAnalystBench 类工作中常被混为一谈，分层报告能更精准定位模型短板（例如模型可能\"能跑通但 CRS 选错导致距离全错\"），也便于做消融归因。\n\n**一条反向提醒**：该文的\"验证需要参考输出 O_s\"这一隐含假设，在 GeoSQL 场景同样成立——真实用户查询无标准答案。因此更务实的方向是**弱验证**（几何有效性、SRID 一致性、执行不报错、结果非空、拓扑谓词自洽）+ **LLM-as-judge 语义验证**的组合，而非追求其文中理想化的 `g(O_s, O_e, C_s)`。\n\n## 值得关注的相关工作\n文中引用但未给完整出处，按可追溯性列出，建议自行检索确认：\n- **GeoTool-GPT**：可训练 GIS 工具使用能力，是本文直接前身，最值得对比阅读（其训练数据构造与工具调用格式）。\n- **GeoGPT**：LLM 地理空间推理与 GIS 工具使用的早期代表工作。\n- **BB-GeoGPT**：GIS 领域语言模型适配与地理空间问答 benchmark 资源。\n- **ChatGeoAI**：PyQGIS 环境下的自然语言驱动地理空间分析，工程实现参考价值高。\n- **GeoAnalystBench / GeoAgentBench**：端到端 GIS 工作流与代码生成评测、动态多步 GIS 执行评测——与读者的地学代码生成 benchmark 兴趣高度重合，建议优先追读其任务设计与指标定义。\n\n（注：以上除 GeoTool-GPT、GeoGPT、BB-GeoGPT、ChatGeoAI 外，GeoAnalystBench、GeoAgentBench 在文中仅以表格形式出现，未给引用编号，追读前需先确认其真实出处与可用性。）",
+   "fulltext_used": true
+  },
+  {
+   "id": "doi:10.31223/x5r82r",
+   "title": "GeoAI for Africa: A Systematic Survey of Data Gaps, Methods, and the Path Toward Inclusive Geospatial Intelligence",
+   "abstract": "Geospatial Artificial Intelligence (GeoAI) combines Earth observation, machine learning and scalable computing to analyze spatial data at scale, but its development in Africa is constrained by data scarcity, geographic bias and uneven access to infrastructure. Following PRISMA 2020 guidelines, we systematically reviewed 138 publications on GeoAI in Africa appearing between 2016 and May 2026, across agriculture, urban development, climate and environment, disaster response and public health. Agriculture (31.2%) and urban development (27.5%) dominate, reflecting food security and rapid urban growth as regional priorities. Random Forest was the most frequently used model, appearing in 79 of the 138 studies, while deep learning has grown steadily and geospatial foundation models remain rare. Freely accessible Sentinel-2 imagery is the primary mapping backbone, used in 46.0% of the studies using satellite data. Across the corpus, 126 of the 138 studies (91.3%) use supervised learning alone, and only 11 use unsupervised, self-supervised, semi-supervised or foundation-model methods, with no rise in recent years. We argue that what now limits African GeoAI is infrastructure: reference data, benchmarks and evaluation practices rather than model architecture. We identify open geospatial data ecosystems, Africa-centered benchmarks and locally governed data infrastructure as the priorities most likely to address this constraint.",
+   "authors": [
+    "Ian A. Ocholla",
+    "Aisha Alaagib",
+    "Gilles Hacheme",
+    "Yawogan Gbodjo",
+    "Girmaw Tadesse",
+    "Jonathan Shock"
+   ],
+   "url": "https://doi.org/10.31223/x5r82r",
+   "pdf_url": "https://eartharxiv.org/repository/object/16563/download/28611/",
+   "doi": "10.31223/x5r82r",
+   "venue": "EarthArXiv (California Digital Library)",
+   "source": "openalex",
+   "published": "2026-12-11",
+   "keyword_hits": 18,
+   "score": 4.0,
+   "relevant": false,
+   "reason": "属GeoAI综述但聚焦遥感监督学习，几乎不涉及LLM代码生成或空间SQL；仅benchmark与评测缺口讨论略有参考价值。",
+   "tags": [
+    "LLM4GIS",
+    "Benchmark/评测"
+   ],
+   "tldr": "系统综述非洲GeoAI的数据缺口、方法与评测实践，呼吁本地化基准。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "doi:10.1002/aisy.70682",
+   "title": "Hyperspectral Foundation Models for Agricultural Applications: Paradigms, Challenges, and Future Directions",
+   "abstract": "Foundation models (FMs), such as large language models (LLMs), vision language models (VLMs), vision foundation models (VFMs), and multimodal LLMs (MLLMs), have emerged as an innovative development in agricultural intelligence, providing cross‐modal understanding, few‐shot learning, and general‐purpose reasoning for a variety of farming tasks. However, most large‐scale FMs are RGB‐centric and ill‐suited to the high channel dimensionality and continuous spectral signatures of hyperspectral data, which restricts their capacity to capture the subtle biochemical and physiological information that supports crop quality, stress, and trait evaluation. Hyperspectral‐native and hyperspectral‐adapted FMs have demonstrated potential for gathering fine‐grained spectral data and integrating it with agronomic knowledge and language‐based reasoning to aid agricultural decision‐making. Following PRISMA 2020, this review synthesizes the literature by creating a taxonomy of language‐only, vision language, vision foundation, and multimodal architectures, as well as their spectral‐processing methodologies and abilities to handle hyperspectral data. It also critically assesses their reported performance across agricultural applications. Furthermore, this review identifies key limitations, including data heterogeneity, a lack of paired spectro‐linguistic datasets, high processing costs, restricted cross‐sensor and cross‐region transferability, and limited explainability. Overall, this study envisions sensor‐agnostic, explainable, and spectrally grounded multimodal models that bridge hyperspectral perception and language‐based reasoning for smart and sustainable agriculture.",
+   "authors": [
+    "Md. Abu Johab",
+    "Sabab Asfaq",
+    "Md. Zohurul Islam",
+    "Md Niaz Imtiaz",
+    "Most. Mira Khatun",
+    "Md Rayhanul Masud",
+    "Ocean Monjur",
+    "Md Wadud Ahmed",
+    "Md. Toukir Ahmed"
+   ],
+   "url": "https://doi.org/10.1002/aisy.70682",
+   "pdf_url": "https://onlinelibrary.wiley.com/doi/pdfdirect/10.1002/aisy.70682",
+   "doi": "10.1002/aisy.70682",
+   "venue": "Advanced Intelligent Systems",
+   "source": "openalex",
+   "published": "2026-12-11",
+   "keyword_hits": 4,
+   "score": 3.0,
+   "relevant": false,
+   "reason": "涉及多模态LLM但聚焦高光谱遥感感知，非地学代码生成或地图理解，仅多模态+语言推理框架略有边缘参考。",
+   "tags": [
+    "多模态/地图"
+   ],
+   "tldr": "综述高光谱基础模型在农业中的范式、挑战与多模态语言推理方向。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "doi:10.1016/j.jtrangeo.2026.104925",
+   "title": "From indices to practices: The role of GIScience in operationalising walkability for sustainable mobility",
+   "abstract": "Walkability is a charged spatial discourse with profound societal impacts. Within this debate, professionals in Geographic Information Science (GIScience) have produced a multiplicity of tools and indices, which often share common factors and methodologies. Whether developing public-facing applications or advising transport geographers and urban planners, GIScience practitioners often rely on implicit assumptions when modelling inclusive and future-proof urban spaces. Synthesising the discussions of a workshop at a European GIScience conference with the broader literature, this agenda-setting paper argues that GIScience does not merely apply walkability frameworks; it actively shapes what is considered measurable, valid, and actionable. To this end, we establish four core analytical dimensions through which to examine the evolution of GIScience work in the walkability context. We then identify the persistent methodological challenges that current GIS-based approaches have yet to resolve, spanning data availability and fidelity, operationalisation, subjective and objective measurement integration, empirical validation and transferability, and communication and societal impact. In response, we outline three critical opportunities to guide the next generation of actionable walkability research: high-fidelity data extraction and a shared Walkability Fidelity Schema, human-centred modelling, and citizen science for societal adoption.",
+   "authors": [
+    "Emily Charlotte Wilke",
+    "Gabriele Filomena",
+    "Ayda Grišiūtė",
+    "Chenyu Zuo"
+   ],
+   "url": "https://doi.org/10.1016/j.jtrangeo.2026.104925",
+   "pdf_url": "https://www.sciencedirect.com/science/article/pii/S0966692326003790/pdf",
+   "doi": "10.1016/j.jtrangeo.2026.104925",
+   "venue": "Journal of Transport Geography",
+   "source": "openalex",
+   "published": "2026-12-12",
+   "keyword_hits": 11,
+   "score": 1.0,
+   "relevant": false,
+   "reason": "纯传统GIS城市交通议题，不涉及LLM、代码生成或空间SQL，与研究方向无关。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "讨论GIScience在可步行性指标与实践中的作用及方法论挑战。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "doi:10.18860/cauchy.v12i1.46422",
+   "title": "Exploring Spatial Heterogeneity in Dengue Morbidity Using Geographically Weighted Regression and Random Forest in East Java",
+   "abstract": "Dengue morbidity varies across administrative boundaries due to localized environmental, demographic, socioeconomic, and healthcare factors. However, spatial dengue studies in Indonesia rarely combine formal spatial diagnostics with out-of-sample validation, leaving the generalization behavior of non-parametric spatial machine learning under small macro-sample constraints (n = 38) insufficiently benchmarked. This study investigates spatial heterogeneity in dengue morbidity across 38 regencies and municipalities in East Java Province (2025) by comparing Ordinary Least Squares (OLS), Geographically Weighted Regression (GWR), and Geographically Weighted Random Forest (GWRF). Significant positive spatial autocorrelation in OLS residuals (Moran’s I = 0.1877, one-sided p = 0.0167) motivated local modeling. Although global Leung tests (F1 = 0.9693, p = 0.4682; F2 = 1.1212, p = 0.3780) did not reject overall parameter constancy, GWR (b = 96.11 km) lowered in-sample error (RMSEfit = 33.894 vs. 38.548 for OLS) and reduced residual spatial autocorrelation such that it was no longer statistically significant at the 5% level (I = 0.1336, one-sided p = 0.0975). Under strict Spatial Leave-One-Out Cross-Validation (LOOCV) with nested tuning, OLS (RMSECV = 45.639) and GWR (RMSECV = 46.144) demonstrated comparable generalization, whereas GWRF exhibited a pronounced generalization gap (RMSEfit = 6.851; aggregated local RMSEOOB = 47.180; RMSECV = 50.402). Exploratory GWR estimates revealed sign inversions for water, sanitation, and poverty, while the number of hospitals showed negative local associations across all units, reaching local significance in 24 districts (17 after Benjamini–Hochberg adjustment). Combining spatial diagnostics, local inference, and nested cross-validation establishes a rigorous benchmark for small-sample spatial epidemiology.",
+   "authors": [
+    "Talitha Diah Sayekti",
+    "Danang Ariyanto"
+   ],
+   "url": "https://doi.org/10.18860/cauchy.v12i1.46422",
+   "pdf_url": "",
+   "doi": "10.18860/cauchy.v12i1.46422",
+   "venue": "CAUCHY Jurnal Matematika Murni dan Aplikasi",
+   "source": "openalex",
+   "published": "2027-05-30",
+   "keyword_hits": 6,
+   "score": 1.0,
+   "relevant": false,
+   "reason": "传统空间统计与机器学习应用，无LLM参与，对GeoSQL与地学代码生成无借鉴价值。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "用GWR与地理加权随机森林分析东爪哇登革热发病率的空间异质性。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "doi:10.3390/plants15243943",
+   "title": "Planning Field Scouting for Maize Common Rust with UAV-Derived Pseudo-Label Maps: A Geometry-Weighted Hybrid D-Optimal Design",
+   "abstract": "Field scouting for maize common rust requires selecting informative verification sites under limited survey budgets. We propose a geometry-weighted hybrid D-optimal design that integrates Gaussian-process covariance information with prespecified spatial priorities. The normalized, monotone, and submodular objective provides a (1 − 1/e) greedy approximation guarantee for selecting additional sites after a fixed pilot set. We evaluated the method on 533 grid cells from a single-date UAV-derived proxy field. At k=40 under the bottom-right-pivot configuration, Hybrid reduced median held-out weighted root-mean-square error (wRMSE) by 8.8% compared with A-optimal and by 5.1% compared with the matched candidate-domain weighted A-optimal criterion. For held-out top-decile proxy-hotspot recall, A-optimal achieved 0.4545 under both pivot configurations, compared with 0.4091 for Hybrid under the bottom-right-pivot configuration and 0.3636 under the top-left-pivot configuration. For full-field top-decile proxy-hotspot recall under the bottom-right-pivot configuration, Hybrid achieved 0.4352, compared with 0.3796 for random sampling. Synthetic-field experiments showed that the relative rankings of sampling designs varied with the domain used to evaluate the A-optimal criteria. These findings identify Hybrid as a reconstruction-oriented option when prespecified spatial priorities align with proxy-field structure.",
+   "authors": [
+    "Wenshan Wang",
+    "Qingan Da",
+    "Lei Kong",
+    "Rongrong Gu",
+    "Hao Yang",
+    "Zixuan Shi"
+   ],
+   "url": "https://doi.org/10.3390/plants15243943",
+   "pdf_url": "https://www.mdpi.com/2223-7747/15/24/3943/pdf",
+   "doi": "10.3390/plants15243943",
+   "venue": "Plants",
+   "source": "openalex",
+   "published": "2026-12-11",
+   "keyword_hits": 2,
+   "score": 0.5,
+   "relevant": false,
+   "reason": "纯空间采样优化与遥感应用，不涉及LLM，与研究方向无关。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "提出几何加权混合D最优设计用于无人机玉米锈病田间巡查选点。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "doi:10.1039/d6dd00472e",
+   "title": "Assay-based machine learning: rethinking evaluation in drug discovery",
+   "abstract": "The success of machine learning (ML) in drug discovery relies on evaluation strategies that reflect experimental practice.",
+   "authors": [
+    "Michael Backenköhler",
+    "Joschka Groß",
+    "Andrea Volkamer"
+   ],
+   "url": "https://doi.org/10.1039/d6dd00472e",
+   "pdf_url": "https://pubs.rsc.org/dd/article-pdf/doi/10.1039/D6DD00472E/15052126/d6dd00472e.pdf",
+   "doi": "10.1039/d6dd00472e",
+   "venue": "Digital Discovery",
+   "source": "openalex",
+   "published": "2027-01-01",
+   "keyword_hits": 0,
+   "score": 0.5,
+   "relevant": false,
+   "reason": "药物发现领域ML评估，与地理、Text-to-SQL、代码生成均无关。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "讨论药物发现中基于实验的机器学习评估策略。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "doi:10.33774/coe-2026-9fs15",
+   "title": "The Role of Data Visualization in Enhancing Business Decision-Making: An Empirical and Systematic Analysis of Business Intelligence Adoption, Cognitive Ergonomics, and Enterprise Performance",
+   "abstract": "The Role of Data Visualization in Enhancing Business Decision-Making: An Empirical and Systematic Analysis of Business Intelligence Adoption, Cognitive Ergonomics, and Enterprise Performance",
+   "authors": [
+    "RAJ NANDAN"
+   ],
+   "url": "https://doi.org/10.33774/coe-2026-9fs15",
+   "pdf_url": "https://www.cambridge.org/engage/api-gateway/coe/assets/orp/resource/item/6b15b41f7bdf41ec1ee6946d/original/the-role-of-data-visualization-in-enhancing-business-decision-making-an-empirical-and-systematic-analysis-of-business-intelligence-adoption-cognitive-ergonomics-and-enterprise-performance.pdf",
+   "doi": "10.33774/coe-2026-9fs15",
+   "venue": "",
+   "source": "openalex",
+   "published": "2026-12-12",
+   "keyword_hits": 0,
+   "score": 0.5,
+   "relevant": false,
+   "reason": "商业智能与可视化议题，与LLM4GIS及空间SQL完全无关。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "实证分析数据可视化对商业决策与企业绩效的作用。",
+   "deep_read": null,
+   "fulltext_used": false
+  }
+ ],
+ "generated_at": "2026-12-13T22:41:00+08:00"
+}
