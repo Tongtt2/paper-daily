@@ -1,0 +1,224 @@
+{
+ "date": "2026-12-14",
+ "papers": [
+  {
+   "id": "arxiv:2612.18693",
+   "title": "LiveSpace: Online Spatial Memory and Real-Time Reasoning for Streaming Spatial Intelligence",
+   "abstract": "Wearable assistants and embodied robots must answer spatial questions from continuous video streams, including questions about objects and places no longer in view. Processing the entire observation history for each query is impractical, while uniform frame sampling may miss relevant observations. Moreover, retrieving visual evidence alone may not provide the persistent spatial information needed to reason across time and changing viewpoints. We present LiveSpace, a training-free framework that combines online spatial memory construction with query-aware reasoning. As video arrives, LiveSpace uses monocular geometry and object detection to incrementally build a spatial memory of persistent 3D object instances, their spatial histories, and camera trajectories, alongside a temporal index of scene observations. At query time, a plan-retrieve-answer procedure identifies the evidence required by each question, retrieves relevant temporal windows and spatial memory readouts, and assembles them into a compact context for a frozen MLLM under a bounded answering-input budget. Experiments on UCS-Bench and OVO-S-Bench show that LiveSpace improves accuracy over uniform frame sampling with the same frozen MLLM, while supporting online memory construction at the incoming stream rate and low-latency responses. Further analyses show that temporal evidence retrieval and persistent spatial memory provide complementary benefits for spatial reasoning.",
+   "authors": [
+    "Youngbeom Yoo",
+    "Seoung Wug Oh",
+    "Seon Joo Kim"
+   ],
+   "url": "https://arxiv.org/abs/2612.18693",
+   "pdf_url": "https://arxiv.org/pdf/2612.18693v1",
+   "doi": "",
+   "venue": "arXiv cs.CV",
+   "source": "arxiv",
+   "published": "2026-12-11",
+   "keyword_hits": 3,
+   "score": 5.0,
+   "relevant": false,
+   "reason": "涉及MLLM空间推理与记忆检索，属LLM4GIS边缘方向，与GeoSQL/代码生成无直接关联。",
+   "tags": [
+    "空间推理",
+    "多模态/地图"
+   ],
+   "tldr": "构建在线空间记忆与查询感知检索，支持流式视频中的空间问答。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.17801",
+   "title": "How Humans Search the Scientific Landscape: Exploration, Impact, and Lessons for Autonomous AI Scientists",
+   "abstract": "As AI systems progress from solving researcher-specified problems toward autonomous scientific inquiry, a fundamental challenge emerges: what should an AI scientist choose to work on? More autonomous systems must decide not only how to pursue problems, but which to pursue, what prior knowledge to build on, and how to allocate effort across established and underexplored directions. We study human science as an empirical starting point. Using large-scale publication data, we construct semantic and topological representations of the scientific knowledge landscape from text embeddings and citation networks. We examine where the community concentrates or expands its effort, how researchers navigate this landscape over their careers, and how work in different regions is received and influences future science. We find a systematic tension between conventional attention and disruptive influence. Research entering less-developed semantic regions tends to receive fewer citations while exhibiting slightly greater disruption. Likewise, work drawing on less-connected parts of prior knowledge receives less citation attention but greater disruption. The work receiving the most recognition is thus not necessarily that which most alters subsequent research. For autonomous AI scientists, short-term signals of value may favor established directions, risking convergence on well-developed areas rather than sustaining the exploration that has characterized human scientific progress. Together, we characterize how human science allocates attention, explores knowledge, and reshapes the landscape inherited by future researchers. We argue that these patterns provide an empirical foundation for increasingly open-ended AI scientists deciding what to investigate and what scientific context to draw upon, while establishing a framework for comparing human, hybrid human-AI, and autonomous AI scientific search.",
+   "authors": [
+    "Qinwen Ge",
+    "Tina Memarnishvili",
+    "Tyler Derr"
+   ],
+   "url": "https://arxiv.org/abs/2612.17801",
+   "pdf_url": "https://arxiv.org/pdf/2612.17801v1",
+   "doi": "",
+   "venue": "arXiv cs.AI",
+   "source": "arxiv",
+   "published": "2026-12-11",
+   "keyword_hits": 5,
+   "score": 4.0,
+   "relevant": false,
+   "reason": "属AI Scientist方向但无地学/空间分析具体任务，仅泛泛相关，借鉴价值有限。",
+   "tags": [
+    "AutoResearch/科研智能体"
+   ],
+   "tldr": "分析人类科研探索与影响力模式，为自主AI科学家选题提供经验基础。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.18101",
+   "title": "CEMA: Cross-Entity Multimodal Alignment for Local-Life Note Retrieval at AMAP",
+   "abstract": "On mobility and local-service platforms such as AMAP, user-generated photo-and-text notes, physical points of interest, or POIs, and in-store products reflect coupled facets of the same local-life intent. Yet existing retrieval routes separate multimodal content matching from geographic and collaborative signals, leaving these entities disconnected and failing to capture shared experiences across distinct venues or bridge note-to-note and POI-to-note queries. We present CEMA, short for Cross-Entity Multimodal Alignment, a two-stage framework that unifies notes, POIs, and auxiliary product semantics in a shared embedding space. Stage 1 adapts a vision-language backbone through six generative tasks linking note content, venue attributes, spatial cues, and product semantics. Stage 2 trains an independent shared encoder via weighted contrastive alignment over session note clicks, product clicks, and POI navigation paired with structured geographic and category negatives. Daily incremental offline encoding and precomputed neighbor lists enable millisecond identifier-based online retrieval over tens of millions of notes and POIs. Offline experiments across multiple model scales show that CEMA consistently outperforms lexical and pretrained multimodal baselines on both retrieval directions. In an AMAP production A/B test, CEMA delivers statistically significant lifts of 2.94% in card PV_CTR, 2.25% in card UV_CTR, and 2.51% in card clicks per user while improving feed novelty, and has served full production traffic across AMAP homepage discovery feeds for the past three months.",
+   "authors": [
+    "Yi Zou",
+    "Siyuan Wang",
+    "Zhuang Yan",
+    "Pengjie Wang"
+   ],
+   "url": "https://arxiv.org/abs/2612.18101",
+   "pdf_url": "https://arxiv.org/pdf/2612.18101v1",
+   "doi": "",
+   "venue": "arXiv cs.IR",
+   "source": "arxiv",
+   "published": "2026-12-11",
+   "keyword_hits": 7,
+   "score": 2.0,
+   "relevant": false,
+   "reason": "属于多模态检索与地理POI表示，不涉及LLM代码生成或空间SQL，对GeoSQL借鉴有限。",
+   "tags": [
+    "多模态/地图",
+    "其他"
+   ],
+   "tldr": "提出跨实体多模态对齐框架，统一笔记、POI与商品语义用于高德本地生活检索。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.18500",
+   "title": "EO-DINO: Self-Distillation with No Labels for Earth Observation",
+   "abstract": "We introduce EO-DINO, an Earth observation foundation model that extends DINO-style self-distillation to optical and radar imagery through sensor-specific inputs and a shared encoder. The model combines a shared vision encoder with three lightweight sensor-specific input adapters. A wavelength-conditioned dynamic hypernetwork supports different optical band configurations when wavelengths are provided, such as Sentinel-2 and Landsat; dedicated RGB and convolutional SAR adapters process high-resolution RGB and dual-polarization radar imagery. Training follows a teacher-student framework using an exponential-moving-average teacher and augmented global and local views. Sketched Isotropic Gaussian Regularization (SIGReg) complements self-distillation by encouraging the learned image representations to follow an isotropic Gaussian distribution, while masked patch prediction preserves spatial information. Together, these objectives learn image-level and local representations without labels. Pretraining uses multispectral optical and dual-polarization SAR observations alongside sub-meter-resolution RGB imagery, without requiring paired acquisitions across sensors. Across 18 classification, segmentation, and change-detection tasks, EO-DINO achieves the best average rank among the evaluated models and leads on six tasks, supporting high-resolution RGB, multispectral, and radar inputs within one model.",
+   "authors": [
+    "Gajesh Ladhar",
+    "Shashank Vasisht",
+    "Bharati Khanijo",
+    "Prajwal S",
+    "Rohit Singh"
+   ],
+   "url": "https://arxiv.org/abs/2612.18500",
+   "pdf_url": "https://arxiv.org/pdf/2612.18500v1",
+   "doi": "",
+   "venue": "arXiv cs.CV",
+   "source": "arxiv",
+   "published": "2026-12-11",
+   "keyword_hits": 3,
+   "score": 1.0,
+   "relevant": false,
+   "reason": "纯遥感自监督表征学习，不涉及LLM，属明确不感兴趣类别。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "提出面向光学与雷达遥感的自蒸馏地球观测基础模型。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.17814",
+   "title": "Artificial Intelligence and Machine Learning in Emergency Evacuation Systems: State-of-Art, Challenges and Opportunities",
+   "abstract": "Emergency evacuations are increasingly difficult to manage due to dynamic hazards, dense urban transportation networks, and complex human behavior, which limit the effectiveness of traditional static evacuation plans. Rapid changes in road conditions, congestion, and population movement require evacuation strategies that can adapt in real time. This review examines recent research on artificial intelligence and machine learning for emergency evacuation and transportation management, with a focus on data-driven approaches that support dynamic routing, congestion mitigation, and operational decision support.The paper synthesizes work across building, urban, and regional evacuation contexts, highlighting how intelligent systems combine transportation networks, sensor data, and human mobility information to improve evacuation efficiency and safety. The review also discusses key challenges that affect real-world deployment, including limited operational validation, data availability and privacy concerns, interoperability across transportation and emergency systems, and issues related to human trust and compliance. By consolidating current knowledge and identifying critical gaps, this work provides practical insights for advancing intelligent transportation systems that support safer, more responsive, and more reliable evacuation planning and operations.",
+   "authors": [
+    "Fahmina Binte Ibrahim",
+    "Tanzim Hayat",
+    "Sadia Islam Ritu"
+   ],
+   "url": "https://arxiv.org/abs/2612.17814",
+   "pdf_url": "https://arxiv.org/pdf/2612.17814v1",
+   "doi": "",
+   "venue": "arXiv cs.AI",
+   "source": "arxiv",
+   "published": "2026-12-11",
+   "keyword_hits": 2,
+   "score": 1.0,
+   "relevant": false,
+   "reason": "传统AI交通疏散综述，无LLM代码生成或空间SQL内容，不相关。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "综述AI/ML在应急疏散与交通管理中的应用、挑战与机遇。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.17647",
+   "title": "SIS-NODE: A Physics-Informed Graph Neural ODE for Spatiotemporal Traffic Propagation",
+   "abstract": "Understanding how traffic congestion propagates across road networks is crucial for urban traffic operation and management. This paper proposes SIS-NODE, a physics-informed graph neural ordinary differential equation (ODE) framework for spatiotemporal traffic propagation guided by SISneT. First, we adapt the networked Susceptible-Infected-Susceptible (SIS) model to traffic (SISneT), a road-segment level ordinary differential equation (ODE) system. Next, a graph neural ODE learns the macroscopic density dynamics from observed trajectories under the guidance of SISneT through physics-informed losses from link-level flow conservation. Experiments using real world data from a highway stretch (NGSIM US-101) and an urban street grid (pNEUMA, Athens) demonstrate that SIS-NODE outperforms physical traffic models and physics-informed neural ODE baselines across short- and long-term traffic prediction tasks.",
+   "authors": [
+    "Zhiqi Qi",
+    "Xuan Di"
+   ],
+   "url": "https://arxiv.org/abs/2612.17647",
+   "pdf_url": "https://arxiv.org/pdf/2612.17647v1",
+   "doi": "",
+   "venue": "arXiv cs.LG",
+   "source": "arxiv",
+   "published": "2026-12-10",
+   "keyword_hits": 2,
+   "score": 1.0,
+   "relevant": false,
+   "reason": "纯交通时空预测方法，不涉及LLM，与研究方向无关。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "提出物理信息图神经ODE框架建模路网交通拥堵传播。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "doi:10.3389/frwa.2026.1980785",
+   "title": "Threshold effects of soil organic carbon on nitrogen export in plain river-network basins: integrated process-based modeling and explainable machine learning",
+   "abstract": "Agricultural non-point source (NPS) pollution threatens receiving waters, yet its assessment remains challenging in flat river-network basins because of complex hydrological connectivity and heterogeneous pollution sources. This study developed an integrated framework combining process-based modeling and explainable machine learning to investigate NPS nutrient loads and their environmental drivers in the Guo River Basin, China. By incorporating mapped river-network vectors into hydrological-unit delineation, we delineated 372 sub-basins and conducted optimized Soil and Water Assessment Tool (SWAT) simulations. The simulated total nitrogen (TN) and total phosphorus (TP) loads were then analyzed using eXtreme Gradient Boosting (XGBoost) and SHapley Additive exPlanations (SHAP). During 2009–2023, May–September accounted for 51.8–85.2% of annual TN and TP loads. Medium-risk areas were larger in wet years than in dry years by 1,737 km 2 for TN and 3,424 km 2 for TP. Population, streamflow, river-network density, and landscape structure were the dominant drivers. Notably, soil organic carbon (SOC) exhibited a nonlinear threshold relationship with TN loads, with its association changing across the SOC gradient. Landscape aggregation and connectivity were generally associated with lower pollution risks, whereas landscape diversity and fragmentation were associated with greater nutrient export. These findings demonstrate the value of integrating refined hydrological delineation, process-based modeling, and explainable machine learning for identifying key drivers and nonlinear responses of NPS pollution in plain river-network basins.",
+   "authors": [
+    "Cangyu Li",
+    "Ming Cai",
+    "Chao Zhang",
+    "Xinhui Wang"
+   ],
+   "url": "https://doi.org/10.3389/frwa.2026.1980785",
+   "pdf_url": "https://www.frontiersin.org/journals/water/articles/10.3389/frwa.2026.1980785/pdf",
+   "doi": "10.3389/frwa.2026.1980785",
+   "venue": "Frontiers in Water",
+   "source": "openalex",
+   "published": "2026-12-11",
+   "keyword_hits": 1,
+   "score": 1.0,
+   "relevant": false,
+   "reason": "传统水文建模与XGBoost/SHAP分析，无LLM参与，不相关。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "结合SWAT过程模型与可解释机器学习分析流域氮磷输出驱动因素。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.18012",
+   "title": "VGTT: Feed-Forward Visual Geometry Token Transmission for 6G Immersive Communication",
+   "abstract": "Synchronizing the 3D physical world with its digital counterparts is a fundamental real-to-sim task of digital twin networks (DTNs), which support real-time and application-aware services for 6G immersive communication. To build such a digital twin, the receiver requires multiple geometric attributes that downstream 3D tasks use together. Existing methods separate the representation and transmission of these attributes: occupancy-unit paradigm sends raw 3D primitives in one specific format such as point clouds, while pixel-feature paradigm sends compressed 2D views without conveying geometry, leaving the receiver to recover it. To address these limitations, we propose Visual Geometry Token Transmission (VGTT), a new paradigm that transmits geometry-aware semantic tokens as a unified representation through cross-view spatial reasoning at the transmitter, and predicts multiple 3D attributes from these tokens at the receiver in a single feed-forward pass. Under bandwidth and channel constraints, VGTT treats geometric semantics and spatial details as two complementary levels and integrates three channel-aware components built upon neural joint source-channel coding to handle bandwidth allocation, channel protection, and feature recovery in an end-to-end manner. Experiments confirm that VGTT achieves a favorable bandwidth-latency-fidelity trade-off while maintaining channel robustness and task versatility. VGTT thus offers a scalable foundation for closed-loop DTNs in 6G immersive communication.",
+   "authors": [
+    "Hai-Long Qin",
+    "Jincheng Dai",
+    "Sixian Wang",
+    "Guo Lu",
+    "Lei Luo",
+    "Ce Zhu",
+    "Wenjun Zhang",
+    "Ping Zhang"
+   ],
+   "url": "https://arxiv.org/abs/2612.18012",
+   "pdf_url": "https://arxiv.org/pdf/2612.18012v1",
+   "doi": "",
+   "venue": "arXiv eess.SP",
+   "source": "arxiv",
+   "published": "2026-12-11",
+   "keyword_hits": 1,
+   "score": 0.0,
+   "relevant": false,
+   "reason": "通信与3D几何传输，与LLM4GIS及空间SQL完全无关。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "提出面向6G沉浸通信的前馈视觉几何令牌传输范式。",
+   "deep_read": null,
+   "fulltext_used": false
+  }
+ ],
+ "generated_at": "2026-12-14T23:56:59+08:00"
+}
