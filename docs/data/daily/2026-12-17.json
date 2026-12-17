@@ -1,0 +1,288 @@
+{
+ "date": "2026-12-17",
+ "papers": [
+  {
+   "id": "arxiv:2612.26200",
+   "title": "Level-Aware Consistent Multilevel Map Translation From Satellite Imagery",
+   "abstract": "With the rapid development of remote sensing technology, we can get high-quality remote sensing images. They contain rich cartographic information and make it possible to translate remote sensing images into maps quickly and conveniently by using the deep learning technique. However, existing methods either only focus on the generation of single-level remote sensing images to maps, or do not fully consider the challenges of the generation of multi-level remote sensing images to maps and tackle them. In this paper, we propose a novel level-aware fusion network for the remote sensing based multi-level map generation task. The proposed method aims to tackle three challenges of this task, including the large domain gap, level-dependent content differences, and main content consistency. To deal with the large domain gap, we propose to generate maps in a coarse-to-fine way. Specifically, we first employ a map element extractor to extract the main geographic element feature from remote sensing images, which is helpful to keep the main content consistency. Secondly, we take a variety of information as inputs to improve the result of a render generator. The remote sensing image, level label, and feature are fed together into a render generator to generate the preliminary map. Thirdly, we design a level classifier to further explore the different levels of the map, which can well keep the level-dependent content differences. Finally, we design a multi-level fusion generator to generate a consistent multi-level map from the multi-level preliminary map, which further ensures the main content consistency. In addition, we collect a high-quality multi-level dataset for this task. Experimental results show that the proposed method provides substantial improvements over the current state-of-the-art map generation methods in terms of both objective metric and visual quality.",
+   "authors": [
+    "Ying Fu",
+    "Zheng Fang",
+    "Linwei Chen",
+    "Tao Song",
+    "Defu Lin"
+   ],
+   "url": "https://arxiv.org/abs/2612.26200",
+   "pdf_url": "https://arxiv.org/pdf/2612.26200v1",
+   "doi": "10.1109/TGRS.2022.3220423",
+   "venue": "arXiv cs.CV",
+   "source": "arxiv",
+   "published": "2026-12-16",
+   "keyword_hits": 23,
+   "score": 3.0,
+   "relevant": false,
+   "reason": "涉及地图生成但为纯CV方法，无LLM参与；仅与多模态地图方向沾边，对GeoSQL无借鉴。",
+   "tags": [
+    "多模态/地图",
+    "其他"
+   ],
+   "tldr": "提出层级感知融合网络，将卫星影像多级翻译为地图并构建多级数据集。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.25789",
+   "title": "Reinforcement Learning for Spatial Decision Making: Methodological Gaps in GIScience and a Research Agenda",
+   "abstract": "Reinforcement learning (RL) is increasingly used for spatial decision-making, including navigation, coordination, sensor placement, and resource allocation, but evaluation practices remain underdeveloped. This scoping review synthesises spatial RL research across computer science, robotics, ecology, conservation, water management, forestry, transportation, and GIScience within a common Markov decision process framework. We identify six methodological gaps: spatial state representation, reward specification, evaluation under geographic distribution shift, safety-aware deployment, cross-geography generalisation, and simulation-to-reality transfer. Four small, reproducible simulations (30 independent seeds each) illustrate these gaps; they are didactic and do not rank methods. In one, with the learning algorithm fixed, adding the other agent's position to the state increased two-agent success in a one-lane corridor from 0% to 97%; in another, policies that solved all training configurations of a moving-obstacle task failed partly or completely on held-out rows, depending on state representation. To address the gaps, we propose encoder benchmarks, reward-ablation reporting, a six-step held-out geography protocol, a practitioner flowchart, and a three-level safety maturity framework.",
+   "authors": [
+    "Ebenezer Afrifa-Yamoah",
+    "Stephen Bradshaw",
+    "Yaw Kwaafo Awuah-Mensah",
+    "Bright Wiredu Nuakoh",
+    "Wei Hong Tan",
+    "Wallelgn Melese Tema",
+    "Francky Fouedjio",
+    "Emet Arya"
+   ],
+   "url": "https://arxiv.org/abs/2612.25789",
+   "pdf_url": "https://arxiv.org/pdf/2612.25789v1",
+   "doi": "",
+   "venue": "arXiv cs.LG",
+   "source": "arxiv",
+   "published": "2026-12-16",
+   "keyword_hits": 9,
+   "score": 2.0,
+   "relevant": false,
+   "reason": "空间RL决策综述，与LLM4GIS及GeoSQL无关，无代码生成或SQL内容。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "综述空间强化学习在GIScience中的方法学缺口并提出研究议程。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.25836",
+   "title": "RingMo-Embedding: Structured Spatiotemporal Representation Learning for Earth Observation",
+   "abstract": "Geospatial embeddings provide reusable representations for Earth observation (EO), but features effective for surface recognition may be insufficient for predicting surface evolution or reconstructing fine spatial structures. Temporal aggregation may entangle persistent properties with gradual, recurring, and rapid changes, while spatial compression can weaken boundary and geometric information. Irregular sampling, missing modalities, and variable observation quality complicate the integration of historical evidence. We present RingMo-Embedding, a unified Earth-state representation learning framework with structured temporal learning and spatial detail preservation. Historical observations are organized into four complementary states: static, trend, periodic, and fast. Distinct temporal inductive biases, quality-aware updates, and future-observation supervision guide state learning from irregular and incomplete multimodal observations. A spatial detail preservation module combines multiscale local features with temporal states through gated fusion and detail-guided upsampling. Together, these mechanisms yield a dense 128-dimensional embedding at 10 m resolution that preserves semantic, spatial, and temporal information. Compared with 13 visual and EO foundation models, RingMo-Embedding achieves the best results on 8 of 15 metrics across classification, segmentation, and forecasting. It also outperforms OlmoEarth v1.3 on 11 of these metrics. Masked-region peak signal-to-noise ratio (PSNR) improves by 4.832 dB over AlphaEarth for 10 m reconstruction and by 6.304 dB over OlmoEarth for 0.75 m reconstruction. Component ablations and state-specific analyses further characterize the complementary roles of temporal states and local spatial information. These results support compact geospatial embeddings as shared representations for discriminative, predictive, and generative EO tasks.",
+   "authors": [
+    "Di Jiang",
+    "Chang Ge",
+    "Wanxuan Lu",
+    "Yang Tan",
+    "Yingyan Hou",
+    "Hongfeng Yu",
+    "Wen Hong",
+    "Xian Sun"
+   ],
+   "url": "https://arxiv.org/abs/2612.25836",
+   "pdf_url": "https://arxiv.org/pdf/2612.25836v1",
+   "doi": "",
+   "venue": "arXiv cs.CV",
+   "source": "arxiv",
+   "published": "2026-12-16",
+   "keyword_hits": 5,
+   "score": 2.0,
+   "relevant": false,
+   "reason": "纯遥感表征学习，不涉及LLM、代码生成或空间SQL，与兴趣方向无关。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "提出RingMo-Embedding时空表征学习框架用于地球观测多任务。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.25373",
+   "title": "Predicting Next-Year Wildfire Burn Probability Across Canada from Real-world Observations",
+   "abstract": "Canadian wildfires pose a growing threat to ecosystems, communities, and infrastructure, highlighting the need for reliable spatial predictions of wildfire risk. While process-based simulators (such as BurnP3/BurnP3+) are widely used for long-term hazard assessment, they are not designed to forecast interannual variations in observed fire activity. In this work, we develop a national-scale, 100~m resolution data-driven AI model, trained on observed burned areas rather than simulator outputs, that predicts next-year wildfire burn probability from forest structure, fire history, human influence, and pre-season weather. We evaluate the model against process-based simulators in two out-of-sample settings: spatial holdout testing on the 2023 and 2025 fire seasons against the national BurnP3 map, and a retrospective forecast on the 2026 fire season against the latest BurnP3+ map. In both, the data-driven model concentrates more of the observed burned area in its highest-ranked pixels than the simulator, achieving a mean AUC-PR lift (over a random baseline) of 2.07 versus 1.44 in geographically held-out regions for 2023 and 2025, and 5.2 versus 3.4 across $544$ million pixels nationally for 2026. However, predictive skill drops in held-out regions relative to training regions and varies substantially across provinces. Moreover, both approaches underestimate total burned area in 2026. These findings demonstrate the potential of training data-driven models for annual wildfire risk prediction while highlighting their complementary role alongside process-based simulators for long-term hazard assessment.",
+   "authors": [
+    "Francisco Emiliano Lopez",
+    "Toluwaleke Olutayo",
+    "Gaétan Marceau Caron",
+    "Hager Radi Abdelwahed"
+   ],
+   "url": "https://arxiv.org/abs/2612.25373",
+   "pdf_url": "https://arxiv.org/pdf/2612.25373v1",
+   "doi": "",
+   "venue": "arXiv cs.AI",
+   "source": "arxiv",
+   "published": "2026-12-15",
+   "keyword_hits": 3,
+   "score": 2.0,
+   "relevant": false,
+   "reason": "纯数据驱动空间预测，非LLM方法，与GeoSQL/代码生成无关。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "用观测数据训练AI模型预测加拿大次年野火燃烧概率。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.26194",
+   "title": "InfraGen: Metric-Anchored and Morphology-Consistent Generative 3D Reconstruction of Roadside Infrastructure from Sparse Street-view Images",
+   "abstract": "Reconstructing roadside infrastructure from street-view imagery supports urban mapping and infrastructure inventory, but sparse viewpoints and occlusion limit the geometric completeness of conventional multi-view reconstruction. Single-view 3D generative models can infer complete shapes from partial observations, yet their outputs remain unscaled and morphologically inconsistent across repeated instances. We propose InfraGen, a test-time optimization framework that combines generative shape completion with geometric constraints to recover metric-anchored and morphology-consistent roadside infrastructure without retraining the generative model or requiring LiDAR as reconstruction input. InfraGen selects a reliable primary view for SAM3D-Objects initialization, aligns the generated object through differentiable multi-view rendering with two complementary objectives, view-space projective alignment and metric-space spatial anchoring, and applies consensus-driven skeleton unification with per-instance multi-view consistency verification to transfer reliable exemplar structures across morphologically similar instances. Experiments on the Shanghai, Wuhan, and Nanjing subsets of WHU-Infra3D (2,846 valid objects across 10 infrastructure categories) show that InfraGen reduces the overall micro-averaged Chamfer Distance from 0.1113 m to 0.0767 m (macro-averaged from 0.1382 m to 0.0729 m) and increases the reconstruction success rate (CD < 0.5 m) from 83.59% to 96.49% (SR@0.1 m from 51.65% to 79.13%) under sparse street-view conditions, while running 20.2\\times faster than known-pose COLMAP.",
+   "authors": [
+    "Chong Liu",
+    "Mingyu Xie",
+    "Yang Jia",
+    "Zhen Dong",
+    "Liying Wang"
+   ],
+   "url": "https://arxiv.org/abs/2612.26194",
+   "pdf_url": "https://arxiv.org/pdf/2612.26194v1",
+   "doi": "",
+   "venue": "arXiv cs.CV",
+   "source": "arxiv",
+   "published": "2026-12-16",
+   "keyword_hits": 3,
+   "score": 1.0,
+   "relevant": false,
+   "reason": "纯3D视觉重建，无LLM与GIS代码/SQL内容，不相关。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "从稀疏街景图像生成式重建路侧基础设施3D模型。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.26339",
+   "title": "PanoWorld 2.0: Closing the Loop for Whole-House Reconstruction and Generation",
+   "abstract": "Generating diverse, renderable, and editable 3D assets from sparse observations of a single home remains challenging. Synthesized scenes often lack the explicit spatial structure needed for editing and reuse. We present PanoWorld 2.0, a framework that closes the loop between whole-house reconstruction and generation. At its core is PanoWorld-Inverse, a room-centric feed-forward network that jointly reconstructs a renderable 3D Gaussian scene and its explicit spatial structure from sparse posed panoramas. Sparse panoramas leave parts of the home unobserved, and occlusions across rooms can make feature associations ambiguous during multiview fusion. To address these challenges, we organize spatial reasoning around rooms, which link local objects to the overall architecture. Predicted Gaussian centers anchor reconstruction and semantic features in a multiscale voxel pyramid. Entity-specific queries retrieve evidence from this pyramid, and room-centric relation attention uses predicted geometry to guide information exchange between room queries and queries for building elements and scene contents. From the recovered structure, we assemble an untextured white model that can be edited with PanoWorld-Edit. Conditioned on the resulting geometry and style references, PanoWorld synthesizes multiple whole-house panorama sequences. PanoWorld-Inverse reconstructs each sequence into a distinct 3D asset that can guide further generation. We introduce a benchmark of 3,118 homes furnished by professional designers. On 500 held-out homes, our fine-tuned model achieves an input-view PSNR of 30.37 dB. At an IoU threshold of 0.50, F1 scores are 87.47%, 53.69%, and 23.56% for room regions, building elements, and scene contents, respectively. An eight-round study on ten homes reveals cumulative geometric drift, particularly for building elements and major furnishings.",
+   "authors": [
+    "Jinrang Jia",
+    "Yifeng Shi",
+    "Zhenjia Li",
+    "Mingwei Xing",
+    "Xinliang Wang"
+   ],
+   "url": "https://arxiv.org/abs/2612.26339",
+   "pdf_url": "https://arxiv.org/pdf/2612.26339v1",
+   "doi": "",
+   "venue": "arXiv cs.CV",
+   "source": "arxiv",
+   "published": "2026-12-16",
+   "keyword_hits": 2,
+   "score": 1.0,
+   "relevant": false,
+   "reason": "室内3D重建生成，与地理信息及LLM4GIS无关。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "提出全屋重建与生成闭环框架PanoWorld 2.0及基准。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.25839",
+   "title": "Avoiding Repeated Optimization in Conformal Inventory Planning",
+   "abstract": "Selecting an asymmetric conformal interval for inventory planning can be computationally redundant: a finite calibration pool maps many nominal tail allocations to the same residual ranks, interval paths, and ultimately controller inputs. We formalize when that redundancy can be reused without changing the original finite-grid selection. Endpoint groups candidates after their interval paths are constructed, whereas Rank-first groups complete residual-rank paths before constructing representative endpoints. Neither method treats matching intervals alone as sufficient; a rollout is shared only after the complete controller inputs agree, which preserves decisions and costs under deterministic control. We further certify generalized interval score (GIS) selection with label-specific weights, numerical exclusion bounds, and bitwise equality checks, thereby retaining the minimum, every minimizing label, and the prescribed tie-breaking winner under the stated conditions. In M5 replays, Endpoint reduces controller calls from 390 and 774 to 42, with process speedups of 2.55x and 3.28x; Rank-first is slower because path grouping adds overhead. Certified scoring is faster on the three larger M5 grids, whereas equality reuse is most useful in synthetic zero-penalty full ties. Shared-capacity experiments also show the limit of reuse: distinct supported intervals can produce different allocations. These are computational equivalence results, not new coverage guarantees, and the operational evidence remains simulation-based.",
+   "authors": [
+    "Jize Li",
+    "Yihua Xu",
+    "Jiani He",
+    "Yan Lyu",
+    "You Lin",
+    "Shangjing Tang",
+    "Yidan Hu",
+    "Rubing Qiang"
+   ],
+   "url": "https://arxiv.org/abs/2612.25839",
+   "pdf_url": "https://arxiv.org/pdf/2612.25839v1",
+   "doi": "",
+   "venue": "arXiv cs.LG",
+   "source": "arxiv",
+   "published": "2026-12-16",
+   "keyword_hits": 2,
+   "score": 1.0,
+   "relevant": false,
+   "reason": "统计决策优化论文，GIS仅为广义区间评分缩写，完全无关。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "研究库存规划中保形区间选择的计算冗余复用方法。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.26712",
+   "title": "Vibe-Anime: Making 2D Performances Programmable through a Unified Object Model and Synchronized Spatial Computation",
+   "abstract": "Vibe-Anime Engine organizes characters, parts, actions, and constraints as performance objects that can be saved and revised. Authors first stage whole-body motion, then specify local control for a part during a named phase of the action. Synchronized spatial computation means that rendering and spatial queries read one evaluated snapshot of pose, contact, support, ownership, and draw order: a question about who holds a cup and a question about how much of it is visible refer to the state that produced the image. We replay individual controls and remove foreground layers to distinguish ineffective edits from motion hidden in the composite. Four rounds of agent-driven motion-comic production yielded 11 retained shorts totaling 484 seconds. An index-finger press followed the second step of all five character models. In a separate canvas test, all 224 frames outside that step matched their baselines pixel for pixel. Of 272 control and view combinations, 26 hid the target by design. The other 246 changed the isolated part. Of these, 232 changed the composite and 14 became visible only after foreground removal. The representation also covers a non-humanoid assembly and fixed-position handoffs between independently controlled instances. After recasting, adjusting an action, or reframing a shot, the performance can be reused, with its control targets and results still traceable.",
+   "authors": [
+    "Qin Sun"
+   ],
+   "url": "https://arxiv.org/abs/2612.26712",
+   "pdf_url": "https://arxiv.org/pdf/2612.26712v1",
+   "doi": "",
+   "venue": "arXiv cs.HC",
+   "source": "arxiv",
+   "published": "2026-12-16",
+   "keyword_hits": 1,
+   "score": 1.0,
+   "relevant": false,
+   "reason": "动画制作工具，空间计算指2D渲染状态，与GIS及LLM4GIS无关。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "构建可编程2D动画表演引擎，支持对象模型与同步空间计算。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.26288",
+   "title": "Spatial Risk Patterns of PTW Collisions under Cognitive Stress: Implications for Safety Management",
+   "abstract": "Powered two-wheelers (PTWs) are widely used in low- and middle-income countries for short-distance urban trips, yet their riders face disproportionately high crash risk, and how cognitive stress shapes the spatial distribution of that risk remains poorly characterized. There is insufficient evidence on where PTW collision risk concentrates under time pressure and how roadway geometry interacts with rider behavior to produce that concentration. The present study aims to fill this gap by performing a hotspot-detection analysis of PTW collisions using high-resolution simulator data from 153 rides (51 participants under no, low, and high time pressure), analyzed with DBSCAN clustering, 3D risk topography, and 2D histogram visualization. Within the simulated scenario, 98.9% of all collision windows concentrate in two spatial hotspots, with a single primary hotspot at the route's main intersection accounting for 92.8% of these windows. XGBoost feature importance ranks the time-pressure condition first (0.76), followed by dangerous overtaking (0.60) and incorrect speed at intersections (0.59); collision concentration at the primary hotspot rises from 83.7% under no time pressure to 99.5% under high time pressure, alongside a 62.9% increase in mean riding speed. These findings are consistent with an infrastructure-localized risk interpretation in which roadway geometry may influence where collision-associated windows concentrate, while cognitive stress appears associated with the degree of concentration. The 12 identified hotspots captured 99.9% of collision windows. This study's findings will be useful for targeted, coordinate-specific safety interventions, subject to field validation, supporting the Safe System Approach by concentrating safety measures where they are most needed.",
+   "authors": [
+    "Sumit Satishrao Shevtekar",
+    "Chandresh Kumar Maurya",
+    "Gourab Sil",
+    "Subasish Das"
+   ],
+   "url": "https://arxiv.org/abs/2612.26288",
+   "pdf_url": "https://arxiv.org/pdf/2612.26288v1",
+   "doi": "",
+   "venue": "arXiv cs.LG",
+   "source": "arxiv",
+   "published": "2026-12-16",
+   "keyword_hits": 1,
+   "score": 1.0,
+   "relevant": false,
+   "reason": "纯交通安全的传统空间聚类分析，不涉及LLM、代码生成或SQL，与GeoSQL/LLM4GIS无关。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "用DBSCAN和XGBoost分析模拟骑行中认知压力下两轮车碰撞的空间热点分布。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.25794",
+   "title": "Emergent Effective Physics Inside Frozen Neural World Models",
+   "abstract": "If an AI scientist lived inside a frozen world model, what physics would it discover---and could it tell when the simulator was lying? Across five recurrent, Transformer, and diffusion paradigms, we pair an exact Bayesian laboratory with blind scientists. We show that a world model's engineering choices silently become the laws of physics inside its simulated universe. First, finite memory sets a sharp precision floor, while stateless sliding windows carry evicted history through generated pixels---decoupling what is retained from what is usefully forecast. More subtly, imbalanced losses and unscaled diffusion breed silent calibration illusions that hold inside yet shatter in reality; balancing objectives or scaling the sampler rescues transfer whenever uncertainty is learned, whereas deterministic bias resists repair. Most fundamentally, global mixing leaks early signals outside the physical propagation cone that persist across $64\\times$ more training data under matched compute. Sparse factorized conduits learn physical wave speed straight from pixels, suppress instantaneous shortcuts, and---under frozen gate swaps---causally rewrite the speed of light discovered by blind scientists.",
+   "authors": [
+    "Teng Cao",
+    "Yu Deng",
+    "Kristian Kersting"
+   ],
+   "url": "https://arxiv.org/abs/2612.25794",
+   "pdf_url": "https://arxiv.org/pdf/2612.25794v1",
+   "doi": "",
+   "venue": "arXiv cs.LG",
+   "source": "arxiv",
+   "published": "2026-12-16",
+   "keyword_hits": 1,
+   "score": 1.0,
+   "relevant": false,
+   "reason": "通用AI科学模拟研究，与地理信息、Text-to-SQL、代码生成均无关联，无可借鉴之处。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "研究冻结世界模型内部涌现的物理规律及盲科学家能否发现模拟器偏差。",
+   "deep_read": null,
+   "fulltext_used": false
+  }
+ ],
+ "generated_at": "2026-12-17T15:29:04+08:00"
+}
