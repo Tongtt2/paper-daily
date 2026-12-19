@@ -1,0 +1,168 @@
+{
+ "date": "2026-12-19",
+ "papers": [
+  {
+   "id": "doi:10.31223/x5dn93",
+   "title": "Location-Aware Spatial Retrieval-Augmented Generation and Multi-Sensor Earth Observation for Sustainable Organic Agriculture Across Pakistan's Agro-Ecological Zones",
+   "abstract": "Agriculture employs approximately 38% of Pakistan's workforce and contributes 21–25% of national GDP, yet formal organic certification covers only 45,299 hectares out of more than 1.51 million hectares of naturally organic farmland. A primary barrier is the lack of reliable, region-specific advisory systems tailored to Pakistan's ten distinct agro-ecological zones, as generalpurpose Large Language Models (LLMs) frequently produce ungrounded or geographically generic recommendations. This study presents an end-to-end Location-Aware Spatial Retrieval-Augmented Generation (Spatial RAG) platform designed for organic land preparation and certification guidance. We georeferenced and manually digitized the Pakistan Agricultural Research Council (PARC) ten-zone agro-ecological raster map in QGIS (EPSG:4326) into a validated GeoJSON layer, coupled with browser GPS capture, Nominatim reverse geocoding, GeoPandas point-in-polygon spatial joins, interactive Folium mapping, live OpenWeatherMap meteorological forecasts, and multimodal YouTube tutorial retrieval. Curated agronomic and certification knowledge bases from PARC, FAO, and the Pakistan Organic Association (POA) were indexed in FAISS and orchestrated via LangChain with GPT-4o-mini (temperature = 0.0). Formal evaluation by a five-member POA expert panel certified the system at 4.6 / 5.0 (\"Excellent\"), including 4.8/5.0 for spatial localization and 4.7/5.0 for scientific correctness. On automated RAGAS benchmarking across 20 domain queries against a vanilla GPT baseline, the Spatial RAG architecture achieved 1.000 Context Precision, 1.000 Context Recall, +20.0% Semantic Similarity (0.880 vs. 0.733), and +111.0% Factual Completeness (0.925 vs. 0.438). Finally, we document a voluntary post-thesis Earth Observation extension integrating Google Earth Engine telemetry (Sentinel-2, NASA SMAP Level-4, MODIS, and USGS SRTM) to bridge localized agronomic RAG with field-scale satellite monitoring.",
+   "authors": [
+    "Hussnain Ali",
+    "Asma Batool"
+   ],
+   "url": "https://doi.org/10.31223/x5dn93",
+   "pdf_url": "https://eartharxiv.org/repository/object/16709/download/28838/",
+   "doi": "10.31223/x5dn93",
+   "venue": "EarthArXiv (California Digital Library)",
+   "source": "openalex",
+   "published": "2026-12-16",
+   "keyword_hits": 12,
+   "score": 6.5,
+   "relevant": false,
+   "reason": "属LLM4GIS应用，含GeoPandas空间连接与空间RAG评测，可借鉴其空间定位与RAGAS评测思路，但非GeoSQL或代码生成。",
+   "tags": [
+    "LLM4GIS",
+    "空间推理",
+    "Benchmark/评测"
+   ],
+   "tldr": "构建位置感知空间RAG平台，结合GeoPandas空间连接与GEE遥感，为巴基斯坦有机农业提供区域化建议。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "doi:10.3389/frsen.2026.1986933",
+   "title": "Beyond accuracy: trustworthiness and assurance for multimodal foundation models in Earth observation",
+   "abstract": "Earth observation (EO) is shifting from task-specific models toward foundation models that integrate spectral channels, distinct sensing modalities, temporal and multiresolution observations, geospatial context, and language. Despite strong performance on selected benchmarks, the reliability of these models under geographic, temporal, sensor, resolution, corruption, and missing-modality shifts remains insufficiently understood. Generative and vision-language capabilities introduce additional risks, including hallucinated objects and changes, unsupported physical interpretations, incorrectly grounded locations, and overconfident predictions that obscure uncertainty in the underlying evidence. This study critically reviews trustworthiness in multimodal foundation models for EO using a sensor-to-decision lifecycle. The proposed framework covers data quality and provenance, multimodal fusion, robustness to distribution shifts, semantic and physical grounding, uncertainty and abstention, human oversight, fairness, privacy, security, reproducibility, and computational efficiency. Particular attention is given to LiDAR-satellite fusion, including point-density variation, vertical and horizontal positional error, ground-point classification, terrain-model uncertainty, spatial registration, and scale compatibility. The framework also introduces decision-oriented evaluation requirements that connect geospatial predictions with management thresholds, uncertainty bounds, intervention priorities, human review, and the consequences of incorrect decisions. Based on this lifecycle, we develop a model-family-aware evaluation framework that incorporates leakage-resistant spatiotemporal splits, sensor and modality holdouts, corruption and out-of-distribution testing, calibration and risk-coverage analysis, claim-level evidence grounding, physical-consistency checks, LiDAR uncertainty propagation, worst-group reporting, and human evaluation. These requirements are translated into application-specific assurance cases for environmental monitoring, agriculture, disaster response, and urban infrastructure. Our analysis shows that no single benchmark or aggregate metric can establish trustworthiness across different model families and deployment settings. Multimodal EO foundation models should therefore be evaluated as auditable sensing-and-decision systems with clearly documented evidence, uncertainty, failure responses, and operating boundaries rather than just as accurate encoders or fluent visual assistants. This review will benefit researchers by providing a structured basis for designing stronger validation protocols, comparing model families fairly, and determining whether a system is suitable for screening, expert review, or higher-consequence operational decisions.",
+   "authors": [
+    "Zayed Abdo Al Aghbari",
+    "Muhammad Fahad Nasir",
+    "Farman Ullah",
+    "Hesham El‐Sayed",
+    "Mobeen Ur Rehman"
+   ],
+   "url": "https://doi.org/10.3389/frsen.2026.1986933",
+   "pdf_url": "https://www.frontiersin.org/journals/remote-sensing/articles/10.3389/frsen.2026.1986933/pdf",
+   "doi": "10.3389/frsen.2026.1986933",
+   "venue": "Frontiers in Remote Sensing",
+   "source": "openalex",
+   "published": "2026-12-16",
+   "keyword_hits": 10,
+   "score": 3.5,
+   "relevant": false,
+   "reason": "涉及多模态地学模型评测与地理定位幻觉，与LLM4GIS沾边，但对GeoSQL/代码生成借鉴有限。",
+   "tags": [
+    "多模态/地图",
+    "Benchmark/评测"
+   ],
+   "tldr": "综述遥感多模态基础模型的可信度评估框架，涵盖不确定性、地理定位与决策导向评测。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "doi:10.5194/egusphere-2026-7620",
+   "title": "Holocene wildfire disturbance across the boreal biome",
+   "abstract": "Wildfire regimes in boreal forests are rapidly changing in response to climate forcing, with larger, more severe fires occurring in recent fire seasons. Given that the observational record is relatively short, a systematic understanding of long-term trajectories of boreal fire activity is needed to constrain the natural variability of fire disturbance within the boreal forests, to assess how changes in climate influence boreal wildfire, and to provide context for understanding future fire regimes. Crucially, previous Holocene fire reconstructions were often constrained to regional scales by limited data availability and provided contrasting perspectives on the coherence of Holocene biomass burning trends. Consequently, the degree to which climate governed past fire activity across the boreal biome is poorly understood. In this study, a total of 238 charcoal records were compiled and harmonized to generate and compare regional trends of biomass burning and fire frequency between ecologically-informed boreal regions over the past c. 10,000 years. As a top-down control, fire-relevant climatic indices derived from the TraCE-21ka-II climate model experiment were used to explore climate-fire relationships. The results demonstrate commonalities in fire history between regions, but also highlight some pronounced differences. Millennial-scale trends of biomass burning and climate indices covary positively in most regions and intervals, though a few exceptions caution against assuming that climate alone is the dominant driver. For example, while central North America and Europe exhibit broadly comparable Holocene trajectories of biomass burning, contrasting trajectories are evident in eastern Siberia and western North America, despite similar long-term climatic conditions according to TraCE-21ka-II. This suggests that other factors, like differing postglacial vegetation dynamics and forest composition, have played an important role. It could, however, also reflect that the climate model used here does not adequately capture the climate history in all regions. Concurrently, fire history in eastern North America displays a higher degree of intra-regional heterogeneity, which is likely linked to environmental processes tracking the retreating Laurentide Ice Sheet and the associated dynamic paleogeography. Therefore, fire models forced only by common climate model data will likely fail to reproduce the proxy-based trajectories in these regions. While previous studies suggested various human impacts on Holocene fire regimes on local to regional scales, the broad-scale boreal fire histories presented here do not convey a clear human dimension. However, reported human activities were heterogeneous and, where applicable, likely exerted multi-directional impacts on fire regimes, potentially being concealed by broad subcontinental-scale approaches. Therefore, their evaluation necessitates a more targeted study design.",
+   "authors": [
+    "Ramesh Glückler",
+    "Kendrick J. Brown",
+    "Mitchell J. Power",
+    "Daniel Bampoh",
+    "Thomas Hickler",
+    "Richard S. Vachula",
+    "Pavel E. Tarasov",
+    "Angelica Feurdean",
+    "Anneli Poska",
+    "Petr Kuneš",
+    "Nickolas Lake",
+    "André Arsenault",
+    "Les C. Cwynar",
+    "Thomas Giesecke"
+   ],
+   "url": "https://doi.org/10.5194/egusphere-2026-7620",
+   "pdf_url": "https://egusphere.copernicus.org/preprints/2026/egusphere-2026-7620/egusphere-2026-7620.pdf",
+   "doi": "10.5194/egusphere-2026-7620",
+   "venue": "",
+   "source": "openalex",
+   "published": "2026-12-17",
+   "keyword_hits": 4,
+   "score": 0.5,
+   "relevant": false,
+   "reason": "纯古气候/火灾重建研究，不涉及LLM或空间SQL，与研究方向无关。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "汇编238条炭屑记录重建全新世北方森林火灾历史并与气候模型对比。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "doi:10.1039/d6el00156d",
+   "title": "Robotic data management for trustworthy AI: A perspective from the perovskite semiconductor community",
+   "abstract": "Autonomous laboratories are transforming materials research by combining robotic experimentation with artificial intelligence (AI) guided discovery. As these platforms generate increasingly large and complex datasets, effective data management has become...",
+   "authors": [
+    "Carolin M. Sutter‐Fella",
+    "Mahshid Ahmadi",
+    "Edward S. Barnard",
+    "Christoph Josef Brabec",
+    "Tonio Buonassisi",
+    "Basita Das",
+    "Bruno Ehrler",
+    "Matthew L. Evans",
+    "David P. Fenning",
+    "Michael Goette",
+    "Eva Unger",
+    "Tim Kodalle",
+    "Hemanth Neelgund Ramesh",
+    "Fabrice Roncoroni",
+    "Lars Sonneveld",
+    "Clara Tamura",
+    "Eva Lisa Unger",
+    "Morgan K. Wall",
+    "Charles Yang",
+    "Haitao Zhao",
+    "Yuanyuan Zhou",
+    "Shijing Sun"
+   ],
+   "url": "https://doi.org/10.1039/d6el00156d",
+   "pdf_url": "",
+   "doi": "10.1039/d6el00156d",
+   "venue": "EES Solar",
+   "source": "openalex",
+   "published": "2027-01-01",
+   "keyword_hits": 0,
+   "score": 0.5,
+   "relevant": false,
+   "reason": "材料科学自主实验数据管理，与GIS及Text-to-SQL均无关。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "讨论钙钛矿半导体自主实验室的数据管理与可信AI视角。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "openalex:https://openalex.org/W7252662578",
+   "title": "Jakość mikrobiologiczna wody w tężni solankowej o obiegu zamkniętym, uwzględniająca przeżywalność i oporność wybranych mikroorganizmów na antybiotyki",
+   "abstract": "Niniejsza rozprawa doktorska podejmuje problem bezpieczeństwa mikrobiologicznego miejskich tężni (mikro-tężni) solankowych o obiegu zamkniętym, ze szczególnym uwzględnieniem solanki krążącej w instalacji, wytwarzanej mgiełki solankowej przeznaczonej do inhalacji oraz występowania w tym środowisku lekoopornych bakterii Escherichia coli. Dynamiczny rozwój miejskich tężni solankowych oraz rosnące zainteresowanie społeczne inhalacjami solankowymi nie znajdują obecnie odzwierciedlenia w odpowiednich regulacjach prawnych, ani w systemowym nadzorze sanitarnym nad tymi obiektami. Rodzi to istotne wątpliwości dotyczące ich rzeczywistych właściwości prozdrowotnych. Dlatego przedmiotem niniejszej rozprawy doktorskiej była kompleksowa ocena, czy solanka krążąca w miejskiej tężni oraz wytwarzana z niej mgiełka inhalacyjna są bezpieczne mikrobiologicznie. Pierwszy etap badań koncentrował się na ocenie mikrobiologicznej jakości solanki krążącej w tężni o obiegu zamkniętym oraz generowanej mgiełce solankowej. Analizy przeprowadzono w dwóch sezonach funkcjonowania mikro-tężni (2021 i 2022 r.) w okresie od kwietnia do września. Badania solanki obejmowały oznaczenie liczebności bakterii mezofilnych i psychrofilnych oraz obecności drobnoustrojów wskaźnikowych, potencjalnie chorobotwórczych i chorobotwórczych dla człowieka. tj.: Escherichia coli, Enterococcus faecalis, Clostridium perfringens, Staphylococcus spp. oraz Salmonella spp. Na podstawie dwuletnich badań stwierdzono występowanie okresowego nasilenia skażenia mikrobiologicznego solanki, szczególnie w sezonie letnim, kiedy wartości drobnoustrojów wskaźnikowych wg norm dla wód przeznaczonych do inhalacji były wielokrotnie przekraczane. Zjawisko to związane było ze wzrastającą liczbą kuracjuszy oraz występującymi okresowo, niekorzystnymi warunkami atmosferycznymi (obfite opady deszczu rozcieńczające solankę). Równolegle prowadzono badania czystości mikrobiologicznej mgiełki solankowej służącej do inhalacji. Bioaerozol oceniano pod kątem obecności bakterii, grzybów pleśniowych, Staphylococcus spp, promieniowców oraz Escherichia coli, a także wpływu temperatury powietrza i stężenia solanki na liczebność mikroorganizmów. Wykazano, że wraz ze wzrostem temperatury powietrza i spadkiem stężenia solanki, liczebność analizowanych mikroorganizmów, zwłaszcza promieniowców i Staphylococcus spp, wzrastała. Ponadto, nie stwierdzono obecności bakterii E. coli w żadnej z analizowanych próbek mgiełki. Kolejny etap badań dotyczył oceny lekooporności bakterii Escherichia coli izolowanych z solanki. Profile oporności na antybiotyki oraz obecność genów kodujących ẞ-laktamazy o rozszerzonym spektrum działania (ESBL) określono z użyciem metody dyfuzjo-krążkowej i techniki PCR (łańcuchowa reakcja polimerazy). Wykazano powszechne występowanie genów warunkujących mechanizm ESBL, przy jednoczesnym zróżnicowaniu fenotypów oporności. Stwierdzono, że solanka krążąca w tężni stanowi rezerwuar potencjalnie patogennych, lekoopornych szczepów E. coli, co istotnie podważa bezpieczeństwo zdrowotne inhalacji solankowych. Przeprowadzone badania wskazują, że miejska tężnia solankowa o obiegu zamkniętym jest źródłem lekoopornych i potencjalnie chorobotwórczych drobnoustrojów, co stanowi bezpośrednie zagrożenie dla osób korzystających z inhalacji. Zgromadzone w niniejszej pracy doktorskiej wyniki jednoznacznie wskazują na konieczność wprowadzenia systemowych uregulowań prawnych w kwestii nadzoru sanitarnego nad miejskimi tężniami solankowymi.",
+   "authors": [
+    "Stanisław Bodziacki"
+   ],
+   "url": "https://repo.urk.edu.pl/info/phd/URK8bb384da04ed43c2b2b34870582ac453/",
+   "pdf_url": "https://repo.urk.edu.pl/seam/resource/rest/download/URKbc4fab7b900944788ecea56749648cc4?entityId=URK8bb384da04ed43c2b2b34870582ac453&entityType=phd",
+   "doi": "",
+   "venue": "University of Agriculture in Krakow Knowledge Base",
+   "source": "openalex",
+   "published": "2027-01-01",
+   "keyword_hits": 0,
+   "score": 0.0,
+   "relevant": false,
+   "reason": "微生物学博士论文，与LLM4GIS完全无关。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "评估城市盐雾吸入设施盐水的微生物质量与抗生素耐药性。",
+   "deep_read": null,
+   "fulltext_used": false
+  }
+ ],
+ "generated_at": "2026-12-19T14:36:38+08:00"
+}
