@@ -1,0 +1,430 @@
+{
+ "date": "2026-12-21",
+ "papers": [
+  {
+   "id": "doi:10.3390/app162412553",
+   "title": "A Declarative SDK-Based Framework for Reliable LLM-Driven Geospatial Processing",
+   "abstract": "Large language models (LLMs) can automate geospatial analysis by translating natural-language requirements into programs. However, generating general-purpose geographic information system (GIS) code requires models to select functions, configure parameters, and organize data dependencies, often causing invalid calls and execution failures. This study proposes a declarative GeoSDK framework for LLM-driven geospatial processing. GeoSDK provides predefined high-level GIS operations and a constrained program representation. Generated programs are parsed into abstract syntax trees (ASTs) and deterministically transformed into computational graphs representing operation semantics and data dependencies. Operation, parameter, data-type, and dependency constraints are checked before execution. We evaluated the framework on 50 geospatial tasks using three LLMs and three approaches: Direct Python, Eager Python, and GeoSDK. Across 450 generated programs, end-to-end task correctness rates were 68%, 86%, and 92%, respectively. High-level GIS operations accounted for much of the improvement over Direct Python. GeoSDK achieved a six-percentage-point numerical gain over Eager Python, although model-specific paired tests did not establish statistical significance for the Eager Python–GeoSDK comparison after correction. Controlled experiments showed that GeoSDK could exclude operations unnecessary for specified outputs and detect incompatible inputs before GIS processing. These findings suggest that declarative computational graphs can support more controllable LLM-driven geospatial processing.",
+   "authors": [
+    "Jin Wang",
+    "Wei Xie",
+    "Songshan Yue",
+    "Min Chen",
+    "Yongning Wen"
+   ],
+   "url": "https://doi.org/10.3390/app162412553",
+   "pdf_url": "https://www.mdpi.com/2076-3417/16/24/12553/pdf",
+   "doi": "10.3390/app162412553",
+   "venue": "Applied Sciences",
+   "source": "openalex",
+   "published": "2026-12-18",
+   "keyword_hits": 19,
+   "score": 9.0,
+   "relevant": true,
+   "reason": "直接命中地学代码生成核心方向；其约束校验、AST解析与执行前检查思路可迁移到GeoSQL生成与验证。",
+   "tags": [
+    "地学代码生成",
+    "LLM4GIS",
+    "Benchmark/评测"
+   ],
+   "tldr": "提出声明式GeoSDK框架，用受限程序表示与AST/计算图约束提升LLM生成GIS代码的正确率。",
+   "deep_read": "## 一句话总结\n\n论文提出 GeoSDK：一个面向 LLM 驱动地理空间处理的**声明式 SDK 框架**，通过预定义高层 GIS 操作 + 受限程序表示 + AST 解析为计算图 + 执行前约束校验，把 LLM 的自由代码生成压缩为\"可验证的算子组合\"，在 50 个真实地学任务 × 3 个 LLM 上把端到端任务正确率从 Direct Python 的 68% 提升到 Eager Python 的 86%、GeoSDK 的 92%。\n\n## 研究问题与动机\n\n**问题**：LLM 生成通用 GIS 代码（Python + GeoPandas/Rasterio/Shapely 等）时，需要模型自行选择函数、配置参数、组织数据依赖，导致大量无效调用与执行失败；多步分析链中任一环节出错会沿流程传播，使后续计算全部失效。\n\n**现有方法的不足**（作者归纳的三层错误 + 四个改进方向）：\n\n- 错误分三层：**接口级**（函数名/参数/数据类型不匹配，直接解析失败或崩溃）、**流程级**（步骤间依赖错乱，故障沿计算链传播）、**语义级**（程序能跑但输出不符合任务目标）。\n- 现有改进集中在模型能力增强、任务规划优化、文档辅助生成、自动错误修复四个方向，**很少从\"程序表达范式与执行机制\"这一底层视角控制错误**。\n- 已有 benchmark（AutoGEEval、GeoAnalystBench）量化了模型在复杂空间分析上的短板，但未解决\"如何从源头约束生成空间\"的问题。\n\n**核心洞察**：地学分析任务本质上可分解为一组具有明确输入-输出与参数规则的原子计算操作，复杂任务由这些操作有序组合而成。因此应**收窄 LLM 的合法程序表达空间**，使其与底层真实计算能力精确匹配——借鉴受限程序生成（constrained code generation）与声明式地学计算（函数式接口 + DAG 工作流）两条互补技术路线。\n\n## 方法详解\n\n### 整体框架（四阶段流水线）\n\n1. **声明式程序生成**：LLM 接收三类输入——用户自然语言需求、GeoSDK 程序规范（合法计算对象/操作接口/参数约束/结构规则）、可用数据资源列表；输出候选 GeoSDK 程序。\n2. **AST 解析与程序检查**：用抽象语法树结构化分析变量赋值、数据引用、函数调用、参数表达式；只接受符合声明式表达规范的语句，越界结构直接报错终止。\n3. **计算图构建与校验**：函数调用映射为带显式操作类型/输入输出类型/参数配置的计算节点，按变量引用关系建立数据依赖，形成 DAG；复合操作可展开为预定义原子操作并保留原依赖。\n4. **GIS 计算执行**：计算引擎按指定输出的依赖追溯，按依赖序求值；LLM 只负责表达与组织任务，实际空间计算由引擎完成。\n\n### 关键设计\n\n**声明式表示**：任务 = 数据引用（原始输入 + 中间结果）+ 计算操作（明确功能、输入输出类型、参数约束）+ 依赖关系。数据引用与操作**相互独立**，通过操作输入关联，使同一数据可参与不同流程、同一操作可复用于不同数据。采用**延迟执行（deferred execution）**：构造阶段只定义计算行为与依赖，不触发实际空间运算，因此生成程序是任务的逻辑描述，可进一步转为由数据节点、操作节点、依赖边组成的结构化计算图。\n\n**两级校验**：\n- **节点级**：操作是否属于预定义集合、参数名与取值是否合规、输入数据类型是否与操作定义兼容、输出类型是否满足下游输入要求。\n- **图级**：数据引用是否有效、节点依赖是否完整、输入引用是否可解析、是否存在循环依赖。\n- 任一约束违反即终止转换并返回校验错误，**不执行任务**。\n\n**定位声明**：GeoSDK 不替代现有 GIS 平台、不提供新计算引擎，而是**程序表示与执行控制层**，依赖现有地学库（Rasterio、GeoPandas）完成实际计算；贡献不在新空间算法，而在生成-检查-执行的结构化方法。\n\n### 原型实现\n\nGeoSDK Studio 交互前端：数据资源浏览、自然语言任务输入、程序预览、计算图可视化、结果展示。示例任务为 NDVI 变化分析（两期影像 B8/B4 波段 → NDVI → 变化栅格 → 有效性掩膜 → 像元数/均值/5-50-95 分位数统计），完整计算图显式呈现数据加载、波段选择、NDVI 计算、变化检测、掩膜处理、统计分析的依赖关系。\n\n支持能力（Table 1）：数据访问（栅格/矢量引用）、栅格处理（波段选择、重命名、算术、掩膜）、栅格分析（归一化差值、裁剪、重分类、归约、地形分析、连通分量分析）、矢量处理（属性选择、缓冲、重投影、叠加、距离、空间关系）、栅格-矢量分析（分区统计、栅格矢量互转）。\n\n## 数据集与实验\n\n### 实验设置\n\n- **任务集**：50 个基于真实地学数据的分析任务，矢量分析 24（48%）、栅格分析 13（26%）、栅格-矢量集成 13（26%）。覆盖空间叠加、缓冲、距离计算、植被/水体指数、连通分量提取、地形分析、栅格采样、分区统计等。每个任务显式规定输入数据、空间参考、输出契约（数据类型、属性字段、几何精度要求、NoData 处理规则）。\n- **模型**：Qwen3.8-Flash-Next（本地 3-bit 量化，reasoning effort low）、DeepSeek-V4.1-Flash（API，thinking_budget=32768）、Kimi-K2.7-Code（API，thinking_budget=32768）。温度 0，同一模型在三种方法下推理配置一致。\n- **三种方法**（每模型-任务-方法组合独立生成 1 个程序，共 450 个，**不允许迭代纠错/反馈/重试**）：\n  - **Direct Python**：自由生成通用 Python（GeoPandas/Shapely/Rasterio/NumPy）。\n  - **Eager Python**：使用预定义高层 GIS 函数 + 普通 Python 控制流，函数调用立即执行并返回物化对象。\n  - **GeoSDK**：声明式程序 → AST → 计算图 → 校验 → 按需执行。\n  - Eager Python 与 GeoSDK **共享同一套高层 GIS 操作**（签名、输入输出类型、参数约束一致）与同一底层库，唯一差别是立即执行 vs 编译为计算图。\n- **指标**：端到端任务正确率（成功执行且输出满足任务特定契约的比例）；失败按首次失败阶段互斥归类；配对比较用 exact McNemar 检验 + Holm 校正；置信区间用任务级 cluster bootstrap（20,000 次重采样，保留同一任务下三个模型的结果）。\n\n### 主要结果\n\n| 方法 | 总体正确率 | Qwen | DeepSeek | Kimi |\n|---|---|---|---|---|\n| Direct Python | 68% (102/150) | 62% | 72% | 70% |\n| Eager Python | 86% (129/150) | 90% | 90% | 78% |\n| GeoSDK | 92% (138/150) | 94% | 92% | 90% |\n\n- Eager − Direct = **+18pp**（95% CI 8.0–28.0）；GeoSDK − Eager = **+6pp**（95% CI 0.7–11.3）；GeoSDK − Direct = **+24pp**（95% CI 16.0–32.7）。\n- 配对结果：Direct vs Eager 中\"仅 Eager 成功\"41 次 vs \"仅 Direct 成功\"14 次；Eager vs GeoSDK 中\"仅 GeoSDK 成功\"15 次 vs \"仅 Eager 成功\"6 次。\n- **统计显著性（Holm 校正后）**：Direct vs GeoSDK 在 Qwen（p=0.0036）、DeepSeek（p=0.0156）显著；Direct vs Eager 仅 Qwen 显著（p=0.0463）；**Eager vs GeoSDK 在所有单模型上均不显著**（p=1.0/1.0/0.4375）。作者明确表示：6pp 的增益在单模型层面应谨慎解读，不能完全归因于声明式表示或计算图执行。\n\n### 失败阶段分析（关键发现）\n\n- **Direct Python**：150 个全部通过语法检查；16 执行失败、2 交付失败、**30 输出分析结果不正确**、102 成功。最大失败类别是\"结果不正确\"——说明**能跑通不等于算对**。\n- **Eager Python**：1 语法失败、5 交付失败、8 执行失败、7 结果不正确、129 成功。相比 Direct，结果不正确（7 vs 30）与执行失败（8 vs 16）大幅下降。\n- **GeoSDK**：150 全部通过语法检查，148 成功转为计算图，**所有成功构建的图均通过图级校验（0 被拒）**，146 完成执行，138 结果正确、8 结果不正确、2 图构建失败、2 执行失败。\n- 结论：GeoSDK 相对 Eager Python 的优势主要体现在**程序处理、执行与输出交付**环节，而非减少最终语义错误（两者结果不正确数量相近：8 vs 7）。\n\n### 代表性失败案例（揭示校验边界）\n\n- **Task 23（DeepSeek）**：用累积 300m/600m 缓冲计数 + 算术表达式推导环带计数，但表达式返回的是 600m 累积值而非差值，导致 13 条外环记录高估；且最终输出几何取自未裁剪的原始环带，5 个几何超出 AOI 未通过几何比对。→ 合法操作 + 满足图约束，仍可写出错误的空间统计逻辑。\n- **Task 30（Kimi）**：先做二值分类栅格（目标类=1，其他=0），再套用公共有效像元掩膜，但掩膜只排除两期影像中无效的像元，**保留了 0 值像元**，导致分区计数把 0 和 1 一起计入，三类计数均等于有效配对像元总数（如第一网格三类均报 257,920，参考值为 5895/245,303/6722）。→ 栅格掩膜与分类逻辑的语义错误无法被结构校验捕获。\n\n### 计算图执行机制实验（Table 7，两个代表性任务 Task 26 / Task 39）\n\n三种配置：原始程序 / 追加两个结果不被指定输出使用的合法操作 / 在后续操作中引入不兼容输入数据类型。\n\n| 配置 | Eager Python 完成操作数 | GeoSDK 完成操作数 | 结果 |\n|---|---|---|---|\n| 原始（Task 26 / 39） | 14 / 8 | 14 / 8 | 均正确 |\n| 追加无用操作 | 16 / 10 | **14 / 8** | 均正确 |\n| 不兼容输入 | 14 / 8（执行到该步才报错） | **0 / 0**（构图阶段即报错） | 均失败 |\n\n- **无用操作剪枝**：GeoSDK 通过依赖追溯只执行产出指定输出所需的节点，操作数不变。\n- **执行前错误检测**：不兼容输入在计算图构建阶段即被识别，**未启动任何 GIS 处理**；Eager Python 需执行完前置操作后在函数调用时才报错。\n- 作者明确声明：该实验**不构成计算效率或分析正确性的一般性提升证据**。\n\n## 创新点与贡献\n\n1. **面向 LLM 的声明式 GIS 程序表示方法**：定义数据引用、GIS 操作及其组合规则，使 LLM 在预定义操作空间内用结构化函数调用表达多步地学处理，提供标准化、可验证的处理逻辑表示。\n2. **确定性程序变换与基于计算图的执行机制**：AST 解析 → GIS 操作映射 → 计算图构建，将生成程序转为具有显式操作语义与数据依赖的结构化计算任务；预定义操作与数据约束在过程中被检查，计算图支持依赖感知执行与执行前不兼容输入识别。\n3. **三层对照实验设计**（Direct Python / Eager Python / GeoSDK）**解耦了\"高层操作接口\"与\"声明式表示+图执行\"两个因素**：前者贡献 +18pp，后者贡献 +6pp（统计上不显著），这一分解本身是有价值的方法论贡献。\n4. **失败阶段互斥归因 + 代表性失败案例的细粒度剖析**，明确划出\"形式有效性 vs 分析正确性\"的边界。\n5. 开源：代码、任务定义、输出契约、prompt、生成程序、执行日志、评测记录全部公开（GitHub: KingWang6/GeoSDK-LLMGeospatial-Processing）。\n\n## 局限性与可疑之处\n\n**作者承认的局限**：\n\n- 适用性受限于预定义 GIS 操作集覆盖度；自定义算法、复杂控制逻辑、未支持操作无法表达。\n- **形式有效 ≠ 分析正确**：当前框架不评估输入数据适用性、空间操作的语义有效性、输出与分析目标的一致性；需引入地学数据语义描述、任务感知约束规范、自动结果验证。\n- 50 个任务全部选自 GeoSDK 当前支持的能力范围，部分任务共享底层数据集，结果不能外推到评估范围之外。\n- 三个 LLM 部署方式与推理配置不同（本地量化 vs API、不同 thinking budget），作者声明不代表等价推理强度；每组合仅生成 1 个程序，只刻画单次生成性能，未捕捉重复生成的方差。\n- 三种方法使用各自接口特定的 system prompt 与程序规范，性能差异是\"生成+执行流水线\"的联合效应，不能归因于单一设计组件。\n- 机制实验仅 2 个任务、固定程序，不构成一般性结论。\n\n**审稿人视角的额外问题**：\n\n- **核心增益的统计证据薄弱**：Eager vs GeoSDK 的 +6pp 在三个模型的 Holm 校正 McNemar 检验中全部不显著（p=1.0/1.0/0.4375），且\"仅 Eager 成功\"仍有 6 例。论文标题与摘要强调\"reliable\"，但真正被统计支持的结论只有\"高层操作接口有效\"（且仅 Qwen 显著），声明式/图执行的独立价值尚未被证实。**缺少关键消融**：没有\"声明式表示但不做图校验\"或\"Eager + 执行前类型检查\"的中间组，无法分离\"声明式表示\"与\"图校验\"各自的贡献。\n- **图级校验在 benchmark 上零拒绝**（148 个图全部通过），说明校验机制在真实 LLM 输出上几乎未被触发——其价值主要靠人工构造的机制实验（Table 7）展示，而该实验是作者手工注入错误，存在\"为机制量身定做\"的嫌疑。\n- **样本量小且任务同源**：50 任务、每组合 1 次生成、部分共享数据集，cluster bootstrap 的 CI 宽度（如 +6pp 的 CI 为 0.7–11.3）已接近显著性边界，结论稳健性有限。\n- **模型配置不可比**：Qwen 为本地 3-bit 量化 + low reasoning effort，另两个为 API + 32k thinking budget；虽然作者声明\"模型内一致\"，但跨模型的绝对正确率对比（如 Kimi 78% vs Qwen 90%）意义有限，且 Kimi 在 Eager→GeoSDK 上 +12pp 的异常增益可能反映的是\"代码型模型对声明式 DSL 的适配差异\"而非框架普适优势。\n- **\"Direct Python 全部通过语法检查\"** 这一结果略可疑：150 个自由生成的 GIS 程序零语法错误，可能说明语法检查非常宽松（仅做 AST 可解析性），而非模型真的零语法错误；这会影响失败阶段归因的解读。\n- **缺少与\"自动错误修复/自我纠错\"基线的对比**：作者在 Related Work 中把自动错误修复列为四大改进方向之一，但实验未纳入任何带重试/反馈的基线，因此无法回答\"GeoSDK 的 +6pp 是否等价于一次简单重试的收益\"这一关键问题。\n- **任务难度分布未量化**：50 个任务没有难度分级（对比 AutoGEEval/GeoAnalystBench 的多难度梯度），无法判断 GeoSDK 的优势是否集中在简单任务上。\n- **计算图剪枝的实用价值存疑**：Table 7 中\"追加无用操作\"是人为构造的场景，真实 LLM 生成中\"无用操作\"的比例、以及剪枝带来的实际开销节省（时间/内存）均未测量。\n\n## 对我的研究的启发\n\n**1. 把\"受限操作空间 + 执行前校验\"迁移到 GeoSQL 生成——这是最直接可借鉴的架构**\n\nGeoSDK 的核心思想（收窄合法表达空间 → 确定性解析 → 显式依赖图 → 执行前约束检查）可以平移到 NL2GeoSQL：不要求 LLM 自由写 SQL，而是让它在一个**预定义空间函数/算子白名单 + 受限 SQL 语法子集**内组合。具体做法：定义 GeoSQL 的\"声明式子集\"（如只允许 SELECT ... FROM ... WHERE ST_xxx(...) 的受限形式，禁止子查询嵌套超过 N 层、禁止任意 CTE 递归），用 SQL parser（如 sqlglot）做 AST 解析，把表引用与空间函数调用映射为依赖图，在**执行前**检查：函数是否存在、参数几何类型是否兼容（ST_Intersects 需要 geometry，ST_Distance 需要 geometry+geometry 或 geometry+geography）、SRID 是否一致、拓扑谓词是否用于布尔上下文。这正好对应论文的节点级/图级校验，且 GeoSQL 场景下\"类型不兼容\"（geometry vs geography、SRID 不匹配）比 Python 场景更常见、更值得前置拦截。\n\n**2. 借鉴\"三层错误分类 + 失败阶段互斥归因\"来设计 GeoSQL benchmark 的评测体系**\n\n论文把错误分为接口级/流程级/语义级，并把每个失败程序归到**首次失败阶段**（语法 → 图构建 → 执行 → 交付 → 结果不正确），这一互斥归因法可直接用于 GeoSQL 评测：把 NL2GeoSQL 的失败拆成 SQL 语法错误、schema linking 错误（表/列不存在）、空间函数签名/类型错误、执行期错误（SRID 不匹配、几何无效）、结果语义错误（拓扑谓词用错、聚合口径错）。这比只报 execution accuracy 信息量大得多，也能定位\"能跑通但算错\"的语义错误占比——论文中 Direct Python 有 30/150 是\"结果不正确\"，这个比例在 GeoSQL 中很可能更高（空间谓词的语义歧义更严重）。同时可借鉴其**输出契约（output contract）**设计：为每个任务显式规定期望的数据类型、字段、几何精度容差、NoData 处理规则，使评测可自动化且一致。\n\n**3. 用\"Eager vs Declarative\"的对照思路做 GeoSQL 的消融实验设计**\n\n论文最有价值的方法论是**共享同一套高层操作、只改变执行/表示范式**的对照（Eager Python vs GeoSDK）。GeoSQL 可以设计类似的三组对照：(a) 自由生成 PostGIS SQL；(b) 在预定义空间函数白名单 + 受限语法下生成 SQL（对应 Eager Python 的\"高层接口\"效应）；(c) 在 (b) 基础上加 AST 解析 + 执行前类型/SRID/依赖校验 + 依赖图剪枝（对应 GeoSDK）。这样能分离\"函数白名单\"与\"静态校验\"各自的贡献。**同时要吸取论文的教训**：必须加入\"带一次自动重试/错误反馈\"的基线，否则无法证明静态校验优于简单的 self-correction；并且要做**难度分级**（单表空间过滤 / 多表空间连接 / 嵌套空间聚合 / 拓扑推理），避免结论被简单任务主导。\n\n**4. 把\"计算图依赖剪枝\"改造为 GeoSQL 的查询优化/最小化执行**\n\n论文 Table 7 展示的\"只执行产出指定输出所需的节点\"在 SQL 场景有天然对应：给定目标输出列/表，从 AST 反向追溯所需的关系与空间函数，剔除不影响结果的 CTE/子查询/计算列。这可用于：(a) 检测 LLM 生成的冗余子查询与无用 JOIN（GeoSQL 中常见）；(b) 在评测时区分\"结果正确但含冗余\"与\"结果正确且最小\"；(c) 作为 agent 工作流中的剪枝步骤，降低执行成本。此外，论文的\"执行前识别不兼容输入\"可直接用于 GeoSQL 的**预执行静态检查器**（SRID 一致性、几何有效性、函数参数类型），作为 agent 的 tool-use 前置 gate，减少数据库往返。\n\n**5. 一个可延伸的研究点：语义级校验的缺口正是 GeoSQL 的机会**\n\n论文明确承认结构校验无法捕获语义错误（Task 23 的累积计数误用、Task 30 的掩膜保留 0 值）。GeoSQL 场景下这类语义错误同样存在（如 ST_Within vs ST_Contains 方向搞反、缓冲区距离单位错、聚合前未去重）。可以探索**任务感知的约束规范 + 结果自动验证**：为每个 GeoSQL 任务附带可执行的\"结果断言\"（如结果几何必须落在 AOI 内、计数必须满足单调性、面积总和守恒），在生成后自动校验——这比论文提出的\"未来工作\"更具体，且 GeoSQL 的确定性输出（表格/几何）比 Python 程序的中间状态更易断言。\n\n## 值得关注的相关工作\n\n- **AutoGEEval / GeoAnalystBench**（文中 [8,9,12]）：多数据类型、多难度梯度的地学代码生成 benchmark，系统量化模型在复杂空间分析任务上的短板——是构建 GeoSQL benchmark 时任务设计与难度分级的直接参照。\n- **受限代码生成 / 语法约束解码**（文中 [17]）：形式化语法与类型规则压缩生成空间，证明可显著降低不可编译程序比例——GeoSDK 的理论基础，也是 GeoSQL 受限语法子集设计的依据。\n- **声明式地学计算与 DAG 工作流**（文中 [15,16,24]）：函数调用链抽象为含计算节点与依赖的 DAG，实现前后端解耦——GeoSDK 计算图机制的来源，可追读其在空间计算平台上的实现。\n- **LLM 软件工程中的幻觉与可靠性**（文中 [10,11]）：确认\"语法有效不保证执行成功、执行成功不保证结果正确\"——GeoSQL 评测体系设计时需引用的核心论点。\n- **数据立方体与标准化空间数据对象**（文中 [14,25,26]）：为多步地学计算的组合式表达提供数据层支持——与 GeoSDK 的\"数据引用与操作解耦\"设计呼应。",
+   "fulltext_used": true
+  },
+  {
+   "id": "doi:10.31223/x5183m",
+   "title": "HydroMCP: Reusable Hydrologic Data Access and Tool Usage for Agentic Modelling",
+   "abstract": "The Model Context Protocol (MCP) provides a standardized mechanism for connecting large language models (LLMs) to external computational resources, but its effectiveness in hydrological research remains insufficiently evaluated. We present HydroMCP to assess whether MCP-enabled agents can reproduce selected numerical results from published hydrological analyses. HydroMCP exposes 20 tools for data retrieval, geospatial processing, and scientific analysis, providing access to 256 catalog entries while managing datasets outside the model context. Five LLMs were evaluated across three agent harnesses in 225 runs targeting numerical results from five published studies, with scoring requiring computational evidence. Mean weighted accuracy across models ranged from 43.8% to 80.9%, with the best configuration achieving 86.3%. With a nominal limit of 100 turns per run, ReAct, subagent-assisted, and plan-and-execute harnesses achieved accuracies of 74.4%, 73.0%, and 59.4%, respectively. The findings suggest that analytical tool coverage, methodological interpretation, and orchestration overhead may influence performance on these tasks.",
+   "authors": [
+    "Moiyyad Sufi",
+    "Carlos Erazo",
+    "Yusuf Sermet",
+    "İbrahim Demir"
+   ],
+   "url": "https://doi.org/10.31223/x5183m",
+   "pdf_url": "https://eartharxiv.org/repository/object/16780/download/28950/",
+   "doi": "10.31223/x5183m",
+   "venue": "EarthArXiv (California Digital Library)",
+   "source": "openalex",
+   "published": "2026-12-18",
+   "keyword_hits": 9,
+   "score": 7.0,
+   "relevant": true,
+   "reason": "LLM智能体+地学工具调用与评测，与地学代码生成/科研智能体高度相关；其工具编排与评测设计可借鉴到GeoSQL agent。",
+   "tags": [
+    "LLM4GIS",
+    "AutoResearch/科研智能体",
+    "Benchmark/评测"
+   ],
+   "tldr": "构建HydroMCP，用MCP工具让LLM智能体复现水文分析数值结果并评测多种agent框架。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.29577",
+   "title": "Understanding Before Forecasting: Multi-City Urban Dynamics Prediction with Vision-Language Model",
+   "abstract": "Multi-city urban dynamics prediction requires capturing fine-grained spatial-temporal patterns across heterogeneous cities while effectively transferring knowledge across diverse urban environments. Vision-language models (VLMs), with their large-scale pretraining, multimodal representation, and generalization capabilities, offer a potential opportunity for this task. However, VLMs lack domain-specific knowledge of spatial-temporal urban dynamics and an understanding of flexible prediction tasks that vary in target dynamics, spatial regions and scales, and prediction times. Moreover, heterogeneous city distributions can induce conflicting optimization objectives during joint learning, hindering effective cross-city knowledge sharing. In this paper, we propose UrbanBind, a unified visual-language framework for multi-city urban dynamics prediction with three tightly coupled components: (i) QA-Guided Spatial-Temporal Knowledge Grounding, which adapts a pretrained VLM to urban dynamics and flexible prediction-task semantics through structured question-answering supervision; (ii) Multi-City Urban Dynamics Encoding, which explicitly learns spatial-temporal representations across cities, complementing QA-guided grounding with spatial-temporal knowledge and task understanding; and (iii) Nash-Balanced Multi-City Optimization, which balances conflicting city-wise updates to shared parameters while preserving city-specific optimization. Extensive experiments on multiple real-world urban dynamics datasets demonstrate the effectiveness of UrbanBind for multi-city forecasting.",
+   "authors": [
+    "Yuhang Liu",
+    "Xinbo Zhao",
+    "Yongxiang Cai",
+    "Zhaohan Xi",
+    "Xin Zhang",
+    "Lei Le",
+    "Yingxue Zhang"
+   ],
+   "url": "https://arxiv.org/abs/2612.29577",
+   "pdf_url": "https://arxiv.org/pdf/2612.29577v1",
+   "doi": "",
+   "venue": "arXiv cs.CV",
+   "source": "arxiv",
+   "published": "2026-12-17",
+   "keyword_hits": 11,
+   "score": 3.0,
+   "relevant": false,
+   "reason": "属多模态+城市时空预测，非地学代码生成或地图理解问答，与GeoSQL关联弱。",
+   "tags": [
+    "多模态/地图",
+    "其他"
+   ],
+   "tldr": "提出UrbanBind视觉语言框架，用QA引导与Nash平衡优化做多城市时空动态预测。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.30223",
+   "title": "LSM-VLM: Combining Long- and Short-Term Memory with a World Model for 3D Spatial Reasoning",
+   "abstract": "A video can show every object in a question yet omit the viewpoint needed to answer it. LSM-VLM combines a long-term scene graph with a short-term bird's-eye-view map for 3D spatial reasoning. A vision-language model selects a target node in the graph. If the video covers the target pose, the system retrieves a frame. Otherwise, a world model generates views along a path planned on the map. To limit the effect of hallucinations, we update map cells using geometric confidence and admit objects to the graph only when the map supports them. Reusing observed views reduces world-model calls from 2.4 to 1.7 per question on VSI-Bench. With Qwen3-VL-8B, LSM-VLM scores 69.2% on VSI-Bench and 63.6% on SQA3D. It gains 7.7 points over the fine-tuned backbone on VSI-Bench, including 27.4 on relative direction and 18.8 on route planning.",
+   "authors": [
+    "Jiageng Liu",
+    "Nirav Savaliya",
+    "Faizan Siddiqui",
+    "Sahith Reddy Chada",
+    "Enna Sachdeva"
+   ],
+   "url": "https://arxiv.org/abs/2612.30223",
+   "pdf_url": "https://arxiv.org/pdf/2612.30223v1",
+   "doi": "",
+   "venue": "arXiv cs.CV",
+   "source": "arxiv",
+   "published": "2026-12-18",
+   "keyword_hits": 7,
+   "score": 3.0,
+   "relevant": false,
+   "reason": "涉及空间推理与地图表征，但面向视频3D问答，非地学代码或GeoSQL，借鉴有限。",
+   "tags": [
+    "空间推理",
+    "多模态/地图"
+   ],
+   "tldr": "LSM-VLM结合长短期记忆与世界模型，用场景图和鸟瞰地图做3D空间推理。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.29827",
+   "title": "ODADi: Online Detection and Attribution of Forest Disturbances",
+   "abstract": "Rapidly detecting forest disturbances and identifying their causes is essential for timely and appropriate intervention. However, the scarcity of expert annotations limits the development and evaluation of models capable of performing both tasks. We introduce ODADi, the first open benchmark for joint online detection and attribution of forest disturbances, assembling 5.0M Sentinel-1 and 1.5M Sentinel-2 images into expert-annotated, multi-year time series monitoring 3777 sites across Europe for six disturbance classes. This spatio-temporal task also provides a challenging and practical testbed for geospatial foundation models (GFMs), allowing us to assess their pretrained representations through both learned and nonparametric probes. We further propose a simple recurrent monitoring pipeline that processes satellite images as they arrive and issues attributed disturbance alerts. Our best models outperform all tested baselines, detecting disturbances earlier and more accurately than near real-time detectors while also identifying their causes. The data, including exact coordinates, code, and model weights, will be available at https://embed2scale.github.io/odadi",
+   "authors": [
+    "Yohann Perron",
+    "Damien Robert",
+    "Jonas Viehweger",
+    "Manuela Hirschmugl",
+    "Loic Landrieu",
+    "Jan Dirk Wegner"
+   ],
+   "url": "https://arxiv.org/abs/2612.29827",
+   "pdf_url": "https://arxiv.org/pdf/2612.29827v1",
+   "doi": "",
+   "venue": "arXiv cs.CV",
+   "source": "arxiv",
+   "published": "2026-12-18",
+   "keyword_hits": 9,
+   "score": 2.0,
+   "relevant": false,
+   "reason": "纯遥感时序检测基准，不涉及LLM代码生成或空间SQL，属低优先级方向。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "构建森林扰动在线检测与归因基准ODADi，并评估地理空间基础模型表征。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.31316",
+   "title": "FireWatch: Dense Spatiotemporal Survival Prediction of Wildfires",
+   "abstract": "Wildfire preparedness depends on knowing where fire may arrive and how that risk accumulates over days to weeks. We formulate wildfire forecasting as a dense, discrete-time survival prediction task. Our model, FireWatch, uses a spatiotemporal transformer with a neural operator head and a survival loss trained on Earth observation data. This lets us predict the probability of first active-fire detection for each pixel and image patch on each forecast day. The daily hazard value combines local ignition risk with contributions from burning neighbors through a wind-oriented kernel that follows a weather forecast of the coming days. On held-out years of the Canadian FireMPC benchmark, our architecture achieves patch-level precision-recall AUCs of 0.659 for different future time steps, which outperform the baseline (0.575). Additionally, we expand the original benchmark dataset with observations from Europe and also show that our model achieves higher accuracy when adding GEFSv12 weather forecast data. FireWatch, as a single model, can provide cumulative fire-risk maps across varying forecast horizons while outperforming all FireMPC metrics. Code and data will be released.",
+   "authors": [
+    "Niklas Christoph Koser",
+    "Patryk Bartkowiak",
+    "Helge Wrede",
+    "Enrico Ronchi",
+    "Wojtek Pałubicki",
+    "S{ö}ren Pirk"
+   ],
+   "url": "https://arxiv.org/abs/2612.31316",
+   "pdf_url": "https://arxiv.org/pdf/2612.31316v1",
+   "doi": "",
+   "venue": "arXiv cs.CV",
+   "source": "arxiv",
+   "published": "2026-12-18",
+   "keyword_hits": 4,
+   "score": 2.0,
+   "relevant": false,
+   "reason": "纯遥感/时空预测模型，不涉及LLM或代码生成，与研究方向无关。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "将野火预测建模为稠密时空生存预测任务，用时空transformer预测首次起火概率。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.30950",
+   "title": "SpatialAfford: Unified Spatial Context Parsing for 3D Affordance Grounding",
+   "abstract": "3D affordance grounding aims to localize fine-grained actionable regions in 3D scenes from natural-language instructions. It remains challenging due to spatial ambiguity among similar entities and localization uncertainty caused by sparse, irregular, and partially visible affordance regions. Existing methods primarily exploit scene context for target identification, leaving its role in subsequent affordance localization underexplored. To address these challenges, we propose SpatialAfford, a unified scene-centric framework for zero-shot 3D affordance grounding. SpatialAfford introduces a contextual view curation module that organizes multi-view observations into 3D entity groups and curates relation-consistent views through semantic and spatial reasoning. It then employs a hierarchical affordance localization module that leverages intermediate 3D affordance hypotheses to guide targeted re-observation and progressive refinement across real and rendered views. By integrating both modules, SpatialAfford improves both target disambiguation and fine-grained affordance localization. Extensive experiments on SceneFun3D demonstrate that SpatialAfford achieves state-of-the-art performance, validating its effectiveness. Code is available at https://github.com/LandDreamer/SpatialAfford",
+   "authors": [
+    "Zengran Wang",
+    "Huiqun Wang",
+    "Chunjie Wang",
+    "Xiao Liu",
+    "Di Huang"
+   ],
+   "url": "https://arxiv.org/abs/2612.30950",
+   "pdf_url": "https://arxiv.org/pdf/2612.30950v1",
+   "doi": "",
+   "venue": "arXiv cs.CV",
+   "source": "arxiv",
+   "published": "2026-12-18",
+   "keyword_hits": 1,
+   "score": 2.0,
+   "relevant": false,
+   "reason": "3D视觉可供性定位，虽含空间推理但非LLM4GIS或SQL方向，借鉴有限。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "提出SpatialAfford框架做零样本3D可供性定位，含空间上下文解析。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "doi:10.1016/j.sftr.2026.102366",
+   "title": "Territorial Spatial Governance in China under Digital Transformation: A Review of Evolutionary Stages and Technology–Governance Co-evolution Mechanisms",
+   "abstract": "Digital transformation is reshaping territorial spatial governance in China, yet sustained technological investment has not consistently improved governance capacity and has often reinforced departmental fragmentation. This review examines the governance mechanisms and institutional conditions through which digital technologies affect governance objectives, processes, and outcomes. Drawing on an integrative literature review, policy analysis, and publicly available project materials, it clarifies the multidimensional meaning of territorial space and traces three stages of governance: industrial-development-oriented traditional management, spatial-control-oriented informatization, and ecological-civilization-oriented digital governance, with the establishment of the Ministry of Natural Resources in 2018 marking a key institutional transition. The analysis identifies a shift from static control to dynamic, intelligent coordination, pursued through the digitization of governance objects, capitalization of data resources, transformation of information into knowledge, and intelligent public services. It proposes a technology–governance co-evolution framework comprising spatiotemporal sensing, intelligent data management, human–machine hybrid algorithms, and computing-power infrastructure. These capabilities influence governance through monitoring and accountability, power reconfiguration, decision-rights negotiation, and capability redistribution. However, institutional arrangements determine whether technological potential translates into governance gains, as illustrated by persistent data silos. The framework offers propositions for future empirical testing and insights for China's digital governance and other countries with comparable institutional conditions.",
+   "authors": [
+    "Xinying Zhong",
+    "Jingxiang Gao",
+    "Changzeng Tang",
+    "Yong Feng",
+    "Zengke Li",
+    "Jingjin Huang",
+    "Yujin Wu"
+   ],
+   "url": "https://doi.org/10.1016/j.sftr.2026.102366",
+   "pdf_url": "https://www.sciencedirect.com/science/article/pii/S2666188826007239/pdf",
+   "doi": "10.1016/j.sftr.2026.102366",
+   "venue": "Sustainable Futures",
+   "source": "openalex",
+   "published": "2026-12-18",
+   "keyword_hits": 0,
+   "score": 2.0,
+   "relevant": false,
+   "reason": "国土空间治理政策综述，提及智能算法但无LLM技术细节，仅沾边LLM4GIS大方向。",
+   "tags": [
+    "LLM4GIS"
+   ],
+   "tldr": "综述中国国土空间治理数字化转型阶段与技术-治理协同演化机制。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "doi:10.5281/zenodo.25390461",
+   "title": "RETHINKING THE CONTINUITY OF GEOGRAPHY UNDER POSTDISCIPLINARY CONDITIONS: THE GEOGRAPHICAL EPISTEMIC REPERTOIRE, PROCESSUAL ONTOLOGY AND ARTIFICIAL INTELLIGENCE",
+   "abstract": "This study addresses the problem of geography’s epistemic identity under conditions of postdisciplinary scientific knowledge production. Its main objective is to develop a processual-ontological model of the geographical epistemic repertoire capable of explaining epistemic continuity without presupposing invariant disciplinary attributes or institutional persistence. The investigation focuses on four interrelated questions concerning the repertoire’s ontological status and constituent epistemic powers, the causal mechanisms sustaining its continuity and internal differentiation, the relationship between institutional transformation and epistemic reproduction, and the potential implications of generative artificial intelligence for geographical epistemic continuity. The study adopts a theoretical-conceptual approach combining selective conceptual genealogy, theoretical reconstruction and conceptual synthesis. It integrates Ankeny and Leonelli’s (2016) conception of research repertoires with Storm’s (2021) processual ontology of social kinds. Through a comparative interpretation of historical traditions of geographical inquiry, we identify recurrent epistemic capacities and reconstruct the mechanisms potentially underlying their causal reproduction. The model’s analytical implications are explored through two institutional probes concerning the restructuring of Australian university geography and Slovakia’s basic education curriculum reform. We conceptualise the geographical epistemic repertoire as a historically constituted dynamic cluster of four interconnected epistemic powers: spatialisation, contextualisation, synthesisation and geographical representation. Its potential continuity is explained through dynamic-nominalist and mimetic anchoring, while ergonic convergence accounts for functionally similar capacities that need not share genealogical continuity. We distinguish homeostatic reproduction from heterostatic differentiation and identify three possible developmental trajectories: continued differentiation, weakening causal anchoring and epistemic fragmentation. The institutional probes illustrate why organisational persistence and epistemic continuity cannot be treated as equivalent. Generative artificial intelligence might facilitate postdisciplinary recombination while potentially transforming the selection, validation and transmission of epistemic resources. However, its effects on causal anchoring remain empirically unverified. The study advances a processual-ontological reconceptualisation of geographical identity by shifting the analytical focus from invariant disciplinary characteristics to the causal reproduction of historically interconnected epistemic powers. Its principal theoretical contribution lies in distinguishing genealogical continuity, functional convergence and institutional persistence, while providing a framework for explaining how geographical epistemic identity could be maintained, transformed or fragmented under postdisciplinary conditions. The proposed model establishes a basis for future empirical investigations of the mechanisms sustaining geographical ways of knowing across changing institutional and technological contexts.",
+   "authors": [
+    "René Matlovič",
+    "Kvetoslava Matlovičová"
+   ],
+   "url": "https://doi.org/10.5281/zenodo.25390461",
+   "pdf_url": "https://zenodo.org/records/25390462/files/789-Rethinking-the-Continuity-of-Geography-under-Postdisciplinary-Conditions-the-Geographic-Epistemic-Repertoire-Processual-Ontology-and-Artificial-Intelligence.pdf",
+   "doi": "10.5281/zenodo.25390461",
+   "venue": "Folia Geographica",
+   "source": "openalex",
+   "published": "2026-12-18",
+   "keyword_hits": 14,
+   "score": 1.0,
+   "relevant": false,
+   "reason": "纯理论地理学哲学讨论，不涉及LLM方法或代码/SQL生成，无借鉴价值。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "从过程本体论角度讨论后学科条件下地理学知识连续性与生成式AI的潜在影响。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.30298",
+   "title": "Multi-Agent Tsallis Actor-Critic for Autonomous Vehicle Fleet Coordination on Road Graph Networks",
+   "abstract": "We introduce the multi-vehicle road graph delivery problem, aimed at solving real-time delivery tasks using autonomous vehicle fleets. Our approach utilizes road graph representations to accurately capture the characteristics of urban road networks. To address this problem efficiently, we propose a multi-agent reinforcement learning (MARL) framework incorporating an attention-based state encoder, which effectively encodes the road network structure and package information. Our modified implementation of a multi-agent Tsallis actor-critic (MATAC) algorithm, combined with the state encoder, is trained to collaboratively minimize delivery makespan using individualized rewards that encourage cooperative vehicle routing behaviors. Experimental results on multiple benchmark maps demonstrate that our algorithm significantly reduces the makespan more than heuristic approaches, while achieving inference times much faster than an exact optimization method with competitive solution quality. These results highlight the applicability of our method for large-scale real-time delivery scenarios involving autonomous vehicles.",
+   "authors": [
+    "Geunje Cheon",
+    "Junseok Kim",
+    "Gunmin Lee",
+    "Subin Shin",
+    "Jeongho Park",
+    "Jaewon Lee",
+    "Hyeokjin Kwon",
+    "Songhwai Oh"
+   ],
+   "url": "https://arxiv.org/abs/2612.30298",
+   "pdf_url": "https://arxiv.org/pdf/2612.30298v1",
+   "doi": "10.23919/ICCAS66577.2025.11301391",
+   "venue": "arXiv cs.RO",
+   "source": "arxiv",
+   "published": "2026-12-18",
+   "keyword_hits": 7,
+   "score": 1.0,
+   "relevant": false,
+   "reason": "多智能体强化学习路径规划，与LLM、代码生成、空间SQL均无关。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "提出多智能体Tsallis actor-critic框架用于路网上的自动驾驶车队配送协调。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.30226",
+   "title": "Emergent structure of the action landscape learned from data",
+   "abstract": "Energy-based diffusion models probe the collective structure of complex data through a learned action functional. We investigate this functional across two-dimensional Ising configurations, human faces, and geographic map patches to determine how symmetry, geometry, and topology emerge in these energy landscapes. Deformations of the energy distribution under dataset transformations quantify symmetry breaking, recovering $\\mathbb{Z}_2$ spin-inversion invariance and its field-induced breaking in the Ising model while separating approximate reflection and translation symmetries from broken ones in images. Locally, constrained energy minimization restores sparsely perturbed pixels, confirming that data configurations reside near local minima, while diagonal Hessian maps reveal interconnected spatial structures whose loop-dominated topology we characterize with Euler-characteristic filtrations. Finally, regression onto a local derivative expansion shows that terms through second order explain about two thirds of the face energy variance (saturating near $85\\%$), whereas irreducible residuals and off-manifold flows point to nonlocal correlations. Together, these results establish an effective field-theoretic perspective on how diffusion models organize high-dimensional data.",
+   "authors": [
+    "Jinyang Li",
+    "Yang-yang Tan",
+    "Guoqing Zhang",
+    "Satoshi Iso",
+    "Lingxiao Wang"
+   ],
+   "url": "https://arxiv.org/abs/2612.30226",
+   "pdf_url": "https://arxiv.org/pdf/2612.30226v1",
+   "doi": "",
+   "venue": "arXiv hep-th",
+   "source": "arxiv",
+   "published": "2026-12-18",
+   "keyword_hits": 3,
+   "score": 1.0,
+   "relevant": false,
+   "reason": "纯扩散模型理论分析，仅提及地图块数据，不涉及LLM、SQL或地学代码生成，无借鉴价值。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "用能量扩散模型分析Ising、人脸与地图块数据中的对称性与拓扑结构。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.29962",
+   "title": "Failure Has a Footprint: Rethinking Sidewalk Robot Failure in Public Space",
+   "abstract": "As service robots enter public streets, their failures raise challenges for the management of shared public space. A stopped sidewalk robot can obstruct pedestrian access and disproportionately affect disabled pedestrians who depend on continuous accessible routes. Prior HRI research has examined how robots communicate failure, seek help, and recover, yet the stopping positions of failed robots, their impacts on pedestrian accessibility, and the restoration of pedestrian access have received less attention. We present a multi-scale analytical framework for public robot failure based on three capacities: robotic residual mobility, urban spatial affordance, and institutional restoration capability. We examine these capacities through robot-level simulation, a spatial audit of sidewalk networks, and analysis of robot regulations and municipal obstruction records. Simulation results show that limited residual mobility can improve pedestrian clearance. With a 2 m repositioning budget, maximizing clear width leaves similar pedestrian clearance to access-aware repositioning but obstructs accessibility features in 16.8% of stops, compared with 0.6%. The benefits of residual mobility are constrained by urban spatial affordance: 28.0% of New York's sidewalk length lies on segments with no width-compliant stopping position, with the nearest qualifying segments often beyond the reach of local repositioning. Recent city rules impose 30-minute limits on robot idling or malfunction response, while municipal records of other sidewalk obstructions show days-scale administrative closure and rarely establish when access was restored. These findings show that safe failure handling depends on the broader robot--city--institution system, requiring coordination across onboard fallback strategies, urban deployment conditions, and institutional processes for restoring pedestrian access.",
+   "authors": [
+    "Kaizhen Tan",
+    "Tim Guangyu Wu",
+    "Diyu Zheng",
+    "ChengHe Guan"
+   ],
+   "url": "https://arxiv.org/abs/2612.29962",
+   "pdf_url": "https://arxiv.org/pdf/2612.29962v1",
+   "doi": "",
+   "venue": "arXiv cs.RO",
+   "source": "arxiv",
+   "published": "2026-12-18",
+   "keyword_hits": 3,
+   "score": 1.0,
+   "relevant": false,
+   "reason": "机器人HRI与城市空间审计，不涉及LLM或空间SQL，与核心方向无关。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "研究人行道机器人故障停靠位置对行人可达性的影响及制度恢复能力。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.31163",
+   "title": "ALP-FINEv1.0: Investigating kilometre-scale super-resolution for bias-corrected climate projections over Switzerland",
+   "abstract": "Regional climate models (RCMs) remain too coarse for local impact assessments, while km-scale dynamical ensembles remain expensive to run routinely. Machine-learning super-resolution (SR) could bridge this gap, but SR is mostly evaluated in idealised 'paired' settings, with coarse inputs derived from fine-scale observations. However, climate projections often require applying SR to bias-corrected (BC) runs with no daily correspondence to observations ('unpaired' setup). It is unclear what BC, SR and their interaction each contribute, and how the result compares with gridwise BC methods. Our ALP-FINEv1.0 framework separates the two: BC of RCM projections at their native ~12 km resolution, followed by SR trained on 1 km MeteoSwiss Spatial Analysis. For daily temperature and precipitation over Switzerland, we demonstrate our approach using three BC methods in combination with a deterministic U-Net and two generative SR models (residual diffusion and full-field conditional flow matching). We apply this BC+SR approach to three CMIP6 EUROCORDEX RCM simulations (SSP3-7.0), and undertake evaluation in both setups using a nine-year independent test set (2015--2023). While in the 'paired' setting, SR models outperform interpolation, the relative performance depends on the BC method in the 'unpaired' setup, with univariate BC providing the most robust inputs to SR models. 'Paired' benchmarks are thus an incomplete test of SR for climate projections, for which testing robustness to bias-corrected inputs, not only to warming, should become the standard. On trend preservation, all BC-SR chains stay within ~ 0.1 deg. of warming simulated by the RCM, whereas precipitation changes are largely affected by the BC method. Overall, combining univariate BC with SR offers an affordable route to km-scale projections where well-tuned km-scale dynamical ensembles remain unavailable.",
+   "authors": [
+    "Shivanshi Asthana",
+    "Erwan Koch",
+    "Sven Kotlarski",
+    "Tom Beucler"
+   ],
+   "url": "https://arxiv.org/abs/2612.31163",
+   "pdf_url": "https://arxiv.org/pdf/2612.31163v1",
+   "doi": "",
+   "venue": "arXiv physics.ao-ph",
+   "source": "arxiv",
+   "published": "2026-12-18",
+   "keyword_hits": 2,
+   "score": 1.0,
+   "relevant": false,
+   "reason": "纯机器学习气候降尺度，非LLM驱动，不涉及代码生成或空间SQL。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "提出BC+SR框架对瑞士气候投影做公里级超分辨率降尺度。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "doi:10.5281/zenodo.25370194",
+   "title": "The Evolution of Artificial Intelligence: From Symbolic Reasoning to Generative and Autonomous Artificial Intelligence",
+   "abstract": "Artificial intelligence (AI) has evolved from early theories of machine intelligence and rule-based reasoning into a broad technological field that now includes machine learning, deep learning, generative AI, foundation models, multimodal systems, and autonomous agents. This review examines the historical development of AI, the major technological transitions that have shaped the field, its contributions across important application areas, and the challenges that continue to influence its development. The review traces the movement from symbolic AI and knowledge-based systems to data-driven learning, neural networks, deep learning, and modern generative models. It also examines the growing role of AI in healthcare, education, telecommunications, finance, manufacturing, agriculture, transportation, cybersecurity, energy, and scientific research. AI has contributed significantly to automation, decision support, productivity improvement, prediction, optimization, personalization, and scientific discovery. However, its development is accompanied by important concerns, including algorithmic bias, limited explainability, poor data quality, privacy and security risks, hallucination, high energy consumption, employment disruption, and wider ethical challenges. The review further considers responsible AI governance, safety, international cooperation, technical standards, regulation, and human oversight. Current developments indicate a gradual transition toward foundation models, multimodal intelligence, AI agents, robotics, and closer human–AI collaboration. Future research is expected to focus on reliable reasoning, generalization, efficient AI, embodied intelligence, trustworthy autonomous systems, and approaches that combine different AI paradigms. Overall, the historical progression of AI demonstrates that future advances will depend not only on increasing computational capability, but also on developing AI systems that are reliable, adaptable, safe, explainable, efficient, and beneficial to society.",
+   "authors": [
+    "Minah-Eeba W.",
+    "Abdul- Wajid M. O."
+   ],
+   "url": "https://doi.org/10.5281/zenodo.25370194",
+   "pdf_url": "https://zenodo.org/records/25370195/files/The%20Evolution%20of%20Artificial%20Intelligence%20From%20Symbolic%20Reasoning%20to%20Generative%20and%20Autonomous%20Artificial%20Intelligence.pdf",
+   "doi": "10.5281/zenodo.25370194",
+   "venue": "Zenodo (CERN European Organization for Nuclear Research)",
+   "source": "openalex",
+   "published": "2026-12-18",
+   "keyword_hits": 2,
+   "score": 1.0,
+   "relevant": false,
+   "reason": "泛泛的AI历史综述，无地学或SQL具体内容，借鉴价值极低。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "综述AI从符号推理到生成式与自主智能体的演进历程。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "doi:10.1007/s43926-026-00523-3",
+   "title": "A systematic review of deep learning based intrusion detection for Internet of Things networks",
+   "abstract": "Internet of Things (IoT) devices now outnumber the security measures meant to protect them, and each new device is a potential entry point for attackers. Automated intrusion detection systems (IDS) that run without constant human oversight have become necessary. Deep learning (DL) is among the strongest tools for this task, learning spatial and temporal patterns from raw traffic and removing manual feature engineering. We reviewed 173 studies published between 2020 and 2026 following Preferred Reporting Items for Systematic Reviews and Meta-Analyses (PRISMA) guidelines. The dominant trend is a shift toward hybrid architectures: CNN-LSTM combinations, Graph Neural Networks (GNNs), and transformer models, which routinely exceed 99% accuracy on benchmarks such as CICIoT2023, Edge-IIoTset, and BoT-IoT. Those numbers hide a deeper tension we formalise as the IDS Trilemma: no method delivers strong detection, fast inference, and a small enough footprint for real edge hardware at once. We define the trilemma, operationalise it with measurable indicators, and position representative studies on its three axes, finding that only one reports hardware-validated measurements on all three. Recent work responds in three ways: lightweight architectures (quantised TCNs, EdgeBERT, CNN-LSTM hybrids), GAN-generated traffic to correct class imbalance, and Federated Learning (FL) to train without centralising data. A meta-analysis shows reported accuracy depends more on dataset and evaluation protocol than architecture, and fewer than one in ten studies report any latency, memory, or on-device metric. Key gaps remain: little hardware-in-the-loop testing, fragility to adversarial evasion and poisoning, and Explainable AI (XAI) overhead. The field should prioritise deployable, privacy-respecting, transparent systems over marginal accuracy gains.",
+   "authors": [
+    "Chhakchhuak Laldinsanga",
+    "Jamal Hussain",
+    "Verónica Vargas-Alejo"
+   ],
+   "url": "https://doi.org/10.1007/s43926-026-00523-3",
+   "pdf_url": "https://link.springer.com/content/pdf/10.1007/s43926-026-00523-3.pdf",
+   "doi": "10.1007/s43926-026-00523-3",
+   "venue": "Discover Internet of Things",
+   "source": "openalex",
+   "published": "2026-12-19",
+   "keyword_hits": 1,
+   "score": 0.0,
+   "relevant": false,
+   "reason": "IoT安全综述，与地理信息、LLM代码生成、Text-to-SQL均无关。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "系统综述物联网入侵检测的深度学习方法与部署三难困境。",
+   "deep_read": null,
+   "fulltext_used": false
+  }
+ ],
+ "generated_at": "2026-12-21T15:31:00+08:00"
+}
