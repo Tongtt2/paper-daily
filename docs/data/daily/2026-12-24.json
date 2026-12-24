@@ -1,0 +1,545 @@
+{
+ "date": "2026-12-24",
+ "papers": [
+  {
+   "id": "arxiv:2612.38201",
+   "title": "Is the Model to Blame? Auditing Column Errors in Text-to-SQL",
+   "abstract": "Text-to-SQL models are evaluated by comparing the result of each generated query with that of a single reference query, so any difference is counted as an error of the model. However, when a generated query uses a different column from the reference, the cause may lie in the schema, which can store the same information in two columns, or in the question, whose wording can allow more than one reading. In this paper, we audit the column substitutions that one LLM makes on the BIRD development set and attribute each of them to the schema, the question or the model. Our audit shows that 61.2% of the substitutions that receive a cause come from ambiguity rather than from the model, and 54.5% when the substituted column must also answer the question at the level of detail it asks for. Judges from three model families give shares between 52.0% and 57.3% on the substitutions that all three decide, and the labels agree with human annotators. On a benchmark with planted ambiguity, the audit rarely blames the model. These results suggest that error analyses that count every wrong column as a model error overstate the errors of the model.",
+   "authors": [
+    "Sepideh Entezari Maleki",
+    "Mohammadreza Pourreza",
+    "Davood Rafiei"
+   ],
+   "url": "https://arxiv.org/abs/2612.38201",
+   "pdf_url": "https://arxiv.org/pdf/2612.38201v1",
+   "doi": "",
+   "venue": "arXiv cs.CL",
+   "source": "arxiv",
+   "published": "2026-12-23",
+   "keyword_hits": 8,
+   "score": 7.0,
+   "relevant": true,
+   "reason": "错误归因与评测方法可直接迁移到GeoSQL：空间schema歧义（如几何列、坐标系）同样会导致误判，值得借鉴。",
+   "tags": [
+    "Text-to-SQL",
+    "Benchmark/评测"
+   ],
+   "tldr": "审计Text-to-SQL列替换错误，归因于schema歧义、问题歧义或模型本身。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.38404",
+   "title": "UAV-MapVQA: Evaluating Foundation Models on Instance-to-Entity Grounding Question Answering across UAV Imagery and Vector Maps",
+   "abstract": "Current aerial perception benchmarks largely evaluate class-level recognition within the image plane, such as detection, counting, and scene understanding, but do not test whether models can ground visual instances to their corresponding real-world entities in a vector map. This capability is critical for UAV applications that rely on vector maps as compact, structured world knowledge for linking observations to semantics, attributes, and spatial context. We introduce UAV-MapVQA, the first benchmark for cross-view instance-level grounding and geospatial reasoning between UAV images and vector maps. The benchmark contains 336K multiple-choice QA pairs generated from 14,000 real-world UAV images collected across 3 countries (USA, China, and Germany) and more than 1,000 km of flights, using an automatic registration and formally verified QA generation pipeline with human validation. It spans eight tasks across four levels. Each question is provided with two alternative representations of the same vector map (a rendered raster map and a structured entity table), enabling controlled study of how map representation affects cross-view grounding and geospatial reasoning. Evaluating 15 foundation models, we find that no zero-shot model exceeds 50% overall accuracy, against 94.8% for humans. Supervised fine-tuning on UAV-MapVQA raises Qwen2.5-VL-32B from 23.0% to 57.2%, surpassing all zero-shot models, yet a large gap to humans remains, and aligning the map to the UAV heading shows that orientation errors propagate into downstream reasoning but explain only part of this gap. Fine-tuning also raises Gemma 3 27B accuracy from 26.9% to 50.8% on Visual and from 30.1% to 48.5% on Tabular. These findings expose major gaps in cross-view instance grounding and map-conditioned geospatial reasoning, establishing UAV-MapVQA as a new evaluation and training resource for map-aware multimodal intelligence.",
+   "authors": [
+    "Zhiyun Deng",
+    "Shuo Xing",
+    "Austin Case",
+    "Sichang Su",
+    "Zeping Liu",
+    "Qian Cao",
+    "Yutian Pang",
+    "John-Paul Clarke",
+    "Zhengzhong Tu",
+    "Gengchen Mai",
+    "Luis Sentis"
+   ],
+   "url": "https://arxiv.org/abs/2612.38404",
+   "pdf_url": "https://arxiv.org/pdf/2612.38404v1",
+   "doi": "",
+   "venue": "arXiv cs.CV",
+   "source": "arxiv",
+   "published": "2026-12-23",
+   "keyword_hits": 26,
+   "score": 6.5,
+   "relevant": false,
+   "reason": "多模态地图理解与地理空间推理评测，属LLM4GIS次要方向；其地图表示对比与评测设计可借鉴到空间问答benchmark构建。",
+   "tags": [
+    "多模态/地图",
+    "Benchmark/评测",
+    "空间推理"
+   ],
+   "tldr": "构建UAV影像与矢量地图跨视角实例级定位问答基准，评测15个基础模型。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "doi:10.3390/ijgi0004699257",
+   "title": "Implications for GIS Education Based on Systematic Literature Review on Agentic AI",
+   "abstract": "Agentic AI is reshaping Geographic Information Science (GIS) workflows, prompting a reassessment of the knowledge and competencies required in GIS education. This systematic literature review examines studies identified through Web of Science and Scopus, focusing on the capabilities of multi-agent systems across GIS knowledge areas, their implications for GIS curricula, potential to broaden participation in GIS, and socio-economic implications. Findings show that multi-agent systems generally outperform single-agent configurations and general-purpose Large Language Models (LLMs). However, limitations in foundational GIS concepts made their performance inferior to human experts. When combined with human-in-the-loop validation, agentic AI can achieve high levels of accuracy. Current studies show strong performance in some aspects of spatial analytics and modeling, programming, geospatial workflow, and SQL-based tasks, while capabilities in areas such as cartography remain limited. Natural language interfaces lower technical barriers but also introduce risks arising from prompt ambiguity and the inherent limitations of LLMs, including hallucination, bias, and inaccuracies. The review further identifies socio-economic considerations, including computational efficiency, sustainability, security, privacy, trust, reliability, accountability, equity, and workforce transformation. Drawing on these findings, we propose directions for adapting GIS curricula to foster the effective and responsible use of agentic AI.",
+   "authors": [
+    "Xintong Hu",
+    "Jingzhe Zhang",
+    "Tingting Zhu"
+   ],
+   "url": "https://doi.org/10.3390/ijgi0004699257",
+   "pdf_url": "https://www.mdpi.com/2220-9964/16/1/1/pdf",
+   "doi": "10.3390/ijgi0004699257",
+   "venue": "ISPRS International Journal of Geo-Information",
+   "source": "openalex",
+   "published": "2026-12-22",
+   "keyword_hits": 24,
+   "score": 6.5,
+   "relevant": false,
+   "reason": "综述指出多智能体在SQL类任务与空间分析编程上表现较强，可为GeoSQL智能体框架与评测设计提供参考，但无新方法。",
+   "tags": [
+    "LLM4GIS",
+    "AutoResearch/科研智能体",
+    "GeoSQL/空间SQL"
+   ],
+   "tldr": "系统综述Agentic AI在GIS各知识领域的能力及对GIS教育的启示。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "doi:10.1145/3843220",
+   "title": "Retrieval Augmented Generation for Relative Distance-based Spatial Reasoning",
+   "abstract": "Large Language Models (LLMs) can be applied to various real-world tasks, many of which require spatial reasoning, like pattern-based spatial search, Point of Interest (POI) recommendation, and itinerary or travel planning. However, on their own LLMs have been shown to lack reliable spatial reasoning capabilities, especially about distances. Further, success at these tasks requires the LLM to have been exposed to the relevant places and to successfully disambiguate their spatial interpretations, which is affected by the popularity of the place name. To address these problems, we develop a novel approach using spatial Retrieval Augmented Generation (RAG) to enable an LLM to use relevant distance information not explicitly learned during training when answering spatial questions that involve distance reasoning. Our method encodes a spatial graph of geodesic and road network distances between cities and towns, as well as a mapping to their alternative names, and compares a variety of techniques to provide the LLM with the appropriate spatial context from those knowledge stores. By incorporating relevant spatial information, our method significantly outperforms the baseline LLM on several tasks requiring distance-based spatial reasoning, including nearest-neighbor questions and distance analogy questions. We further show through experiments which graph storage and retrieval methods perform best, and which are brittle when applied to more challenging questions. Given the vast array of possible places an LLM could be asked to reason about, our work offers a first step towards providing a rudimentary distance-oriented spatial “world model” to complement the vast linguistic knowledge held in LLMs.",
+   "authors": [
+    "Nicole R. Schneider",
+    "Nandini Ramachandran",
+    "Kent O’Sullivan",
+    "Hanan Samet"
+   ],
+   "url": "https://doi.org/10.1145/3843220",
+   "pdf_url": "https://dl.acm.org/doi/pdf/10.1145/3843220",
+   "doi": "10.1145/3843220",
+   "venue": "ACM Transactions on Spatial Algorithms and Systems",
+   "source": "openalex",
+   "published": "2026-12-22",
+   "keyword_hits": 15,
+   "score": 6.5,
+   "relevant": false,
+   "reason": "空间知识检索增强LLM推理，与地理空间推理评测相关；其图结构检索思路可迁移到空间数据库问答的上下文注入。",
+   "tags": [
+    "空间推理",
+    "LLM4GIS",
+    "其他"
+   ],
+   "tldr": "用空间RAG将距离图结构注入LLM，提升距离类空间推理问答。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "doi:10.1145/3828544",
+   "title": "Multimodal and Multiscale Spatiotemporal Semantic Search and Recommendation with AI Foundation Models",
+   "abstract": "Semantic search and recommendation of similar documents, such as news and reports about unusual environmental events (e.g., a dead whale washed ashore in Alaska) that contain spatial and temporal information, is a critical task in Geographic Information Retrieval (GIR). This work presents a novel framework that leverages AI foundation models, including Large Language Models (LLMs) and Vision-Language Models (VLMs), to enable effective similarity search and ranking for such event documents. To support this goal, we introduce two new strategies: (1) Context-Aware Multimodal Event Retrieval Algorithm (CAMERA), which fuses textual and visual information to generate richer embeddings than those derived from text alone; and (2) Adaptive Spatial and Temporal Re-ranking Algorithm (ASTRA), which improves similarity ranking by incorporating scale-dependent spatiotemporal relevance alongside semantic similarity. Experimental results, using a dataset from the Local Environmental Observer Network, demonstrate that our VLM-enhanced methods outperform unimodal, LLM-based approaches in similarity ranking effectiveness. By automatically linking relevant event reports, the proposed framework helps both data curators and the general public gain deeper insights into environmental change and its localized impacts. These findings highlight the potential of AI foundation models to advance GIR through multifaceted, intelligent analysis that integrates key geographic concepts: space, time, scale, and semantics.",
+   "authors": [
+    "Yuanyuan Tian",
+    "Wenwen Li",
+    "Xiao Chen",
+    "Michael Brook",
+    "Michael Brubaker",
+    "Anna K. Liljedahl",
+    "Chitta R. Baral"
+   ],
+   "url": "https://doi.org/10.1145/3828544",
+   "pdf_url": "",
+   "doi": "10.1145/3828544",
+   "venue": "ACM Transactions on Spatial Algorithms and Systems",
+   "source": "openalex",
+   "published": "2026-12-22",
+   "keyword_hits": 5,
+   "score": 5.0,
+   "relevant": false,
+   "reason": "属LLM4GIS地理信息检索方向，但非代码生成或SQL，方法对GeoSQL借鉴有限。",
+   "tags": [
+    "LLM4GIS",
+    "多模态/地图"
+   ],
+   "tldr": "用LLM与VLM融合文本视觉嵌入，做地理事件文档的语义检索与时空重排序。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.39166",
+   "title": "Re3D: Towards Agentic Spatial Reasoning via Recursive 3D-Guided Evolution from Videos",
+   "abstract": "Spatial reasoning is an important problem for world modeling and embodied AI. Despite recent progress, most existing approaches operate on a fixed set of sampled frames, lacking in-depth exploration of the relevant 3D space in videos for reliable reasoning. To alleviate this problem, we introduce Re3D, a training-free agent system for spatial reasoning via Recursive 3D-guided evolution, which alternates between measuring on a 3D map and updating this map with newly selected frames. Specifically, Re3D comprises three core agents. First, a Perceiver agent leverages tools to parse clues from the current frames and measures the current 3D map to identify missing clues. Second, a Reconstructor agent explores new frames relevant to the missing clues and uses them to update the 3D map with complementary evidence. The two agents repeat this cycle to refine the map from coarse to fine. Finally, a Reasoner agent receives the clues verified by an Evidence Gate to achieve robust spatial reasoning. Without any training, Re3D achieves state-of-the-art results on four spatial reasoning benchmarks, surpassing spatial MLLMs, agents, and even several closed-source models. For example, Re3D reaches 73.9 on VSI-Bench, surpassing Cambrian-S (67.5) and GPT-5.4 (55.5). It also reaches 46.3 on STI-Bench, 45.9 on UCS-Bench, and 49.1 on OVO-S-Bench, the best among open-weight approaches.",
+   "authors": [
+    "Junlin He",
+    "Zikang Wang",
+    "Delin Zhao",
+    "Zhengrong Yue",
+    "Shaobin Zhuang",
+    "Xiaoyu Chen",
+    "Yali Wang"
+   ],
+   "url": "https://arxiv.org/abs/2612.39166",
+   "pdf_url": "https://arxiv.org/pdf/2612.39166v1",
+   "doi": "",
+   "venue": "arXiv cs.CV",
+   "source": "arxiv",
+   "published": "2026-12-23",
+   "keyword_hits": 22,
+   "score": 3.5,
+   "relevant": false,
+   "reason": "面向视频/具身3D空间推理，非GIS或SQL方向；其agent循环与证据门控思路略有借鉴，但地理相关性弱。",
+   "tags": [
+    "空间推理",
+    "其他"
+   ],
+   "tldr": "提出免训练多智能体系统，通过递归3D地图演化做视频空间推理。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.38342",
+   "title": "Code of Conduct: Code-Only Policies for Embodied Urban Navigation",
+   "abstract": "Just as in human social life, most smooth motions along an urban sidewalk are continuous and permissible, while safe conduct hinges on excluding discrete inadmissible actions. Learning those boundaries from demonstrations demands broad coverage of rare encounters, whereas online language agents handle unfamiliar scenes only by consuming inference time while traffic keeps moving. We present Code of Conduct (CoCo), a Code-Only-as-Policy framework in which an offline coding agent revises executable functions via recursive self-improvement to cover both common norms and corner cases. On the street, these discrete skills predict gap occupancy, verify ground support and constrain a continuous planner without online language calls. To test interactive conduct, we introduce CityNav, a shared-clock benchmark covering crowded sidewalks, intersections and shared streets across varied traffic and weather. On CityNav, CoCo achieves 33.60% safe success and outperforms the strongest online vision language agent by 2.10x while using only 27% of its per-step compute. Under sparse goals, CoCo outperforms FlowPilot by 3.73x, and the identical library transfers zero-shot to real reconstructions in ABotN-Bench, where it reaches 89.8% outdoor PointBench success to surpass ABot-N0 and approach ABot-N1. These results establish Code-Only-as-Policy as a more general, interpretable and safer paradigm for embodied urban navigation.",
+   "authors": [
+    "Alan Liang",
+    "Mengyang Li",
+    "Shengmin Song",
+    "Youquan Liu",
+    "Minghao Wang",
+    "Yu Yang",
+    "Dongyue Lu",
+    "Wei Chow",
+    "Yue Liao",
+    "Lingdong Kong",
+    "Runnan Chen"
+   ],
+   "url": "https://arxiv.org/abs/2612.38342",
+   "pdf_url": "https://arxiv.org/pdf/2612.38342v1",
+   "doi": "",
+   "venue": "arXiv cs.RO",
+   "source": "arxiv",
+   "published": "2026-12-23",
+   "keyword_hits": 8,
+   "score": 3.0,
+   "relevant": false,
+   "reason": "代码生成+自我改进范式可借鉴到地学代码生成，但任务为城市导航机器人，与GIS/SQL关联有限。",
+   "tags": [
+    "地学代码生成",
+    "其他"
+   ],
+   "tldr": "提出代码即策略框架，离线编码智能体递归自改进生成可执行导航技能函数。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.38928",
+   "title": "A harmonised multiscale dataset of human and Earth systems across political jurisdictions",
+   "abstract": "Coupled human and Earth system processes unfold across nested geographical scales. However, environmental observations sit on regular grids whereas socioeconomic statistics follow political borders that change over time. Analyses confined to a single scale miss substantial within-country variation, and moving across scales without aligned boundaries, valid cells, and weights introduces silent inconsistencies. We present Matrioskale, a harmonised multiscale dataset of 19,137 human and Earth system indicators drawn from 80 open sources across 28 domains. Spanning mainly 1850-2025, it links four nested levels - 3,205 first-order subnational regions, 260 versioned countries and territories, 973 country groups in 54 international partitions, and the globe - alongside geodesic coastal bands. Exact polygon-grid intersections provide both territorial and population-weighted averages (which can shift a country's mean temperature by more than 10 degrees C), and differences from publisher-reported totals are documented and attributed. Matrioskale allows researchers to test how geographical scale, shifting borders, and aggregation weights shape coupled human-Earth measurements.",
+   "authors": [
+    "Carlos Rodriguez-Pardo",
+    "Massimo Tavoni"
+   ],
+   "url": "https://arxiv.org/abs/2612.38928",
+   "pdf_url": "https://arxiv.org/pdf/2612.38928v1",
+   "doi": "",
+   "venue": "arXiv cs.LG",
+   "source": "arxiv",
+   "published": "2026-12-23",
+   "keyword_hits": 2,
+   "score": 3.0,
+   "relevant": false,
+   "reason": "属地理数据基础设施，非LLM方法；其多边形-网格交集思路对空间SQL几何操作略有参考。",
+   "tags": [
+    "LLM4GIS",
+    "其他"
+   ],
+   "tldr": "构建跨政治边界多尺度人地系统协调数据集，含多边形-网格精确交集聚合。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "doi:10.1080/17538947.2026.2779952",
+   "title": "OpenRS-Net: fine-grained vision-language alignment for open-vocabulary remote sensing segmentation",
+   "abstract": "Remote sensing image segmentation has played a pivotal role in enabling precise land-cover classification and object detection. However, conventional segmentation approaches are hindered by reliance on predefined semantic categories and the requirement for labor-intensive manual annotations, thus restricting their adaptability to new classes and diverse remote sensing scenes. We propose OpenRS-Net, a framework that integrates pretrained vision-language models (VLMs) and large language models (LLMs) to segment user-specified categories without task-specific retraining. An LLM generates fine-grained visual descriptions for each target class, while a VLM aligns textual and visual representations. The framework combines fine-grained language prompt generation to improve image-text discrimination, global direction-aware and local precise alignment to enhance pixel-level correspondence for small and multi-oriented objects, and dual-stream guided upsampling that fuses CLIP semantic features with DINO structural features to recover high-resolution details and boundaries. Trained on LandDiscover50K, OpenRS-Net is evaluated on FLAIR, FAST, and ISPRS Potsdam, which are not used for training. OpenRS-Net achieves mIoUs of 24.81, 18.56, and 45.79, respectively, with an average of 29.72, outperforming the compared methods under the same evaluation protocol. These results indicate that OpenRS-Net provides an effective framework for open-vocabulary segmentation of complex remote sensing imagery.",
+   "authors": [
+    "Xiaoqing Zhao Chaojun Zhang Zhuo Feng Yuan Gao Xuchong Zhang Hongbin Sun \na \nState Key Laboratory of Human-Machine Hybrid Augmented Intelligence, Institute of Artificial Intelligence and Robotics, Xi’an Jiaotong University, Xi’an, China\n\nb \nSchool of Computer and Artificial Intelligence, Zhengzhou University, Zhengzhou, Henan, China"
+   ],
+   "url": "https://www.tandfonline.com/doi/full/10.1080/17538947.2026.2779952?af=R",
+   "pdf_url": "",
+   "doi": "10.1080/17538947.2026.2779952",
+   "venue": "IJDE",
+   "source": "rss",
+   "published": "2026-12-22",
+   "keyword_hits": 2,
+   "score": 3.0,
+   "relevant": false,
+   "reason": "LLM仅用于生成类别描述，属遥感分割而非地学代码生成或GeoSQL，借鉴价值有限。",
+   "tags": [
+    "多模态/地图"
+   ],
+   "tldr": "用LLM生成细粒度文本描述结合VLM实现开放词汇遥感影像分割。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.38762",
+   "title": "Active Spatial Reasoning Beyond Local Perception",
+   "abstract": "Recent benchmarks often frame spatial intelligence as a perception-centric task. Even within an active perception-action loop, actions often serve to obtain a local view that makes the answer directly apparent. Many real-world spatial questions, however, admit no such view: their premises may be distributed across rooms, their answers may depend on operations that have not yet been performed, or they may hold only after changes that have not yet happened. Answering such questions requires agents to acquire views of the relevant premises, recover their geometry in 3D, and integrate this evidence to infer spatial relationships and outcomes. We formalize this setting as active spatial reasoning beyond local perception, in which the views show only premises, never the answer, and introduce BeyondSight, a benchmark for this task with 2{,}000 episodes in 763 ProcTHOR houses. Across twelve vision-language models, the open models score near chance, mostly because they never acquire the evidence. GPT-6 Astra reaches 57.0%, yet even with the premises in view, it measures metric relations in the image plane. Agentic harnesses that add planning, memory and depth tools do not close this gap. Further analysis shows that agents are especially vulnerable on Global questions, whose premises lie in other rooms: plans name the right rooms but are not carried out, and memory does not track which premises were found. What agents lack is closed-loop execution of their plans, a memory that indexes the premises in 3D, and view selection that avoids perspective distortion of distances and angles.",
+   "authors": [
+    "Zihang Lin",
+    "Aditi Tiwari",
+    "Zhenhailong Wang",
+    "Heng Ji"
+   ],
+   "url": "https://arxiv.org/abs/2612.38762",
+   "pdf_url": "https://arxiv.org/pdf/2612.38762v1",
+   "doi": "",
+   "venue": "arXiv cs.CV",
+   "source": "arxiv",
+   "published": "2026-12-23",
+   "keyword_hits": 9,
+   "score": 2.5,
+   "relevant": false,
+   "reason": "室内具身空间推理基准，与GIS/地学代码及GeoSQL无直接关联，仅agent规划与记忆机制有微弱参考。",
+   "tags": [
+    "空间推理",
+    "其他"
+   ],
+   "tldr": "提出BeyondSight基准，评测智能体在室内3D环境中主动获取证据的空间推理。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.38366",
+   "title": "PUCS MinHash: Product-Union Consistent Sampling for Product Jaccard Similarity Estimation",
+   "abstract": "Jaccard similarity underpins large-scale similarity search, and MinHash is its canonical locality-sensitive hashing (LSH) family. For real-valued vectors, existing MinHash methods target the weighted Jaccard similarity ($J_{wt}$), which uses element-wise minimum and maximum. We study a different measure, the Product Jaccard index ($J_{prod}$), which replaces the minimum with a product and the maximum with a probabilistic sum. $J_{prod}$ arises wherever fractional values behave as independent occurrence probabilities: it is the ratio of the expected intersection to the expected union of independently sampled realizations, the expected overlap of rasterized shapes placed at random within grid cells, and the coefficient underlying the soft Jaccard objective used in image segmentation. Yet no MinHash scheme estimates $J_{prod}$: standard weighted MinHash converges to $J_{wt}$, not $J_{prod}$. We introduce Product-Union Consistent Sampling (PUCS), the first MinHash-style sketch for $J_{prod}$. PUCS models each vector element as an independent Poisson race whose arrivals are thinned by the element's magnitude, so that two objects collide exactly when their earliest retained arrival coincides. We prove that PUCS satisfies the exact collision identity $\\Pr[h(A)=h(B)] = J_{prod}(A,B)$ for all distinct $A, B \\in [0,1]^d$, while identical inputs always collide. PUCS recovers classical MinHash on binary inputs, and we show that $1 - J_{prod}$ satisfies the triangle inequality. Across geospatial polygon vectors and cheminformatics fingerprints, PUCS yields low-error estimates of $J_{prod}$. For geospatial vectors, it attains a target accuracy at shorter signature lengths than existing weighted MinHash baselines. Integrated into a filter-and-refine LSH system, PUCS enables accurate, scalable approximate nearest-neighbor search, with higher recall than FAISS-LSH on shape-similarity queries.",
+   "authors": [
+    "Raja Sunkara",
+    "Alima Subedi",
+    "Sankalpa Pokharel",
+    "Sai Yashwanth Rohith Sathinapalli",
+    "Oluwadamilola Durowoju",
+    "Satish Puri"
+   ],
+   "url": "https://arxiv.org/abs/2612.38366",
+   "pdf_url": "https://arxiv.org/pdf/2612.38366v1",
+   "doi": "",
+   "venue": "arXiv cs.DS",
+   "source": "arxiv",
+   "published": "2026-12-23",
+   "keyword_hits": 2,
+   "score": 2.0,
+   "relevant": false,
+   "reason": "地理空间相似性检索算法，不涉及LLM或SQL生成，借鉴价值很低。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "提出PUCS MinHash草图估计乘积Jaccard相似度，用于地理多边形相似检索。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "doi:10.3390/urbansci0004749397",
+   "title": "Tracking and Predicting Multidimensional Socioeconomic Development Imbalances and Structural Mismatch Across Cities in Four Chinese Provinces Using RegioGTS and SHAP",
+   "abstract": "Aggregate gains in multidimensional urban development can coexist with uneven element-level progress and persistent within-province disparities, yet these complementary aspects are rarely assessed within one measurement system. Using 605 city-year observations for 55 prefecture-level cities in Shandong, Hebei, Henan and Shanxi from 2013 to 2023, this study combines Gini and Theil decomposition, a Stability-Adjustment Gap diagnosis, RegioGTS spatiotemporal forecasting and fidelity-tested SHAP attribution. The overall index rose from 0.4021 to 0.5624, while its Gini coefficient fell from 0.1663 to 0.1142; within-province inequality remained dominant. SAG results identify which dimension scores are most sensitive to historically unstable element profiles. In rolling 2021 to 2023 evaluation, RegioGTS achieved a macro-MAE of 0.02275 and an R2 of 0.9443 under the original benchmark protocol; the same-inertia comparison shows dimension- and horizon-dependent advantages. Conditional 2024 to 2026 forecasts suggest modest and uneven improvement, but historical aggregate-error scenarios include outcomes without further overall growth. SHAP results describe dimension-specific predictive reliance rather than causal effects. The contribution is a reproducible framework that links inequality, temporal stability and leakage-aware forecasting at the city scale, with Environmental Governance treated as an element of Sustainable Infrastructure rather than a residual category. Relative convergence also coexists with limited absolute narrowing and trend-sensitive stability diagnoses.",
+   "authors": [
+    "Yitao Zhang",
+    "Jianhui Ma",
+    "Kai Zhang",
+    "Donghui Zhang"
+   ],
+   "url": "https://doi.org/10.3390/urbansci0004749397",
+   "pdf_url": "https://www.mdpi.com/2413-8851/11/1/1/pdf",
+   "doi": "10.3390/urbansci0004749397",
+   "venue": "Urban Science",
+   "source": "openalex",
+   "published": "2026-12-22",
+   "keyword_hits": 2,
+   "score": 2.0,
+   "relevant": false,
+   "reason": "传统时空统计与可解释性分析，未使用LLM，与GeoSQL及地学代码生成无关。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "结合基尼分解、RegioGTS预测与SHAP归因分析四省城市多维发展不平衡。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "doi:10.1038/s41467-026-80542-4",
+   "title": "Computer vision and the promise of a new era of data-driven planetary science",
+   "abstract": "Interpretation of spatial data returned by robotic exploration has been the backbone of planetary science since the 1950s. However, human data review cannot keep pace with the exponential rise in mission data volume. Modern computer vision promises to alleviate the ‘data utilization bottleneck’, enabling the extraction of information at unprecedented levels of detail and scale, while supporting concepts for spacecraft with substantial autonomous capabilities. Yet, human oversight and interpretation have proven to remain essential at present. Here, we examine the status quo of computer vision in planetary science, identify current roadblocks, and sketch out recommendations for the road ahead.",
+   "authors": [
+    "Valentin Tertius Bickel",
+    "Alfred S. McEwen"
+   ],
+   "url": "https://doi.org/10.1038/s41467-026-80542-4",
+   "pdf_url": "https://www.nature.com/articles/s41467-026-80542-4.pdf",
+   "doi": "10.1038/s41467-026-80542-4",
+   "venue": "Nature Communications",
+   "source": "openalex",
+   "published": "2026-12-22",
+   "keyword_hits": 0,
+   "score": 2.0,
+   "relevant": false,
+   "reason": "属遥感/行星科学CV综述，不涉及LLM代码生成或空间SQL，与核心方向无关。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "评述计算机视觉在行星科学中的应用现状、瓶颈与建议。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.38717",
+   "title": "DCSTD: Degradation-Conditioned Scale-Transition Distillation for Remote Sensing Image Dehazing",
+   "abstract": "Remote sensing images acquired under hazy atmospheric conditions often exhibit reduced contrast, color distortion, and weakened spatial details. Compact dehazing networks are attractive for deployment, but their reduced capacity can limit the preservation of structural information. This paper presents Degradation-Conditioned Scale-Transition Distillation (DCSTD), a teacher-student framework for remote sensing image dehazing. A Res2Net-based teacher guides a lightweight encoder-decoder student through normalized transitions between adjacent feature scales. Specifically, each feature tensor is converted into a channel-aggregated activation-energy map, spatially standardized, and differenced from the upsampled map at the adjacent coarser scale. To improve robustness to varying haze strengths, a stochastic atmospheric-scattering-inspired generator creates multiple degraded views from the same clear training image, and a cross-view consistency objective regularizes the student's scale-transition descriptors. The student is jointly optimized using paired reconstruction, cross-scale transition distillation, and multi-degradation consistency losses. Experimental results on both DHID and LHID demonstrate encouraging performance.",
+   "authors": [
+    "Zitong Wang",
+    "Jiahui Li",
+    "Xiulai Li",
+    "Chengchao Wang"
+   ],
+   "url": "https://arxiv.org/abs/2612.38717",
+   "pdf_url": "https://arxiv.org/pdf/2612.38717v1",
+   "doi": "",
+   "venue": "arXiv cs.CV",
+   "source": "arxiv",
+   "published": "2026-12-23",
+   "keyword_hits": 6,
+   "score": 1.0,
+   "relevant": false,
+   "reason": "纯遥感图像去雾，不涉及LLM、代码生成或空间SQL，与GeoSQL无关。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "提出教师-学生蒸馏框架用于遥感图像去雾，提升轻量网络结构保持能力。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.39108",
+   "title": "Balanced Supervoxel Clustering for Large-Scale Urban Meshes",
+   "abstract": "We present a balanced supervoxel clustering framework for large-scale urban meshes. Our method operates directly on mesh faces and combines mesh-aware feature learning with differentiable region partitioning. Under a target region budget, the partitioning loop alternates geometry-aware soft face assignments with updates of feature, spatial, and normal region representatives, while face adjacency supports feature propagation and regularizes assignments during training. After hard assignment, a lightweight connectivity enforcement step removes most residual disconnected components. Experiments on SUM and Wuhan show balanced semantic alignment, boundary preservation, and geometric regularity, with the highest ASA, GR, and Boundary F1 across all target budgets in the reported face-based evaluation. EV is highest at all seven budgets on Wuhan and six of seven on SUM. In downstream tests, pooling predictions from a fixed face classifier within our supervoxels yields the highest mIoU and overall accuracy on both datasets.",
+   "authors": [
+    "Qiaoyu Zhu",
+    "Guoqing Yang",
+    "Hui Huang"
+   ],
+   "url": "https://arxiv.org/abs/2612.39108",
+   "pdf_url": "https://arxiv.org/pdf/2612.39108v1",
+   "doi": "10.1109/TVCG.2026.3766341",
+   "venue": "arXiv cs.CV",
+   "source": "arxiv",
+   "published": "2026-12-23",
+   "keyword_hits": 3,
+   "score": 1.0,
+   "relevant": false,
+   "reason": "纯三维网格聚类方法，无LLM参与，与地学代码生成和空间SQL无关。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "提出面向大规模城市网格的平衡超体素聚类框架，结合网格特征学习与区域划分。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.39656",
+   "title": "Calibration Without a Calibration Set: Analytic Leave-One-Out Temperature Scaling for Ridge Classifiers",
+   "abstract": "Ridge classifiers provide an analytic approach to adapting pretrained models to downstream classification tasks by learning a linear prediction head through regularized least squares on frozen feature representations. However, applying softmax directly to their class scores can produce substantially underconfident predictions, even when classification accuracy is high. To address this problem, we propose an analytic calibration framework that requires no separate calibration set. The framework recovers exact leave-one-out predictions from a single ridge fit by analytically removing each training sample's influence on its own fitted scores. These predictions are used to jointly select the regularization strength and a positive score scale, equivalent to inverse temperature, by minimizing the leave-one-out negative log-likelihood. The computational formulation relies on Cholesky factorization and triangular solves, avoiding both the construction of the full hat matrix and repeated classifier fitting. Experiments on two remote sensing imagery datasets, AIDERv2 and EuroSAT, across four pretrained backbones demonstrate substantial improvements in probabilistic prediction quality, with calibration performance generally comparable to held-out temperature scaling. We further examine the statistical and computational advantages of the proposed framework through comparisons with in-sample scaling, cross-validation-based calibration, and gradient-based linear probing. Among the studied backbones, MobileNet-V2 offers a particularly efficient configuration, with feature extraction taking tens of seconds and ridge fitting and calibration requiring less than a second on both benchmarks at a fixed regularization strength.",
+   "authors": [
+    "Farhad Pourkamali-Anaraki",
+    "Nisar R. Ahmed"
+   ],
+   "url": "https://arxiv.org/abs/2612.39656",
+   "pdf_url": "https://arxiv.org/pdf/2612.39656v1",
+   "doi": "",
+   "venue": "arXiv stat.ML",
+   "source": "arxiv",
+   "published": "2026-12-23",
+   "keyword_hits": 2,
+   "score": 1.0,
+   "relevant": false,
+   "reason": "通用机器学习校准方法，虽用遥感数据集但无LLM与空间SQL内容。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "提出无需校准集的解析留一法温度缩放，用于岭分类器概率校准。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.38330",
+   "title": "SPAR-GS: Semantic Prior-Guided Representation Allocation for Satellite Gaussian Splatting",
+   "abstract": "Accurate digital surface models (DSMs) from satellite imagery support urban modeling, disaster assessment, and large-scale mapping. However, DSMs must be recovered from sparse multi-date images affected by shadows, vegetation, low texture, and illumination variation. Under these conditions, photometric supervision is ambiguous, making Gaussian initialization and adaptive refinement difficult. In this work, we present SPAR-GS, a semantic prior-guided Gaussian splatting framework for satellite DSM reconstruction. Rather than imposing uncertain semantic and monocular priors as geometric targets, SPAR-GS uses these priors to shape the Gaussian representation and leaves final geometry to multi-view evidence. SPAR-GS is built on EOGS and learns semantic attributes within the shared Gaussian representation. It initializes Gaussians from a confidence-weighted pseudo-surface fused from multi-view Depth Anything V2 predictions. During optimization, persistent semantic boundaries determine where and how finely densification adds capacity. Across seven DFC2019 and IARPA scenes, SPAR-GS reduces mean DSM MAE from 1.64m to 1.44m (11.8%) over EOGS and improves every scene. Our ablation study confirms the contribution of each component, with refinement gains concentrated near semantic transitions, while using the same monocular prior as persistent geometric supervision degrades accuracy.",
+   "authors": [
+    "Devjyoti Chakraborty",
+    "Rakandhiya D. Rachmanto",
+    "Zaki Sukma",
+    "In Kee Kim",
+    "Suchendra M. Bhandarkar",
+    "Lakshmish Ramaswamy",
+    "Deepak R. Mishra",
+    "Nancy K. O'Hare"
+   ],
+   "url": "https://arxiv.org/abs/2612.38330",
+   "pdf_url": "https://arxiv.org/pdf/2612.38330v1",
+   "doi": "",
+   "venue": "arXiv cs.CV",
+   "source": "arxiv",
+   "published": "2026-12-23",
+   "keyword_hits": 2,
+   "score": 1.0,
+   "relevant": false,
+   "reason": "纯遥感三维重建方法，无LLM、代码生成或空间SQL内容。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "提出语义先验引导的高斯泼溅框架，从卫星影像重建数字表面模型。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "doi:10.32604/cmc.2026.091011",
+   "title": "Deep Learning for Flow-Based Network Intrusion Detection: A Systematic Review of Architectures, Datasets and Evaluation Rigor",
+   "abstract": "The pervasive adoption of Transport Layer Security (TLS) 1.3 and Quick UDP Internet Connections (QUIC) has eroded the effectiveness of payload-based inspection, shifting network intrusion detection towards flow-level telemetry. Deep learning (DL) has become the dominant modelling paradigm on this data, yet near-perfect accuracies are routinely reported under evaluation protocols that may not survive deployment. This paper presents a systematic review, conducted according to the Preferred Reporting Items for Systematic Reviews and Meta-Analyses (PRISMA) 2020, of 93 studies published between 2022 and 2026 on DL for flow-based network intrusion detection systems (NIDS), identified from Scopus, IEEE Xplore and arXiv (last searched 31 July 2026). First, we develop a taxonomy of eight architectural families; hybrid architectures (40.9%) and graph neural networks (22.6%) dominate the field. Second, we quantify evaluation rigor across the corpus with a four-dimension risk-of-bias rubric: while 82.8% of studies report accuracy, only 33.3% report false positive rate and 15.1% report macro-F1; 87.1% forgo temporal splitting, only 8.6% evaluate across datasets, and although 29.0% discuss identity-feature leakage, just 3.2% measure its effect. Third, we propose a leakage-free evaluation protocol built on the NF-*-v3 NetFlow datasets. Fourth, we execute that protocol as a controlled experiment (five model families across eight corpora and three seeds) and find that the choice of evaluation protocol moves reported macro-F1 (over all classes) roughly four times as far as the choice of (untuned) architecture family and twenty-six times as far as the random seed. Our database coverage (three sources, without citation chasing) is a limitation; a sensitivity analysis shows that the reported rigor gap persists even if every report we could not retrieve followed rigorous practice. Reported performance differences between studies are frequently attributable to evaluation protocol rather than to architecture. The review was not prospectively registered, and the research received no specific funding.",
+   "authors": [
+    "Hoang Thanh Nguyen",
+    "De‐Thu Huynh",
+    "Trong Thua Huynh"
+   ],
+   "url": "https://doi.org/10.32604/cmc.2026.091011",
+   "pdf_url": "https://www.techscience.com/cmc/online/detail/28882/TSP_CMC_91011.pdf",
+   "doi": "10.32604/cmc.2026.091011",
+   "venue": "Computers, Materials & Continua",
+   "source": "openalex",
+   "published": "2027-01-01",
+   "keyword_hits": 1,
+   "score": 1.0,
+   "relevant": false,
+   "reason": "网络安全领域，与GIS、GeoSQL、代码生成均无关，仅评测严谨性讨论有极弱泛化启发。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "系统综述深度学习流量级网络入侵检测的架构、数据集与评测严谨性。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "doi:10.22306/al.v13i4.846",
+   "title": "Strategic port infrastructure and its impact on logistics competitiveness: the case of the Port of Chancay in transpacific trade",
+   "abstract": "Strategic port investments are often expected to reduce time and costs in international trade, yet their competitive impact depends on whether infrastructure is translated into system-wide logistics performance (reliability, coordination, and intermodal integration). This study examines how the strategic port infrastructure of the Port of Chancay may influence Peru’s logistics competitiveness in the transpacific corridor. We adopt a qualitative case study design based on 20 semi-structured interviews with public and private actors in the logistics–port system. Data were analyzed through software-assisted thematic analysis (deductive–inductive coding), supported by an audit trail to ensure traceability from evidence to categories. Findings indicate three interrelated mechanisms: (i) expectations of higher operational efficiency and flow consolidation driven by capacity expansion and automation; (ii) potential offsetting effects from inter-agency fragmentation, duplicated inspections, and regulatory delays that increase time variability and reduce predictability; and (iii) the conditioning role of hinterland connectivity and digital interoperability (corridors, logistics platforms, data-sharing standards) in capturing logistical value beyond the terminal. The study contributes an actor-based, mechanism-oriented explanation of how port infrastructure becomes (or fails to become) logistics competitiveness, highlighting governance and multimodal integration as decisive mediators. Policy implications point to coordinated inspection regimes, facilitation reforms, and complementary inland investments to maximize competitive gains.",
+   "authors": [
+    "Percy Quispe Farfan",
+    "Danny Pacheco Infante",
+    "Jorge Chávez Díaz",
+    "Dante Quispe Farfán",
+    "Somnuk Aujirapongpan"
+   ],
+   "url": "https://doi.org/10.22306/al.v13i4.846",
+   "pdf_url": "https://doi.org/10.22306/al.v13i4.846",
+   "doi": "10.22306/al.v13i4.846",
+   "venue": "Acta Logistica",
+   "source": "openalex",
+   "published": "2026-12-31",
+   "keyword_hits": 8,
+   "score": 0.5,
+   "relevant": false,
+   "reason": "纯港口物流与政策研究，不涉及LLM、GIS方法或SQL生成，与研究方向无关。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "定性案例研究秘鲁钱凯港基础设施对跨太平洋物流竞争力的影响。",
+   "deep_read": null,
+   "fulltext_used": false
+  }
+ ],
+ "generated_at": "2026-12-24T15:37:07+08:00"
+}
