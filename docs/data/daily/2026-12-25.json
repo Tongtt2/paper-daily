@@ -1,0 +1,698 @@
+{
+ "date": "2026-12-25",
+ "papers": [
+  {
+   "id": "arxiv:2612.40621",
+   "title": "Taming Topological Hallucinations in Text-to-SQL via Structural Risk Preference Optimization",
+   "abstract": "Even though large language models have significantly improved the accuracy of Text-to-SQL, complex real-world schemas still pose daunting challenges. Generated SQLs may contain topological hallucinations, e.g. fabricated schema entities and attributes, and disconnected join paths. The existing approaches that target these errors usually require the gold SQL of every training question, and may even need to execute candidate SQL queries for hallucination detection. Unfortunately, in real applications, frequently executing SQLs would undesirably consume a lot of computational resources, and it is usually inconvenient for users to provide gold SQLs for model training. To fill this void, this paper proposes RM-DPO (Risk-Margin DPO), a preference fine-tuning method that can effectively tame topological hallucinations without the need for gold SQLs or SQL execution. Specifically, RM-DPO scores sampled queries with an inherent schema risk, which can be computed based on the schema alone, and builds preference pairs between candidates for the same question, including minimally edited pairs that differ only in one topological hallucination, e.g. a single join. Each pair is then trained via a reference-free preference objective with a dynamically calibrated ratio margin that adapts to both the severity and certainty of structural hallucinations. We have empirically validated the efficacy of RM-DPO on the open benchmarks, BIRD, Spider and three Spider variants, based on various backbones. Our extensive experiments show that RM-DPO can effectively reduce structural hallucinations of the well fine-tuned Text2SQL models, thus improving their execution accuracy. It even outperforms the existing DPO approaches requiring gold SQLs.",
+   "authors": [
+    "Tianyu Cheng",
+    "Qun Chen"
+   ],
+   "url": "https://arxiv.org/abs/2612.40621",
+   "pdf_url": "https://arxiv.org/pdf/2612.40621v1",
+   "doi": "",
+   "venue": "arXiv cs.AI",
+   "source": "arxiv",
+   "published": "2026-12-24",
+   "keyword_hits": 18,
+   "score": 8.0,
+   "relevant": true,
+   "reason": "拓扑幻觉与连接路径错误在空间SQL中同样突出，偏好优化方法可直接借鉴。",
+   "tags": [
+    "Text-to-SQL",
+    "空间推理"
+   ],
+   "tldr": "提出RM-DPO，无需金标SQL或执行即可抑制Text2SQL拓扑幻觉。",
+   "deep_read": "## 一句话总结\n\nRM-DPO 提出一种无需 gold SQL、无需执行候选查询的偏好微调方法：仅凭数据库 schema 图计算\"结构风险\"（硬性拓扑违规 + 软性证据分级），在同题候选间构造采样对与\"单点编辑\"最小对比对，并用无参考模型、动态校准的 ratio-margin 目标训练，显著降低 Text-to-SQL 的拓扑幻觉（BIRD 上 STHR 从 24.2% 降至 8.9%，EX 从 50.9 升至 57.7）。\n\n## 研究问题与动机\n\n**核心问题**：LLM 生成的 SQL 存在\"拓扑幻觉\"（topological hallucination）——引用不存在的表/列、连接 schema 不支持的列对、产生笛卡尔积（join 图不连通）、或无法解析。作者将 schema 视为图（节点=表与列，边=可连接列对），拓扑幻觉即查询使用了图中不存在的节点或边。\n\n**关键观察**：这类查询**可能仍可执行**（如两个整数 ID 直接相等），但结果无意义。在 BIRD 开发集上，Qwen2.5-Coder-7B 有 24.2% 的预测含严重拓扑错误，其中 73.3% 是错的，占全部错误预测的 36.1%。更重要的诊断是：**这本质上是排序失败而非生成失败**——BIRD 训练集上 71.3% 的\"至少有一个违规样本\"的问题同时也存在无违规样本，模型能写出正确结构但没把它排到第一。\n\n**现有方法的三类不足**：\n1. **推理时方法**（多智能体、自纠错、执行反馈、多候选选择）：需额外生成轮次，部分需执行 SQL，增加延迟与资源/权限/数据暴露风险。\n2. **图结构训练方法**（RASAT、Graphix-T5、GRL-SQL 等）：需改模型架构，且依赖 gold SQL 训练；只学\"该用哪些 join\"，不学\"该避免哪些 join\"。\n3. **RL 方法**：奖励设计要么依赖 gold SQL / 执行（execution reward、gold-matching structural reward），要么奖励\"与 gold 的相似度\"而非\"结构有效性\"——一个抄了大部分 gold 结构但走了非法捷径的查询仍会得高分。\n\n**目标设定**：在真实应用中，用户不便提供 gold SQL，频繁执行 SQL 也消耗资源。因此需要一种**只用 schema、不用 gold、不执行**的偏好优化方案。\n\n## 方法详解\n\n### 整体框架（三步）\n\n1. **偏好对构造**：对每个训练问题从起始模型采样 N 个候选，按结构风险打分；构造两类对——采样对（同题最低风险 vs 最高风险）与编辑对（对安全候选注入单一结构错误）。\n2. **结构风险估计**：硬风险（四类拓扑违规的确定性检查）+ 软风险（边来源、join 多重性、候选足迹离散度）。\n3. **风险感知偏好优化**：将每对的严重度 m 与自动不确定性 ε 映射为动态 ratio 目标 margin ξ_i，用无参考模型的 LeakyReLU margin 目标离线训练。\n\n### 关键定义：四类拓扑幻觉\n\n- `I_ent`：引用了 schema 中不存在的表/列\n- `I_join`：join 谓词的列对不在有效边集 E_valid 中\n- `I_cart`：某查询块中多表但 join 图不连通（退化为笛卡尔积）\n- `I_parse`：解析/归一化失败\n\n严重拓扑幻觉指标 `I_STH = max{I_ent, I_join, I_cart, I_parse}`，STHR 为评测集中 `I_STH=1` 的比例。\n\n### 有效边集 E_valid 的四级证据（从强到弱）\n\n- `E_decl`：数据库定义中声明的外键\n- `E_meta`：benchmark schema 文件中列出但数据库定义缺失的外键\n- `E_intro`：同名/命名相关（如 `X.id` 与 `X_id`）且同类型，其中一方是主键\n- `E_compat`：命名相关且同类型，其中一方是 unique\n\n**关键设计**：推断层级要求\"命名相关性\"，否则任意两个整数键都会成为合法边（正是 Fig.2(a) 中 `Player.player_id = Match.match_id` 这类捷径 join 被误接受的原因）。所有层级只读名称与声明约束，不读表内容。\n\n### 软风险三项\n\n1. **边来源风险 R_edge**：按证据层级赋固定风险 p(e) = 0 / 0.2 / 0.4 / 0.6，用 noisy-OR 聚合（而非平均）——因为一条弱边就足以让整条 join 路径不可靠，平均会被长链稀释。\n2. **join 多重性 I_card**：若某 join 步骤 `t1→t2` 中 `t2` 的连接列不唯一（`u(c2)=0`），则行会重复；若某块中存在对重复表的 `sum/avg/count(c)`（无 distinct）且 group by 未含唯一列，则标记。覆盖 fan trap 与 chasm trap；排除 `count(*)`（计数单位歧义）；作为软项因为部分重复聚合是有意的。\n3. **足迹离散度 R_foot**：候选间在表集/列集/边集上的平均 Jaccard 距离。候选间分歧越大，单条 join 路径越可能是猜测。忽略表达式、函数、字面量——比较\"连了什么\"而非\"怎么写\"。\n\n### 风险合成（字典序偏移，无超参）\n\n`R_soft = (R_edge + I_card + R_foot)/3 ∈ [0,1]`\n`R_final = R_soft + 2·I_sym + 4·I_parse`（`I_sym = max{I_ent, I_join, I_cart}`）\n\n由此：无违规候选 ∈ [0,1]，拓扑违规 ∈ [2,3]，解析失败 = 4。**更严重的错误类型永远有更高风险**，与软项无关。软项仅用于训练，STHR 评测只用硬指标。\n\n### 偏好对构造\n\n**采样对**：`Y+` = 无 `I_sym` 且可解析的候选；`y_w` = `Y+` 中 `R_final` 最小者；`y_l` = 风险严格大于 `y_w` 的候选中风险最大者。若 `Y+` 或 `Y-` 为空则该题不产生采样对。\n\n**编辑对**（5 个算子，对 `y_w` 单点编辑）：\n\n| 算子 | 操作 | 触发 |\n|---|---|---|\n| M1 bridge shortcut | 把 `A–bridge–B` 路径替换为 A、B 间类型兼容键列的直接等值（不在 E_valid） | I_join |\n| M2 wrong key | 把合法 join 的一列换成同表同类型的另一列 | I_join |\n| M3 dropped join | 删除使 G_b 不连通的 join 谓词 | I_cart |\n| M4 fan-out before aggregate | 在聚合前 join 一个通过外键引用 t 的未用表 | 仅 I_card |\n| M5 borrowed column | 用不含该列的表限定某列 | I_ent |\n\n编辑对的价值：两查询除单一结构位点外完全相同，**把注入的拓扑幻觉与无关句法/语义差异隔离开**，模型能精确识别该学什么偏好。编辑对与采样对按比例 ρ 混合。\n\n### 无参考、尺度不变的 ratio 奖励差\n\n对每对 i，定义长度平均对数概率 `a_w,i`、`a_l,i`，则\n\n`δ_i = (a_w,i − a_l,i) / sg(|a_w,i + a_l,i|) ∈ [−1,1]`\n\n其中 `sg(·)` 为 stop-gradient。由于 softmax 策略下 `a_w,i, a_l,i < 0`，分母 `s_i = −(a_w,i + a_l,i) > 0`。归一化同时做到：**消去温度 β**（任意 β>0 的缩放被恒等抵消）、**消去运行时参考模型 π_ref**、**有界化**、且因 stop-gradient 保持排序符号与梯度方向。\n\n### 动态校准 margin（核心创新）\n\n- 离线用 π_ref 在 D 上算一次初始 gap `{δ_i^(0)}`，取 95% 分位数作为全局上界 `ξ_max`。\n- 每对的校准风险 margin：`m̃_i = (1 − 2ε_i)·m_i`，其中 `m_i = R_final(y_l) − R_final(y_w)`，`ε_i ∈ [0, 1/2]` 为自动不确定性。\n- 修正强度 `α_i = 1 − e^{−m̃_i} ∈ [0,1)`，目标 margin `ξ_i = (1−α_i)δ_i^(0) + α_i·ξ_max`。\n- 损失：`L_i = [LeakyReLU(ξ_i − δ_i)]²`，LeakyReLU 负斜率 η = 0.01。\n\n**为什么这样设计**（Proposition 1 的四个性质）：\n1. 尺度不变、保序、有界。\n2. 严格凸、C¹、唯一极小点 δ* = ξ_i。\n3. **单调性与近并列零梯度抑制**：初始残差 `ξ_i − δ_i^(0) = α_i(ξ_max − δ_i^(0))`，初始梯度幅值 `2α_i(ξ_max − δ_i^(0))` 随 m_i 严格递增、随 ε_i 严格递减；当 `m_i→0+` 或 `ε_i→1/2−` 时 `α_i→0`，`ξ_i→δ_i^(0)`，损失与梯度都趋于 0——**即使 `δ_i^(0) < 0`（起始模型排反了）也不施加推力**，从而无需 pair-filtering 阈值 γ 就能自然抑制噪声近并列对。\n4. **尾部自动保护**：已充分分离的对（`δ_i^(0) > ξ_max`）落入 LeakyReLU 负分支，梯度被 η² = 10⁻⁴ 阻尼，防止反向拉回与似然退化。\n\n**不确定性 ε_i 的自动估计**（无需人工审计/gold/执行）：\n- 编辑对：结构偏好确定性成立 → ε_i = 0。\n- 采样对且拒绝方违反纯句法/目录确定性检查（I_parse、I_ent、I_cart）→ ε_i = 0。\n- 采样对由 I_join（可能受外键声明不完整影响）或纯软风险决定 → `ε_i = ½·R_foot(y_w)`，此时 `m̃_i = (1 − R_foot(y_w))·m_i`：候选共识越高，修正越强。\n\n### 复杂度与效率\n\n采样 O(N·C_gen(L))，解析 O(NL)，硬检查与多重性规则 O(N(L+K))，足迹离散度 O(N²F)。训练阶段因目标预计算且无参考模型，只需 π_θ 一次前向，**省去标准 DPO 的冻结 π_ref 前向与显存**。推理为单次贪心解码，与起始 checkpoint 同成本。\n\n## 数据集与实验\n\n**数据集**：BIRD（大而噪声的真实 schema）、Spider、以及三个 Spider 变体（Spider-Syn 同义词替换、Spider-Realistic 去掉显式列名、Spider-DK 需领域知识）——后三者专门测试 schema linking 变难时模型是否仍能选对 join 路径。均用开发集评测。\n\n**指标**：Execution Accuracy (EX) 为主；STHR 为补充（由同一个确定性 schema-graph 评估器对所有预测统一计算）。不报 exact match（BIRD 无官方 EM 评估器）。\n\n**实现**：N=5 候选、温度 0.7；LoRA (r=64, α=128)、lr 1e-5、3 epochs、batch 32、4×A100；t=0.95、η=0.01、ρ=1；GRPO 基线 8 rollouts、KL 系数 0.001、2 epochs。\n\n### RQ1：对比图结构训练方法（Table 4，同 backbone）\n\n| Backbone | 最强图方法 | RM-DPO | BIRD EX / STHR |\n|---|---|---|---|\n| T5-Large+SFT | GRL-SQL 40.2 / 25.8 | **44.2 / 15.1** | +4.0 EX, −10.7 STHR |\n| T5-3B+SFT | GRL-SQL 44.1 / 24.8 | **47.5 / 15.9** | |\n| Llama-3.2-3B | DCG-SQL 42.0 / 35.8 | **46.9 / 21.8** | +4.9 EX |\n| DeepSeek-Coder-6.7B | DCG-SQL 49.1 / 28.0 | **54.4 / 15.3** | +5.3 EX |\n\n作者解释：图方法只从 gold SQL 学\"该用哪些 join\"，从不学\"该避免哪些 join\"，故 STHR 仅小幅下降；RM-DPO 显式对比\"schema 支持的结构\"与\"幻觉结构\"，BIRD 上 STHR 降 10.7–16.8 点。增益在 BIRD 与 Spider 变体上最大（大 schema / 改写问题使幻觉 join 更频繁）。\n\n### RQ2：对比 RL / 偏好优化方法（Tables 5–6）\n\n**Qwen2.5-Coder-7B（无 SFT）**：\n\n| 方法 | Gold | Exec | BIRD EX/STHR | Spider EX/STHR |\n|---|---|---|---|---|\n| 起始 checkpoint | – | – | 50.9 / 24.2 | 77.3 / 18.1 |\n| Arctic-Text2SQL-R1 | ✓ | ✓ | 57.8 / 19.2 | 80.6 / 15.0 |\n| Reasoning-SQL | ✓ | ✓ | 56.1 / 17.0 | 80.0 / 13.4 |\n| Exec.-labeled DPO | ✓ | ✓ | 55.0 / 19.5 | 79.2 / 15.9 |\n| SFT | ✓ | × | 53.1 / 20.3 | 78.8 / 15.6 |\n| Graph-Reward-SQL | ✓ | × | 55.1 / 15.9 | 79.4 / 12.7 |\n| Gold-chosen DPO | ✓ | × | 55.4 / 15.8 | 79.2 / 13.1 |\n| DPO / α-DPO / SimPO / ODPO | × | × | 52.0–54.4 / 16.3–21.8 | 78.1–79.4 / 13.0–16.7 |\n| **RM-DPO** | × | × | **57.7 / 8.9** | **82.8 / 7.7** |\n\n**OmniSQL-7B（已 SFT）**：RM-DPO 达 BIRD 67.1 / 7.3、Spider 82.9 / 7.4，超过 Arctic-Text2SQL-R1（66.9 / 14.1）且 STHR 近乎减半。\n\n**关键解读**：\n- Arctic-Text2SQL-R1 在 Qwen 上 BIRD EX 仅领先 0.1 点（57.8 vs 57.7），作者归因于它用了最强监督（gold + 实时执行）并在线 GRPO 优化执行匹配，能修正 schema 检查看不到的细粒度语义（过滤谓词、聚合逻辑）；但其 STHR 仍高（19.2%），因为执行奖励会给\"碰巧返回正确答案但结构违规\"的查询记分。\n- 在 Spider 上 RM-DPO 两个 backbone 都超过 Arctic（82.8 vs 80.6；82.9 vs 82.6）。\n- 同一批偏好对上，DPO/α-DPO/SimPO/ODPO 均优于起始 checkpoint 但落后 RM-DPO 3.3–5.7 EX（Qwen）与 2.1–2.8 EX（OmniSQL），说明**偏好对与动态 ratio-margin 目标都有贡献**。\n\n**增益来源**：BIRD 上 RM-DPO 修正的问题中 68.8% 原先含严重幻觉，几乎是全部错误预测中该比例（36.1%）的两倍——增益主要来自结构修复。起始模型越强（幻觉越少），增益越小（OmniSQL +3.2 vs Qwen +6.8）。与 SFT 互补：Qwen 经 SFT 后 53.1 → RM-DPO 57.0。\n\n### 消融（Table 7，Qwen2.5-Coder-7B）\n\n| 变体 | BIRD EX/STHR | Spider EX/STHR |\n|---|---|---|\n| w/o R_edge | 56.5 / 12.0 | 79.9 / 16.8 |\n| w/o I_card | 56.8 / 11.4 | 79.1 / 14.6 |\n| w/o uncertainty (ε=0) | 56.3 / 12.7 | 78.4 / 17.3 |\n| RM-DPO | 57.7 / 8.9 | 82.8 / 7.7 |\n\n- **去 R_edge**：声明外键与仅靠列名推断的 join 得到相同软风险，模型学不到\"偏好强证据 join 路径\"，在未见数据库上更易产生不支持 join（Spider STHR +9.1）。\n- **去 I_card**：重复行上的聚合不再被惩罚；这类查询能正常执行但返回错值，且 STHR 不计入（只用硬指标），故 STHR 上升幅度小于去 R_edge（+2.5 vs +3.1），但 EX 下降明显（Spider −3.7），说明 I_card 提升的是\"答案正确性\"而非\"结构有效性\"。\n- **去不确定性校准**：降幅最大（BIRD −1.4 EX / +3.8 STHR；Spider −4.4 EX / +9.6 STHR）。ε=0 使 `(1−2ε)` 塌缩为 1，α_i 被推向 1，所有对（包括 I_join 假阳性、低共识软风险对）都被几乎同样用力推向 ξ_max，模型偏离起始 checkpoint 更远，语义能力受损。\n\n### 敏感性（Table 8）\n\nρ ∈ {0.5, 1*, 2} → BIRD EX/STHR = 56.5/12.1、57.7/8.9、57.1/10.3。ρ 过小则单点隔离错误的对不足（STHR 最高）；ρ 过大则训练被 5 类注入错误主导，学不到自身采样中的多样错误（解析失败、软风险差异）。所有设置仍优于 Table 5 中所有无 gold 偏好目标与所有 gold-without-exec 基线。作者强调 β 已消除、t=0.95 由可验证监督性质固定、η/偏移量/边层级风险均为结构常数，**ρ 是唯一任务级可调超参**。\n\n### 效率（Table 9，BIRD + Qwen2.5-Coder-7B）\n\n| 方法 | 训练 GPU-hours | EX |\n|---|---|---|\n| Gold-chosen DPO | 19.2 | 55.4 |\n| Graph-Reward-SQL | 61 | 55.1 |\n| Arctic-Text2SQL-R1 | 96 | 57.8 |\n| Reasoning-SQL | 104 | 56.1 |\n| **RM-DPO** | **19.4** | **57.7** |\n\nRM-DPO 与 Gold-chosen DPO 成本相当（19.4 vs 19.2）但 EX 高 2.3 且不用 gold；比在线 GRPO 方法省 3–5× GPU 时。风险计算仅 0.4 CPU-hours。推理单次贪心解码，无额外轮次或执行开销。\n\n## 创新点与贡献\n\n1. **问题诊断**：明确指出拓扑幻觉是 Text-to-SQL 错误的主要来源，且**本质是排序失败**（模型能采样出 schema 一致的查询但没排第一）——这一诊断直接决定了\"用偏好学习重排自身候选\"的方法论选择，而非\"教新内容\"。\n2. **仅凭 schema 的结构风险度量**：硬检查（四类违规）+ 三级软证据（边来源 noisy-OR、join 多重性、足迹离散度），用固定字典序偏移（2 和 4）实现\"严重度严格排序\"且**不引入可调超参**。关键区别于所有 gold-matching 奖励：它衡量\"对 schema 的有效性\"而非\"对 gold 的相似度\"，因此**接受所有合法替代查询**（many answers 友好）。\n3. **最小对比编辑对**：5 个算子对安全候选注入单一结构错误，把偏好信号精确隔离到单个结构决策，避免采样对中多处差异造成的信号混淆。\n4. **无参考、尺度不变的动态 ratio-margin 目标**：`δ_i` 用 stop-gradient 归一化同时消去温度 β 与运行时 π_ref；`ξ_i` 在 `δ_i^(0)` 与 `ξ_max` 间按 `α_i = 1−e^{−m̃_i}` 插值，实现\"严重且确定的对果断分离、近并列/高不确定对零梯度抑制、已分离尾部自动保护\"三重行为，**无需 pair-filtering 阈值 γ 与样本权重**。Proposition 1 给出严格证明。\n5. **自动不确定性估计**：ε_i 完全由确定性 schema 检查或候选共识导出（编辑对与确定性硬检查为 0，I_join/软风险为 ½R_foot），无需人工审计、gold 或执行。\n6. **实证**：5 benchmark × 6 backbone，在无 gold、无执行条件下超过图结构训练方法（同 backbone）、超过需 gold 的 RL/偏好方法，且训练成本与最便宜的 gold-based DPO 相当。\n\n## 局限性与可疑之处\n\n**作者承认的局限**：\n1. 足迹离散度依赖样本间共识，可能偏向多数样本共享的系统性错误。\n2. 结构有效 ≠ 语义正确：BIRD 训练集上 29.8% 的被接受候选并非执行正确，故 RM-DPO 是补充而非替代语义监督。\n3. 风险依赖 schema 元数据；外键声明不完整会降低边层级与多重性规则的精度。\n4. 所有 benchmark 均为 SQLite，其他方言需适配解析器与归一化器。\n5. 起始模型在任何采样候选中都无法避免的违规，离线偏好训练无法触及。\n6. 与在线 RL 的对比仅用一个 7B base、LoRA、单一训练预算；在此设置下 execution-reward RL 在未微调 backbone 的 BIRD EX 上仍具竞争力（57.8 vs 57.7），全参数大规模 RL 可能扩大差距（但仍不会消除对 gold SQL 的依赖）。\n\n**审稿人视角的额外问题**：\n- **STHR 既是训练信号又是评测指标**：虽然作者声明 STHR 由统一确定性评估器计算、且软项不参与评测，但硬指标（I_ent/I_join/I_cart/I_parse）正是 RM-DPO 硬风险的直接来源。这构成一定程度的\"训练目标与评测指标同源\"，STHR 的大幅下降（如 24.2%→8.9%）部分是可预期的；EX 的提升（+6.8）是更有说服力的证据，但 EX 增益中\"结构修复\"与\"语义改善\"的贡献未被完全解耦（作者用\"68.8% 被修正问题原先含严重幻觉\"做了间接论证，但这不是因果分解）。\n- **E_valid 的推断层级可能引入假阳性/假阴性**：`E_intro`/`E_compat` 依赖命名相关性启发式（如 `X.id` 与 `X_id`）。真实数据库中命名不规范（缩写、复数、历史遗留）会导致合法 join 被判为 I_join=1，进而被当作\"严重违规\"施加最强推力（ε=0）。作者在消融中承认 I_join 假阳性问题（\"incomplete foreign-key declarations\"），但只通过 ε 校准缓解，未量化假阳性率。\n- **\"无 gold\"的边界**：方法仍需**训练问题 + schema**，且需要起始模型能采样出至少一个无违规候选（否则该题不产生对）。在起始模型能力弱或 schema 极复杂的场景，可用训练信号可能稀疏——作者未报告各数据集上实际构造出的偏好对数量/覆盖率。\n- **ξ_max 用 95% 分位数固定**：作者称\"由可验证监督性质固定\"，但 95% 这一选择本身是超参；不同 backbone/数据分布下初始 gap 分布差异可能使该上界过松或过紧。敏感性分析只做了 ρ，未做 t。\n- **Proposition 1 的\"零梯度抑制\"是双刃剑**：近并列对（m_i→0）梯度趋于 0，意味着软风险差异小的对几乎不学习。若某类软风险错误（如 I_card）在多数候选中普遍存在且差异小，可能被系统性忽略——消融中去 I_card 的 EX 下降（Spider −3.7）说明 I_card 有用，但这也暗示其信号强度依赖 m_i 足够大。\n- **对比公平性细节**：RM-DPO 在 T5-Large/T5-3B 上基于 SFT 后 backbone，在 Llama/DeepSeek 上基于未微调 backbone（跟随 DCG-SQL 协议），跨组比较需谨慎；Table 4 中各组起始 checkpoint 不同，增益幅度不可直接横比。\n- **未报告方差**：仅说明 BIRD + Qwen 结果对 3 个 seed 取平均，其他表格未给标准差，57.7 vs 57.8 这类 0.1 点差异的显著性无法判断（作者自己也承认 Arctic 的 0.1 领先\"在预期内\"，但反向的 0.1 差异同样不可解读）。\n\n## 对我的研究的启发\n\n### 1. GeoSQL 的\"拓扑幻觉\"定义可直接迁移并扩展为空间拓扑\n\n本文把 schema 视为图、把违规定义为\"",
+   "fulltext_used": true
+  },
+  {
+   "id": "arxiv:2612.39907",
+   "title": "GeoTENET: When Plans Meet Evidence in Geospatial Agentic Reasoning",
+   "abstract": "Geospatial agents can execute valid tool calls yet answer the wrong question. Correcting these failures requires distinguishing errors in the intended workflow from errors in its execution. We introduce GeoTENET, a plan-execute-review framework that makes this distinction explicit. A planner specifies operations and their dependencies, while an executor grounds tool arguments in observations as they become available. A frozen reviewer compares the plan, selected tool results, and final answer against the question and visual evidence, directing re-execution for action-level errors or replanning for workflow-level failures. We train both roles on 14,538 paired examples reconstructed from OpenEarthAgent trajectories, using step references to keep plans independent of execution-derived values. We also upgrade OpenEarthAgent's perception tools to strengthen visual evidence. Controlled ablations show that review improves answer accuracy by 7.10 points with updated tools, while upgrading the tools adds 10.85 points with all three roles fixed.GeoTENET achieves the highest answer accuracy among compared agents on OpenEarthAgent, DORA, and Earth-Bench, transferring the same planner and executor adapters to both external benchmarks without further training.",
+   "authors": [
+    "Mohamed Atef Abouelhadid",
+    "Muhammad Akhtar Munir",
+    "Fahad Shahbaz Khan",
+    "Salman Khan"
+   ],
+   "url": "https://arxiv.org/abs/2612.39907",
+   "pdf_url": "https://arxiv.org/pdf/2612.39907v1",
+   "doi": "",
+   "venue": "arXiv cs.AI",
+   "source": "arxiv",
+   "published": "2026-12-23",
+   "keyword_hits": 11,
+   "score": 8.0,
+   "relevant": true,
+   "reason": "地理空间智能体框架与错误定位机制，对GIS代码生成智能体与自我纠错高度可借鉴。",
+   "tags": [
+    "LLM4GIS",
+    "AutoResearch/科研智能体",
+    "空间推理"
+   ],
+   "tldr": "提出GeoTENET计划-执行-审查框架，区分地理空间智能体的工作流与执行错误。",
+   "deep_read": "## 一句话总结\n\nGeoTENET 提出 plan–execute–review 三阶段地理空间智能体框架：用显式步骤化计划把\"该算什么\"与\"实际做了什么\"分离，由一个冻结的 reviewer 在计划、工具结果、最终答案三个边界上对照问题与影像证据，定向触发 re-execute（动作级错误）或 re-plan（工作流级错误），并配套升级了检测路由、建筑级变化检测、区域属性描述与 OCR 四类感知工具，在 OpenEarthAgent / DORA v1.1 / Earth-Bench 上取得最高答案准确率且跨 benchmark 零样本迁移。\n\n## 研究问题与动机\n\n**核心问题**：地理空间智能体经常\"工具调用全部成功，但回答了错误的问题\"。例如计算被淹道路总长时，agent 可能去量区域边界而非道路中心线，或把未受损道路一并计入。此时错误不在单次工具调用，而在**工作流本身**。\n\n**现有方法的不足**：\n\n1. **ReAct 式交错推理**（OpenEarthAgent、Earth-Agent、ThinkGeo 等）把推理与工具调用混在一个策略里，没有显式计划，因此错误答案无法归因到\"规划错\"还是\"执行错\"，也就无法做针对性修复。\n2. **视觉编程类方法**（VISPROG、ViperGPT、VADAR）把计算表达为可执行程序，但缺少对输入影像的证据校验。\n3. **Plan-and-Act / AdaPlanner / ADaPT** 分离了规划与执行，但静态计划跟随并不稳定优于单 agent；且不校验计划与影像是否匹配。\n4. **Earth-Agent-Pro** 做执行期工作流后缀修复，**GeoContra** 用可执行任务规格校验 GIS 程序，**RSure-Agent** 用确定性检查 + 语义验证器 + 离线校准先验验证工具观测——但这些依赖**预先给定的技术规格、离线校准或专门训练**，覆盖范围难以扩展到新任务族与新工具。\n5. **自纠错无外部反馈会引入新错误**（引 Huang et al. 2024），因此 review 必须 grounded 在观测证据上。\n\n**关键洞察**：缺失一个操作 → 需要 replanning；计划正确但参数错 → 需要 re-execution。二者必须显式区分。\n\n## 方法详解\n\n### 整体框架\n\n三个角色共享一个冻结的 Qwen3.8-27B backbone：\n\n- **Planner**（LoRA adapter ϕ_P）：在工具调用前生成显式计划 P = (s₁,…,s_K)，每步 s_k = (u_k, ρ_k)，u_k 是指令，ρ_k ∈ T ∪ {answer} 指定预期工具或最终答案步。\n- **Executor**（LoRA adapter ϕ_E）：在第 t 轮以 (x, P, h_t) 为条件，识别当前活跃步骤，从已观测的 box / 测量值 / artifact 引用中填充参数，发出一次工具调用。\n- **Reviewer**（冻结 backbone，无 adapter，仅用 stage-specific prompt）：三个角色中**唯一直接看到输入影像 I** 的角色；planner 与 executor 只能通过工具间接获得视觉信息。\n\n### 计划表示的关键设计\n\n- 指令**用步骤 ID 引用先前输出**，而不是填入未观测的值（如\"用 P1 返回的 box\"而非具体坐标）。\n- 重复的逐对象操作合并为**单个 for-each 步骤**（平均 5.2 步，最多 9 步，49.4% 含 for-each）。\n- 计划因此只规定\"计算与依赖关系\"，把 observation-dependent 参数留给 executor 解析。\n\n### Reviewer 的三类检查与允许动作\n\n| 检查点 | 输入 | 允许输出 |\n|---|---|---|\n| Plan check（执行前，仅一次） | (x, P, T, I) | accept / re-plan |\n| Tool-result check（触发式，最多 4 次/题） | (x, P, h_{t+1}, I) | accept / re-execute / re-plan |\n| Answer check（最终答案后） | (x, P, h_{T+1}, ŷ, I) | accept / re-execute / re-plan |\n\n- **Plan check**：reviewer 从问题、影像、工具描述自行推导候选工作流，与 P 比较**所需计算与依赖**（而非精确工具顺序）；发现遗漏需求、目标/量改变、工具不适用则请求 re-plan。图 2(b) 的例子：问题问\"泳池表面积\"，计划用 bbox 面积，reviewer 改为\"分割泳池像素再算面积\"。\n- **Tool-result check**：由失败/空响应、疑似冗余调用、接近调用上限触发。注意作者强调这些信号**不构成失败证据**（空检测可能正确，循环可能需要多次调用），因此只作为触发条件。\n- **Answer check**：检查完整性、数值陈述、算术、证据支撑；修订答案须经再次 review 通过才返回。\n- **Review 准则**是通用的（target preservation、question coverage、tool suitability、evidence support），不针对 benchmark 特定失败案例。\n\n### 干预预算与回退（附录 A）\n\n- Plan check 一次；tool-result review ≤4 次/题；re-execution ≤2 次/计划步；re-plan ≤1 次/题。\n- Re-plan 后从原问题 + 输入上下文 + reviewer 备注 + 最多 6 次失败调用重新生成计划，**相同调用复用先前结果**。\n- 达到上限时：re-plan 请求降级为答案修订；剩 5 轮时提示 executor 作答；50 轮上限后给最后一轮作答机会。\n\n### 训练数据构造（关键工程贡献）\n\n从 OpenEarthAgent 训练轨迹重建 **14,538 对** planner/executor 样本：\n\n1. 用 GPT-5.6 从每个问题 + 已演示轨迹推导全局计划。\n2. **Planner target**：把执行才揭示的值（box、计数、artifact ID、计算结果）替换为步骤引用；逐对象调用合并为 for-each。\n3. **Executor 样本**：把同一计划前置到清洗后的 action–observation 对话，每个响应标注活跃步骤，历史中**保留观测值**。\n4. 自动校验（合法 JSON、已知工具、向后步骤引用、两样本计划一致、调用符合计划步骤与工具）+ 人工复核。\n\n训练目标：planner 与 executor 各自做 token 级交叉熵，**只有 assistant 响应 token 计入 loss**，prompt / 工具观测 / 计划均为条件上下文被 mask。两个 rank-32 LoRA 各训 1 epoch，lr 1e-4，有效 batch 32，单张 H200（planner 4.8h，executor 6.9h）。Planner 开启 thinking，executor 不单独输出 thinking trace。\n\n### 感知工具升级（Grounded Geospatial Evidence）\n\n1. **TextToBbox → query-conditioned detection router**：并行跑 6 个冻结检测器（ITCOVAD、LAE-DINO、Rex-Omni、SAM3、GroundingDINO、RSCoVLM）作为候选，router（Qwen3.8-27B + rank-16 LoRA）看影像 + query + 每个候选的 box overlay，输出一个选项字母（某候选或空集）。**只选不改 box**，空集选项允许拒绝全部候选。训练用候选对标注的效用做 soft target，KL 散度损失。\n2. **ChangeDetection → building-level records**：离线对每个影像对构建建筑表（xView2 冠亚军模型做定位与损伤分类，dinov3-hot footprint + SAM3 mask 做实例切分，像素级损伤按实例多数类聚合），每条记录含 box、area、centroid、damage class、confidence。调用时冻结 backbone 只做**记录筛选 + 写答案模板**，计数与坐标由程序化操作填入——减少自由文本算术与数值抄写。\n3. **RegionAttributeDescription**：从单 box crop 改为三视图（整景标注 box、周边环境、特写）；损伤类查询追加 xBD 类别定义，有对齐 pre-event 影像时再加第四视图与建筑表损伤类提示。\n4. **OCR**：EasyOCR → HunyuanOCR-1.5。\n\n## 数据集与实验\n\n### Benchmark\n\n- **OpenEarthAgent**：1,169 题（145 生成式 + 1,024 文本）。Ans 由 GPT-5.5 按 rubric 打分；Gen 要求最后一次调用为参考输出工具且成功。\n- **DORA v1.1**：515 题，T1 感知评估 / T2 空间关系 / T3 操作规划 / T4 时序演化 / T5 报告综合；官方规则化 evaluator（无 LLM judge）。\n- **Earth-Bench**：247 题，光谱 / 遥感产品 / RGB 三类输入，Auto-Planning 设置（不给工作流）。\n- 附加：**TerraScope-Bench**（3,549 题，开放形式，按 Earth-Agent-Pro 协议）。\n\n### 主要结果\n\n| Benchmark | GeoTENET | 最强对比 | 相对 backbone |\n|---|---|---|---|\n| OpenEarthAgent Ans | **82.22%** | GPT-5.5 77.11%（+5.11pp） | +6.08pp |\n| OpenEarthAgent Gen | **95.86%** | Claude-Opus-4.8 90.57% | — |\n| DORA v1.1 macro | **70.06%** | Claude Opus 4.8 64.69%（+5.37pp） | +6.50pp |\n| Earth-Bench Acc | **71.26%** | GPT-5 65.99%（+5.27pp） | — |\n| TerraScope-Bench（9B） | **69.01%** | Earth-Agent-Pro 50.58% | — |\n\n轨迹指标同步提升：OpenEarthAgent 上 T-EM 68.56→78.07，ParAcc 56.96→64.47。DORA 上五个任务维度全部最高，但 Eff 低于 backbone（87.66 vs 90.58，即调用更多）。Earth-Bench 上工具调用比 2.01 优于 GPT-5 的 2.36。\n\n**跨 benchmark 迁移**：planner/executor adapter 只在 OpenEarthAgent 轨迹上训练，直接用于 DORA 与 Earth-Bench，**不再训练**，仅替换工具描述。\n\n**与地理专用 agent 对比**（Tab. 4）：OpenEarthAgent 官方 evaluator 下 GeoTENET-9B 58.36% Ans，超过 tuned Earth-Agent-Pro-9B 的 47.06%；Earth-Bench 上 71.26% 超过 RSure-Agent（70.2 / 68.1）与 OpenEarth-Agent（67.61）。\n\n### 消融实验关键发现\n\n**1. 角色训练（Tab. 5，无 review）**：双角色微调使 Ans 72.29→75.95（+3.66），错误工具调用 43→5（−88.4%）。单角色微调各加 2.47–2.63pp，但**planner 微调消除的错误调用更多**（−67.4% vs −34.9%）。\n\n**2. 分解本身无收益，review 才有（Fig. 3）**：无 review 时 Planner-Executor 不优于单 agent（zero-shot 72.29 vs 76.34；tuned 75.95 vs 76.20）。加 review 后双角色 +6.71 / +7.10pp，而单 agent 仅 +1.52 / +1.76pp。→ **显式计划的价值在于让失败恢复有据可依**。\n\n**3. 工具与 review 的交互（Tab. 6）**：固定 tuned planner+executor，仅换工具 +7.67pp；仅加 review +3.92pp；两者叠加 +14.77pp（Ans 68.28→83.05）。review 在升级工具后收益更大（7.10 vs 3.92）。\n\n**4. 增量检查（Tab. S6）**：tuned 角色下 plan check +4.47、tool-result check +0.28、answer check +2.35。**plan 与 answer 检查贡献绝大部分**，tool-result 检查边际很小。\n\n**5. 结构化计划 vs 自由文本 thought（G.4）**：Ans 69.89→75.95，Gen 81.63→89.80，错误调用 13→5。\n\n**6. 微调 vs ICL（G.1）**：5-shot ICL 73.17% < 双角色微调 75.95%。\n\n**7. 感知工具单项**：\n- 检测 router 61.1 utility vs GroundingDINO 13.5、RSCoVLM 45.5、zero-shot router 57.0、oracle 71.1。\n- 建筑表 pipeline Overall 54.86% vs TEOChat 27.69%、Qwen 直读影像对 43.55%；count MAE 40.13→6.11，box F1 5.00→70.13。\n- 区域属性：多视图 + 新 prompt 使 heading 56.64→81.82、damage 32.50→36.50（但**新 prompt 单独使用会把 damage exact 从 32.50 降到 17.50**，靠多视图救回）。\n- OCR：aerial spotting F1 2.08→33.33，scene text 12.97→43.22，无文字影像不再误检。\n\n**8. LoRA rank（Tab. 10）**：rank 32/32 最优（Ans 61.11，错误调用 −44.21%）。\n\n**9. 商业模型加 review（Fig. S7）**：GPT-5.2 +4.23、GPT-5.5 +1.49、Claude Opus 4.8 +1.12、Gemini 3.1 Pro **−1.20**（review 可能有害）。\n\n**10. 运行时（Tab. S7）**：tuned dual 1.75 min/record → 加 review 2.55 min（中位数 0.62→1.36），reviewer + replanning 占 0.75 min。\n\n## 创新点与贡献\n\n1. **Plan–execute–review 框架 + 冻结 reviewer**：把\"计划错\"与\"执行错\"显式分离，reviewer 在三个边界上对照问题与影像证据，定向选择 re-execute 或 re-plan，且**不需要预定义可执行任务规格、不需要 reviewer 训练**。这是与 Earth-Agent-Pro（执行期后缀修复）、GeoContra（需任务规格）、RSure-Agent（需离线校准）的核心区别。\n2. **配对监督的数据构造方法**：从 14,538 条单 agent 轨迹重建 planner/executor 配对样本，核心技巧是**把执行才揭示的值替换为步骤引用**、把逐对象调用合并为 for-each——使计划与执行解耦但可对齐。这是可复用的数据工程范式。\n3. **感知工具升级 + 系统性消融**：检测路由、建筑级结构化证据、多视图属性描述、OCR 四项升级，并量化了\"工具质量 × review\"的交互（+14.77pp 叠加效应）。\n4. **跨 benchmark 零样本迁移**：同一对 adapter 直接迁移到 DORA 与 Earth-Bench，无需再训练。\n\n## 局限性与可疑之处\n\n**作者承认的**：小目标感知仍是瓶颈；未来扩展传感器覆盖。\n\n**审稿人视角的问题**：\n\n1. **Reviewer 与 planner/executor 同源 backbone**：三者都是 Qwen3.8-27B，reviewer 只是无 adapter。所谓\"独立审查\"实际上是同一模型的零样本模式，存在**相关性错误**风险——若 backbone 对某类空间关系有系统性误解，reviewer 大概率共享该误解。Fig. S7 中 Gemini 3.1 Pro 加 review 反而 −1.20pp，说明 review 并非普适增益，作者对此未做深入分析。\n2. **Plan check 的\"候选工作流推导\"缺乏可验证性**：reviewer 自行推导\"所需计算\"再与 P 比较，但推导本身是 LLM 自由生成，没有 ground truth 约束。Tab. S6 显示 plan check 贡献 +4.47pp，但无法排除它只是\"多一次模型调用带来的 ensemble 效应\"。缺少\"用同一 backbone 再跑一次 planner 做对照\"的消融。\n3. **Tool-result check 几乎无效**（+0.28pp），却消耗最多干预预算（≤4 次/题）和大量运行时（reviewer 0.71 min/record）。这一设计与实验结论之间存在张力，作者未讨论是否应削减该检查。\n4. **Ans 指标依赖 GPT-5.5 打分**（OpenEarthAgent），且 Tab. 1 与 Tab. 4(a) 使用不同 evaluator（GPT-5.5 vs gpt-4o-mini judge），跨表数字不可直接比较；作者虽说明但读者易误读。\n5. **Earth-Bench 结果无法做配对显著性检验**（作者自述\"aggregate results do not permit a paired significance test\"），且基线数字来自 Earth-Agent 原文而非复现。\n6. **训练数据构造依赖 GPT-5.6 生成计划**：planner 的监督信号本质上是另一个（更强）模型的输出，存在蒸馏上限；且\"计划正确性\"从未被独立验证，只做了格式与一致性检查。\n7. **感知工具升级与 agent 框架的贡献难以完全剥离**：Tab. 6 显示工具升级单独贡献 +7.67pp，大于 review 的 +3.92pp。论文标题强调 plan/review，但实际最大增益来源可能是工程性的工具替换。这一点在摘要中虽有提及（\"upgrading the tools adds 10.85 points\"），但叙事重心与贡献权重不完全匹配。\n8. **50 轮上限 + 干预预算**是硬编码超参，未做敏感性分析；不同任务复杂度下最优预算可能差异很大。\n9. **\"Only the reviewer sees the images\"** 这一设计在概念上优雅，但意味着 planner 在完全无视觉信息下规划——对强视觉依赖的任务（如\"找出图中最大的储罐\"）计划质量受限，只能靠 executor 在参数填充阶段补救。\n\n## 对我的研究的启发\n\n### 1. 把 plan–execute–review 迁移到 GeoSQL 生成\n\nGeoSQL 的失败同样可分两类：**SQL 结构错**（漏了 JOIN 空间表、漏了 ST_Transform、该用 ST_Intersects 却用了 ST_Distance）vs **参数/字面量错**（坐标写错、SRID 填错、阈值单位错）。可以设计：\n\n- **Planner** 输出步骤化查询计划（每步声明：目标表、空间谓词、几何操作、依赖的前序步骤 ID），**不填具体几何字面量**，用步骤引用占位。\n- **Executor** 在拿到 schema + 样本几何后填充参数、生成可执行 SQL。\n- **Reviewer** 在三个边界检查：① 计划 vs 问题（是否漏了空间关系、是否把\"距离\"误规划为\"相交\"）；② 执行结果（PostGIS 报错、空结果集、几何有效性 ST_IsValid 失败）；③ 最终答案 vs 问题（数值量纲、聚合粒度）。\n- 关键改造：reviewer 的\"证据\"不是影像而是**数据库元数据 + 查询结果样本 + 几何可视化**（可用 ST_AsText / 小图渲染）。这比纯文本 self-correction 更 grounded。\n\n### 2. 借鉴\"步骤引用\"的数据构造方式构建 GeoSQL 训练集\n\n论文最可复用的工程技巧是：**从单 agent 轨迹反推计划，把执行才揭示的值替换为步骤引用**。对 GeoSQL：\n\n- 从已有的 NL2SQL 轨迹（如 Spider/BIRD 的执行日志、或自己跑 agent 得到的成功轨迹）反推\"查询计划骨架\"，把表名/列名/几何字面量替换为 `$step_k.output` 引用。\n- 把逐要素操作（\"对每个行政区算面积\"）合并为 for-each 步骤，对应 SQL 中的 `LATERAL` / 窗口函数 / `GROUP BY`。\n- 这样得到的 planner 监督信号天然与 schema 解耦，可跨数据库迁移——正好解决 GeoSQL 数据稀缺问题。\n\n### 3. 评测设计：把\"轨迹指标\"引入 GeoSQL benchmark\n\n论文的 T-Any / T-Ord / T-EM / ParAcc / Eff 五个轨迹指标对 GeoSQL 评测很有价值：\n\n- **T-Any**（工具/函数覆盖率）：生成的 SQL 是否用到了参考解中的关键空间函数（ST_Intersects、ST_Buffer…）。\n- **T-Ord**（顺序一致性）：空间操作的顺序（先 transform 再 buffer vs 反之）是否与参考一致——这是 GeoSQL 特有的强约束。\n- **ParAcc**（参数一致性）：SRID、距离阈值、buffer 半径等参数是否匹配。\n- **Eff**（调用效率）：SQL 中冗余子查询 / 重复 ST_Transform 的比例。\n\n建议在自己的 GeoSQL benchmark 中同时报告**执行结果正确性**与**轨迹一致性**，因为前者可能被\"碰巧对\"的 SQL 蒙对，后者能暴露推理缺陷。\n\n### 4. 检测路由思想 → 空间函数/算子路由\n\n论文的 query-conditioned router（多候选检测器 + 冻结 LLM 选择）可直接类比到 GeoSQL 的**空间谓词选择**：对\"两个区域是否重叠\"这类问题，候选谓词有 ST_Intersects / ST_Overlaps / ST_Touches / ST_Crosses，语义细微差别大。可以训练一个轻量 router，输入问题 + 几何类型 + 候选谓词描述，输出最合适的谓词——作为 SQL 生成前的\"谓词消歧\"模块，减少 LLM 在细粒度空间语义上的系统性错误。\n\n### 5. 一个可做的对照实验\n\n论文 Fig. 3 的核心发现是\"分解本身无收益，review 才有收益\"。在 GeoSQL 上值得复现这个对照：单 agent 直接生成 SQL vs planner-executor 分解 vs planner-executor + reviewer，三者对比。如果结论一致，说明\"显式计划的价值在于支撑证据化纠错\"这一论断具有跨任务普适性，可作为自己论文的立论基础。\n\n## 值得关注的相关工作\n\n1. **OpenEarthAgent**（Shabbir et al., ECCV 2026）——本文的训练数据来源与主 benchmark，tool-augmented geospatial agent 的统一框架，值得精读其轨迹格式与工具接口设计。\n2. **DORA**（Wang et al., NeurIPS 2026）——把工具选择、参数 grounding、工作流组合分离为错误来源，并定义了本文使用的轨迹指标（T-Any/T-Ord/T-EM/ParAcc/Eff），是 GeoSQL 评测指标设计的直接参考。\n3. **Earth-Agent-Pro**（Lv et al., arXiv 2609.12533）——执行自适应工作流修复 + 技能引导的 planner/executor，是本文最直接的对比对象，其\"执行前验证候选工作流 + 失败后修复后缀\"机制与 GeoTENET 的 review 形成互补。\n4. **GeoContra**（Xiao et al., arXiv 2605.00782）——用可执行任务规格校验 GIS 程序并做 geography-grounded repair，与 GeoSQL 代码生成/修复方向高度相关。\n5. **RSure-Agent**（Liu et al., arXiv 2610.04836）——工具观测可靠性验证（确定性检查 + 影像语义验证器 + 离线校准先验），其\"观测可信度\"视角对 GeoSQL 中\"查询结果是否可信\"的判定有借鉴价值。",
+   "fulltext_used": true
+  },
+  {
+   "id": "arxiv:2612.40646",
+   "title": "Text-to-SQL, Chain-of-Thought, graph-based reasoning, semantic parsing",
+   "abstract": "Chain-of-Thought (CoT) prompting has significantly advanced Text2SQL parsing by eliciting step-by-step reasoning. However, typical approaches for Text2SQL model the parsing process as a strictly linear text sequence, which is unfortunately not well aligned with the relational, non-linear nature of database schema. Such misalignment may lead to severe error propagation, where an initial mistake compromises subsequent SQL generation. Meanwhile, existing graph-based Text2SQL models essentially encode static database schema, remaining largely agnostic to ad-hoc reasoning process. To enable ad-hoc structured parsing, this paper presents a novel approach of internalized Chain-of-Thought for Text2SQL (iCoT-SQL). It first constructs a heterogeneous CoT graph that explicitly models parsing steps as active nodes alongside the natural language query and database schema. By defining structural edges that capture logical flow and schema linking, it implicitly reformulates the task from generating a linear reasoning sequence to structured routing within a CoT graph. iCoT-SQL leverages a routing-driven attention mechanism in the phase of model training to dynamically supervise structured parsing process. To empirically validate the efficacy of iCoT-SQL, we have implemented it based on the encoder-decoder architecture of T5 model. {Our extensive experiments on Spider, its two robustness variants, and BIRD show that iCoT-SQL achieves consistent performance gains over the existing linear and graph-based alternatives, with the biggest gains concentrated on Hard and Extra-Hard queries. Furthermore, the rigorous controlled experiments, in which we compare iCoT-SQL against the same backbone receiving the same rationale as plain text, confirm the benefit of internalizing CoT.",
+   "authors": [
+    "Tianyu Cheng",
+    "Qun Chen"
+   ],
+   "url": "https://arxiv.org/abs/2612.40646",
+   "pdf_url": "https://arxiv.org/pdf/2612.40646v1",
+   "doi": "",
+   "venue": "arXiv cs.AI",
+   "source": "arxiv",
+   "published": "2026-12-24",
+   "keyword_hits": 19,
+   "score": 7.0,
+   "relevant": true,
+   "reason": "图结构推理与schema linking方法可迁移到GeoSQL的空间关系与拓扑推理。",
+   "tags": [
+    "Text-to-SQL",
+    "空间推理"
+   ],
+   "tldr": "提出iCoT-SQL，将Text2SQL推理建模为异构图上的结构化路由。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.41206",
+   "title": "Right Rows, Wrong Rule? Testing Text-to-SQL Filters by Recombining Observed Values",
+   "abstract": "A text-to-SQL system can omit a condition from a question and still select exactly the right rows. Detecting the omission requires a record that violates just that condition. We study how a benchmark designer can supply such evidence before seeing any predictions. We form test rows by recombining values observed in each column. For filters that conjoin column intervals, we derive the minimum number of extra rows needed to certify agreement with a reference filter on all recombinations. If any combination qualifies, we need only test the interval boundaries left unchecked by the original table. Otherwise, every untested combination could be the only row a competing filter accepts. The first case covers most WikiSQL questions and requires a median of two additional rows. In this group, our tests expose 348 disagreements among WikiSQL-Transformer predictions that match both the answer and the selected rows. In 80 cases, the filter accepts every qualifying row and some extra rows. Even with the same numbers of positive and negative tests, random sampling would miss nearly nine in ten of these 80 errors on average.",
+   "authors": [
+    "Zhiyang Niu",
+    "Shirong Cai",
+    "Weinan Zhang",
+    "Shuhan Qi",
+    "Jiajia Zhang"
+   ],
+   "url": "https://arxiv.org/abs/2612.41206",
+   "pdf_url": "https://arxiv.org/pdf/2612.41206v1",
+   "doi": "",
+   "venue": "arXiv cs.CL",
+   "source": "arxiv",
+   "published": "2026-12-24",
+   "keyword_hits": 9,
+   "score": 6.0,
+   "relevant": false,
+   "reason": "过滤条件覆盖性测试思路可迁移到空间SQL谓词评测，但方法偏通用。",
+   "tags": [
+    "Text-to-SQL",
+    "Benchmark/评测"
+   ],
+   "tldr": "通过重组列值构造测试行，检测Text2SQL过滤条件遗漏错误。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.40372",
+   "title": "Deriving Actionable Insights from Hybrid Enterprise Data: An LLM-Augmented Analytics Framework at Production Scale",
+   "abstract": "Enterprise conversational data is hybrid: unstructured transcripts arrive attached to structured business metadata, and analysts ask questions that need both. We present a framework that answers such questions by extracting structure offline instead of retrieving text at query time. A batch pipeline applies schema constrained large language model (LLM) analyses to every conversation and stores the outputs as typed columns in a versioned, contract governed dataset. At query time an LLM classifier maps a free-form question to analyses and filters, a data engine computes every statistic exactly, and the LLM narrates the numbers it is given. The framework also routes questions to constrained SQL generation over an enterprise warehouse and to hierarchical email analysis, and includes an adaptive semantic retrieval layer. In a production deployment over 1.59 million business conversations, the classifier selected the correct analysis for 93.9% of 99 real user questions, and 99.2% of 3,595 numeric claims in generated answers were traceable to engine-computed statistics, against 40.7% when the same claims were checked against the prompts of other queries. Median server response time was 56 seconds. The accuracy of the offline extractions and the end-to-end usefulness of answers are not evaluated here; we state what those evaluations require.",
+   "authors": [
+    "Anantharaman Janakiraman"
+   ],
+   "url": "https://arxiv.org/abs/2612.40372",
+   "pdf_url": "https://arxiv.org/pdf/2612.40372v1",
+   "doi": "",
+   "venue": "arXiv cs.AI",
+   "source": "arxiv",
+   "published": "2026-12-24",
+   "keyword_hits": 9,
+   "score": 5.0,
+   "relevant": false,
+   "reason": "含受限SQL生成与问题路由，可借鉴到GeoSQL的schema约束与查询分类，但无空间要素。",
+   "tags": [
+    "Text-to-SQL",
+    "LLM4GIS"
+   ],
+   "tldr": "企业混合数据问答框架，将自由问题路由到受限SQL生成与统计分析。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.40468",
+   "title": "Maps as Claims: OpenMapTrust for Verifying Open Vector Maps Against Earth Observation Evidence",
+   "abstract": "Disaster response, urban planning, climate risk modeling, and geospatial AI rely on structured vector maps alongside Earth observation imagery. Because authoritative cadastres are costly and unevenly maintained, open vector maps exemplified by OpenStreetMap serve as primary spatial infrastructure for field operations and foundation-model training. Yet collaborative maps offer no object-level guarantees of completeness, alignment, or currency, and treating raw vectors as clean ground truth distorts both representation learning and downstream decisions. We introduce OpenMapTrust, a benchmark and framework that reformulates open-map quality assessment as object-level verification of geographic claims against co-registered overhead imagery, decoupling visible physical agreement from unobservable change timing. Across 19 regions in nine countries, OpenMapTrust pairs 49,786 human-audited OpenStreetMap claims in 2,576 scenes (buildings, omissions, road segments, and junctions) with national aerial and sub-decimeter drone orthophotos, recording verdicts, 30 physical failure causes, certainty, and review effort. Benchmarking 13 frozen foundation models across five paradigms via parameter-free spatial probing over each object and its 12-meter neighborhood reveals a clear cross-domain reversal: fine-stride aerial reconstruction and dense map supervision lead on matched national aerial imagery, open-world multi-scale self-distillation generalizes best across international aerial and drone surveys, and vision-language alignment maintains the most reliable cross-domain calibration. Guided by calibrated uncertainty, selective verification exceeds 91% in-domain and 84% zero-shot accuracy on decidable claims at half coverage while accelerating defect discovery nearly fivefold in-domain and threefold abroad. Project page and demo: https://hityzsun.github.io/OpenMapTrust/",
+   "authors": [
+    "Yuzhe Sun",
+    "Zhe Dong",
+    "Haochen Jiang",
+    "Yuchen Ma",
+    "Tianzhu Liu",
+    "Yanfeng Gu"
+   ],
+   "url": "https://arxiv.org/abs/2612.40468",
+   "pdf_url": "https://arxiv.org/pdf/2612.40468v1",
+   "doi": "",
+   "venue": "arXiv cs.CV",
+   "source": "arxiv",
+   "published": "2026-12-24",
+   "keyword_hits": 25,
+   "score": 3.0,
+   "relevant": false,
+   "reason": "属于地理空间数据质量评测，不涉及LLM代码生成或SQL，与GeoSQL关联弱。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "提出OpenMapTrust基准，用遥感影像验证开放矢量地图对象级声明。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.41272",
+   "title": "Semantically-guided Dynamic Metric Learning for Zero-Shot Urban Traffic State Inference: Leveraging LLM-Augmented Knowledge Graphs",
+   "abstract": "Comprehensive traffic state awareness is essential for modern transportation management, yet full sensor coverage across urban transportation systems remains impractical due to cost constraints. To bridge this gap, this study targets zero-shot urban traffic state inference for unseen nodes lacking detector deployment by proposing a Semantically-guided Dynamic Metric Learning (SDML) framework. Unlike existing methods tied to spatial proximity, SDML constructs a Large Language Model (LLM)-augmented Knowledge Graph (KG) to model traffic nodes as semantic entities within the heterogeneous contexts shaping urban traffic dynamics. It synergizes structured KG representation with the powerful semantic reasoning of LLMs, yielding semantic embeddings as node priors through KG embedding techniques. Building upon these priors, SDML develops a dynamic metric learning model that characterizes traffic state similarities between nodes within a latent metric space. To capture time-varying traffic state correlations among nodes, this model extends conventional metric learning by conditioning learned metrics on temporal contexts, enabling dynamic similarity quantification. The similarity-based formulation inherits the strong generalization capability of metric learning, while achieving remarkable superiority in computational complexity, inference efficiency and model interpretability. Validation on real-world traffic flow and parking datasets demonstrates that SDML outperforms state-of-the-art baselines, including LLM-based approaches. Furthermore, its lightweight design enables millisecond-level inference at low computational cost, especially compared with methods that require LLMs at inference time.",
+   "authors": [
+    "Guilong Li",
+    "Qionghua Liao",
+    "Junlin He",
+    "Hanyu Sun",
+    "Zihan Wan",
+    "Wei Ma"
+   ],
+   "url": "https://arxiv.org/abs/2612.41272",
+   "pdf_url": "https://arxiv.org/pdf/2612.41272v1",
+   "doi": "",
+   "venue": "arXiv cs.LG",
+   "source": "arxiv",
+   "published": "2026-12-24",
+   "keyword_hits": 12,
+   "score": 3.0,
+   "relevant": false,
+   "reason": "属LLM4GIS边缘应用，但无代码生成或SQL内容，借鉴价值有限。",
+   "tags": [
+    "LLM4GIS"
+   ],
+   "tldr": "用LLM增强知识图谱与动态度量学习做零样本城市交通状态推断。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.41332",
+   "title": "CADFlow: Evaluating Multimodal Agents on Productivity Tasks via Professional CAD Workflows",
+   "abstract": "Multimodal large language models are increasingly deployed as agents for professional work, making it essential to evaluate whether advances in their capabilities translate into reliable completion of workflows traditionally carried out by human experts. We study this question through computer-aided design (CAD), a representative productivity domain that demands visual-spatial reasoning and long-horizon tool use while providing explicit constraints for reliable evaluation. However, existing CAD benchmarks largely focus on simple parts and isolated operations, leaving complete professional workflows underexplored. We therefore introduce CADFlow, a benchmark of 130 professional CAD assignments spanning five domains, from mechanical design and architecture to circuit and PCB design. Each assignment pairs a detailed engineering brief with heterogeneous materials, such as drawings, specifications, and existing native CAD projects, requiring agents to coordinate interdependent operations in native CAD environments to deliver a coherent design. To evaluate these open-ended deliverables, we combine programmatic checks of explicit constraints with independent agent inspection, scoring functional correctness, engineering quality, and visual quality separately. Experiments across twelve frontier (M)LLMs show that even the strongest agent reaches only 71.93 out of 100, and most score below 50. While current models can often construct plausible basic geometry, they struggle to maintain coherence across long-horizon workflows and satisfy professional assembly and manufacturing requirements.",
+   "authors": [
+    "Yuchi Wang",
+    "Xinyu Fang",
+    "Rongyao Fang",
+    "Tiancheng Gu",
+    "Weihao Yu",
+    "Xilin Wei",
+    "Yizhou Wang",
+    "Dayiheng Liu",
+    "Hongsheng Li",
+    "Shuai Bai"
+   ],
+   "url": "https://arxiv.org/abs/2612.41332",
+   "pdf_url": "https://arxiv.org/pdf/2612.41332v1",
+   "doi": "",
+   "venue": "arXiv cs.CL",
+   "source": "arxiv",
+   "published": "2026-12-24",
+   "keyword_hits": 11,
+   "score": 3.0,
+   "relevant": false,
+   "reason": "视觉空间推理与长程工具使用评测思路可参考，但领域为CAD非GIS。",
+   "tags": [
+    "Benchmark/评测"
+   ],
+   "tldr": "提出CADFlow基准，评测多模态智能体完成专业CAD工作流的能力。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.40122",
+   "title": "VegBench: Evaluating the Ecological Resolution of Geospatial Models with Expert Field Surveys",
+   "abstract": "Categorizing ecosystems is an important component of both ecological modeling and conservation decision-making. We introduce VegBench, the first geospatial benchmark to focus on how well models recover hierarchical categorization of ecosystems, from coarse groupings (i.e. forest vs. desert) down to fine-scale vegetation types useful for diverse ecological tasks like protecting threatened species and mitigating wildfire. VegBench standardizes decades of expert-collected vegetation classification and accuracy assessment field surveys across the state of California for the purposes of geospatial model benchmarking, spanning 43,227 surveys of 359 vegetation alliances. We utilize VegBench to compare modern geoFMs against remote sensing and environmental covariate baselines, and find that even the best current models can capture broad ecological structure but fall short as ecological resolution approaches the fine-grained distinctions required for conservation decision-making. VegBench offers the geospatial AI community a much needed testbed to assess whether and when models capture ecologically-meaningful variation. The benchmark and codebase are available at https://vegbench.csail.mit.edu",
+   "authors": [
+    "Lauren E. Gillespie",
+    "Elena Sierra",
+    "Kevin Valencia",
+    "Sherrie Wang",
+    "Sara Beery"
+   ],
+   "url": "https://arxiv.org/abs/2612.40122",
+   "pdf_url": "https://arxiv.org/pdf/2612.40122v1",
+   "doi": "",
+   "venue": "arXiv cs.LG",
+   "source": "arxiv",
+   "published": "2026-12-24",
+   "keyword_hits": 9,
+   "score": 3.0,
+   "relevant": false,
+   "reason": "地理空间benchmark但评测的是遥感基础模型分类能力，不涉及LLM代码或SQL生成。",
+   "tags": [
+    "Benchmark/评测"
+   ],
+   "tldr": "基于专家植被调查构建地理空间模型生态分辨率评测基准。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.40959",
+   "title": "ComplexLU: An Evidence-Assisted Multi-Modal Dataset for Complex Land-Use Segmentation",
+   "abstract": "Thematic mapping of complex land-use categories is essential for regional planning and sustainable development. However, complex functional regions exhibit diverse spatial configurations and are often characterized by multiple constituent elements, making their identification and delineation challenging using global visual features alone. We introduce ComplexLU, a high-resolution, evidence-assisted multimodal dataset covering 12 foreground functional land-use categories. Each in-domain positive sample is annotated with a region-level semantic mask, localized key-element annotations, and a reasoning description. Based on these annotations, we establish six evaluation protocols covering visual-only segmentation, multi-task segmentation, category-conditioned semantic segmentation, referring-style segmentation, reasoning segmentation, and evidence-assisted referring segmentation. Extensive experiments reveal three key findings. First, under the limited-annotation setting, LLM-based segmentation models generally outperform the evaluated conventional visual segmentation baselines. Second, for functional-region segmentation with explicitly defined target categories, generating explicit reasoning descriptions or intermediate element-mask predictions does not consistently improve final segmentation performance under the evaluated protocols. Third, explicitly supervising local key elements further enhances LLM-based segmentation. Based on this finding, we introduce an element-assisted LLM-based segmentation approach that jointly predicts local element masks and holistic functional-region masks without requiring explicit reasoning-text supervision. This approach improves both segmentation accuracy and cross-region generalization. ComplexLU provides a unified benchmark for developing more accurate and generalizable vision-language models for remote-sensing thematic mapping.",
+   "authors": [
+    "Guanjun Zhou",
+    "Jienan Lyu",
+    "Keyang Zhang",
+    "Yihao Gu",
+    "Junfei Gou",
+    "Yiwen Hu",
+    "Miao Yang",
+    "Jiyao Zhao",
+    "Weihuan Zheng",
+    "Runmin Dong"
+   ],
+   "url": "https://arxiv.org/abs/2612.40959",
+   "pdf_url": "https://arxiv.org/pdf/2612.40959v1",
+   "doi": "",
+   "venue": "arXiv cs.CV",
+   "source": "arxiv",
+   "published": "2026-12-24",
+   "keyword_hits": 8,
+   "score": 3.0,
+   "relevant": false,
+   "reason": "多模态地学分割数据集，属遥感视觉任务，与地学代码生成和GeoSQL关联弱。",
+   "tags": [
+    "多模态/地图",
+    "Benchmark/评测"
+   ],
+   "tldr": "证据辅助的多模态土地利用分割数据集与六种评测协议。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.40454",
+   "title": "InstructCD: A Unified Instruction-Following Frameworkfor Remote Sensing Change Detection",
+   "abstract": "Remote-sensing change detection has diverged into four paradigms: binary, semantic, referring, and reasoning, each addressed by specialized models and increasingly driven by natural-language instructions. Existing unified models cover only part of this spectrum, merging binary and semantic detection or coupling detection with question answering, yet none handles all four paradigms in one model. We present InstructCD, an instruction-following framework that recasts every paradigm as one interface and extends referring change detection to simultaneous multi-category queries. A language query produces a set of tokens, and each token decodes to a mask, so the number and meaning of the outputs follow the instruction. A multimodal large language model generates the queries, a Temporal Scale Adapter encodes pre-change, post-change, and difference evidence, and a Flexible Mask Decoder outputs a variable number of masks. To evaluate these tasks, we build directional semantic queries, the multi-category referring set SECOND-Ref, and InstructCD-29K, a four-level reasoning benchmark whose supervision is recomputed deterministically from ground truth. Under a protocol where every baseline uses the same or a larger image encoder, InstructCD achieves the best primary metric on all four paradigms, and one jointly trained model rivals per-task specialists. Per-target evaluation and shuffled queries confirm each mask matches its category.",
+   "authors": [
+    "Haoran Wang",
+    "Xu Yang",
+    "Jing Yao",
+    "Yang Zhang",
+    "Zhengchao Chen"
+   ],
+   "url": "https://arxiv.org/abs/2612.40454",
+   "pdf_url": "https://arxiv.org/pdf/2612.40454v1",
+   "doi": "",
+   "venue": "arXiv cs.AI",
+   "source": "arxiv",
+   "published": "2026-12-24",
+   "keyword_hits": 4,
+   "score": 3.0,
+   "relevant": false,
+   "reason": "多模态LLM用于遥感变化检测，属视觉任务，对地学代码生成与GeoSQL借鉴有限。",
+   "tags": [
+    "多模态/地图"
+   ],
+   "tldr": "统一指令跟随框架覆盖遥感变化检测四种范式。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.41456",
+   "title": "One Native MLLM to Unify Streaming Spatial Reasoning and Reconstruction",
+   "abstract": "Answering spatial questions about a video stream requires understanding its geometry, and recovering depth and camera pose makes this understanding explicit. Yet 3D reconstruction models only recover geometry without reasoning, whereas multimodal large language models (MLLMs) output no or only partial geometry, or rely on a separate 3D module. We present Uspace, a native MLLM that unifies streaming spatial reasoning and 3D reconstruction. In a single causal pass over the incoming video, prediction heads decode per-frame dense depth and camera pose directly from the MLLM's hidden states, while the model draws on the same states to answer questions and decide when to respond as frames arrive. Uspace thus requires no external geometry module, as the MLLM itself serves as the online 3D reconstructor. Since online geometry relies on correspondence across frames while standard ViTs process frames independently, we introduce StreamLink, which adds early temporal modeling to the vision encoder and links each frame to past frames before its tokens enter the LLM. We train Uspace on a mixture of geometric and spatial instruction data, and find that geometric supervision in turn improves spatial reasoning. Uspace-4B matches the streaming reconstruction model CUT3R in Co3Dv2 pose and surpasses it in KITTI video depth, while the same weights reach 74.2 on VSI-Bench, the best among the compared spatial MLLMs. It further attains an answer-timing accuracy of 96.1% on Stream3D-Bench and processes each streamed frame in about 33 ms on a single GPU. These results suggest that 3D reconstruction and spatial reasoning, long handled by separate models, can be served by one simple MLLM.",
+   "authors": [
+    "Yiran Guan",
+    "Cheng Wang",
+    "Yuhan Liu",
+    "Pei Fu",
+    "Zhenbo Luo",
+    "Jian Luan",
+    "Dingkang Liang",
+    "Xiang Bai"
+   ],
+   "url": "https://arxiv.org/abs/2612.41456",
+   "pdf_url": "https://arxiv.org/pdf/2612.41456v1",
+   "doi": "",
+   "venue": "arXiv cs.CV",
+   "source": "arxiv",
+   "published": "2026-12-24",
+   "keyword_hits": 15,
+   "score": 2.0,
+   "relevant": false,
+   "reason": "面向视频3D几何，不涉及GIS代码或SQL生成，与研究方向基本无关。",
+   "tags": [
+    "多模态/地图"
+   ],
+   "tldr": "提出统一流式空间推理与3D重建的原生多模态大模型Uspace。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.41074",
+   "title": "ForeGuard: Task-Grounded Predictive Multimodal Safety for Embodied Agents",
+   "abstract": "Embodied agents follow natural language instructions by repeatedly observing and acting on their surroundings. External messages can distort an agent's interpretation of its task, and each action changes what the agent sees and does next. Existing safeguards often overlook the distinct relationships among modalities that determine each risk. Predictions based on fixed action sequences also miss how agents respond to future observations. We introduce ForeGuard, a task-grounded framework for predictive multimodal safety. ForeGuard combines two complementary views of text, action-conditioned spatial queries, and goal-guided visual matching to assess prompt injection, task conflict, collision, and incorrect stopping. To anticipate the consequences of a proposed action, ForeGuard alternates between a world model that predicts observations and a copy of the agent's own policy that chooses subsequent actions. Current observations determine which actions may proceed. Predictive warnings let the agent reconsider its plan. Across four agents on UAV-ON, ForeGuard detects some hazards in advance, reduces mean collision and incorrect stopping rates under attack, and improves mean task success both with and without attacks.",
+   "authors": [
+    "Bohao Liao",
+    "Boyu Deng",
+    "Qipeng Song",
+    "Jin Cao",
+    "Jieling Wang",
+    "Jingchao Wang"
+   ],
+   "url": "https://arxiv.org/abs/2612.41074",
+   "pdf_url": "https://arxiv.org/pdf/2612.41074v1",
+   "doi": "",
+   "venue": "arXiv cs.LG",
+   "source": "arxiv",
+   "published": "2026-12-24",
+   "keyword_hits": 9,
+   "score": 2.0,
+   "relevant": false,
+   "reason": "涉及智能体安全与空间查询，但与GIS代码生成、GeoSQL无关，借鉴价值低。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "面向具身智能体的多模态安全预测框架，检测提示注入与碰撞风险。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.40152",
+   "title": "Chain-of-Thought Helps Multimodal LLMs See Through Degraded Images",
+   "abstract": "Chain-of-thought (CoT) reasoning has advanced the problem-solving capabilities of large language models, yet its benefits for multimodal models remain mixed, particularly in visual spatial reasoning. In this work, we show that image quality is a key factor in understanding this discrepancy. Across five benchmarks, nine image degradation types, three severity levels and seven multimodal large language models, CoT better preserves accuracy than direct responses under image degradation, with gains that grow with severity. A paired-image analysis further shows that CoT increasingly preserves sensitivity to answer-changing visual differences under stronger degradation, supporting improved utilization of visual evidence. Further analysis of Gemma 3, Llama 3.2 and InternVL3 reveals differences in their reliance on reasoning traces and in the relationship between visual observation support and final answer correctness. We test this behavioral diagnosis through Observe-Align, a minimal intervention targeting unsupported observations and reasoning-answer inconsistencies. Our analysis shows that the intervention increases supported observations and reduces misalignment between reasoning and the final answer. Our findings clarify when explicit reasoning helps with imperfect visual evidence and how its behavioral bottlenecks can be addressed.",
+   "authors": [
+    "Chaerin Kong",
+    "Nojun Kwak"
+   ],
+   "url": "https://arxiv.org/abs/2612.40152",
+   "pdf_url": "https://arxiv.org/pdf/2612.40152v1",
+   "doi": "",
+   "venue": "arXiv cs.AI",
+   "source": "arxiv",
+   "published": "2026-12-24",
+   "keyword_hits": 6,
+   "score": 2.0,
+   "relevant": false,
+   "reason": "通用多模态推理研究，与地理信息及SQL/代码生成无直接关联。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "分析思维链在图像退化下对多模态模型视觉空间推理的帮助。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.41252",
+   "title": "Mixture of Earths: A Layer-Selection Framework for Fusing Geospatial Foundation Models",
+   "abstract": "Geospatial foundation models (GFMs) capture different aspects of Earth observation data, yet fusing them is fragile: a poorly chosen strategy can perform worse than a single model. We treat every layer of every frozen GFM as one pool of candidate members and propose Mixture of Earths (MoEarths), a framework in which the downstream task decides which members to fuse and how many, by ranking members with the task's labels and choosing their number on validation. We compare its task-driven instances with fixed fusion and with selection by predefined rules or representation similarity, on Tessera, CopernicusFM and DINOv3-SAT, five GEO-Bench-2 tasks and a linear probe. The only family whose methods is not outperformed beyond seed noise by any single-model or concatenation baseline is the task-driven selection. Its best instance, a top-k router with learned gates, improves on it by up to 7.6 mIoU over the best single layer chosen on validation, matches or exceeds every single-model and concatenation baseline on all five tasks, and keeps only the dominant model when one suffices.",
+   "authors": [
+    "Georgios Athanasiou",
+    "Carmen Oliver Huidobro",
+    "Christian Lange",
+    "Choukouriyah Arinloye",
+    "Ioannis Papoutsis",
+    "Oscar J Pellicier",
+    "Gustau Camps Valls",
+    "Nikolaos Ioannis Bountos",
+    "Shruti Nath",
+    "Kai Hendrik Cohrs"
+   ],
+   "url": "https://arxiv.org/abs/2612.41252",
+   "pdf_url": "https://arxiv.org/pdf/2612.41252v1",
+   "doi": "",
+   "venue": "arXiv cs.CV",
+   "source": "arxiv",
+   "published": "2026-12-24",
+   "keyword_hits": 4,
+   "score": 2.0,
+   "relevant": false,
+   "reason": "纯遥感基础模型融合方法，不涉及LLM，属低优先级传统GIS/遥感研究。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "提出按任务选择融合地理空间基础模型各层的框架。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.40503",
+   "title": "PlanePruner: Plane-Guided Visual Token Compression for 3D Spatial Reasoning",
+   "abstract": "Enabling vision-language models (VLMs) to understand three-dimensional scenes is an important step toward reasoning about the physical world. Multi-view observations provide complementary evidence for spatial understanding, but encoding them produces long visual token sequences that are costly to process. Visual token compression can reduce this cost, but must preserve the spatial information needed for downstream reasoning. Planar surfaces offer a compact structural prior for indoor scenes: observations covering the same fitted surface can be aggregated together, while surface orientation and location provide geometric cues to preserve in compressed features. Building on this prior, we propose PlanePruner, a plane-guided visual token compression framework for 3D spatial reasoning that combines aggregation guided by shared surfaces with feature enhancement before pooling. A lightweight encoder adds a learned feature update, or residual, derived from appearance, patch geometry, and plane descriptors. Answer supervision jointly trains this encoder and language-model adapters, yielding question-independent scene representations that can be reused across queries. Under a common backbone and visual-token cap, PlanePruner outperforms the visual token compression methods evaluated in our main comparison on VSI-Bench, ScanQA, and SQA3D, with the strongest gains on VSI-Bench. It achieves an overall VSI-Bench score of 47.02 while compressing 2,420 visual tokens to 512.",
+   "authors": [
+    "Yu Zhou",
+    "Yuze He",
+    "Mengfei Xia",
+    "Sheng Ye",
+    "Changsong Lei",
+    "Kairui Wen",
+    "Shaocong Wang",
+    "Yong-Jin Liu"
+   ],
+   "url": "https://arxiv.org/abs/2612.40503",
+   "pdf_url": "https://arxiv.org/pdf/2612.40503v1",
+   "doi": "",
+   "venue": "arXiv cs.CV",
+   "source": "arxiv",
+   "published": "2026-12-24",
+   "keyword_hits": 3,
+   "score": 2.0,
+   "relevant": false,
+   "reason": "室内3D空间推理的VLM压缩技术，与地理信息、SQL或代码生成无关。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "平面引导的视觉token压缩方法用于三维空间推理。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.40603",
+   "title": "GRAM: Geometric Relational Action Model for Robotic Manipulation",
+   "abstract": "Recent Vision-Language-Action models have achieved strong robotic manipulation performance by predicting future visual goals to guide action generation through inverse dynamics. However, we find that policies learn shortcuts from visual-goal conditioning that limit spatial generalization, and these shortcuts continue to dominate even when additional geometric information is provided. To address this limitation, we propose a Geometric Relational Action Model (GRAM), a unified model that integrates geometric perception, relational modeling, and action proposal generation. Building on geometric features, GRAM explicitly decouples the modeling of task-relevant geometry for interacting entities and constructs relations between them. These relational representations are then decoded into action proposals to guide action generation. This design effectively mitigates shortcut learning, enabling the policy to adaptively exploit both visual world modeling and geometric reasoning. We further introduce RoboCasa-Geom to systematically evaluate spatial generalization, including interpolation and extrapolation as well as combinatorial and relational generalization, with controlled variations in lateral position, depth, and height. GRAM achieves leading performance on the RoboCasa GR1 Tabletop benchmark, its out-of-distribution variants, and RoboCasa-Geom. Experiments on a real-world IRON humanoid robot further demonstrate its effectiveness in spatial reasoning.",
+   "authors": [
+    "Yingji Zhong",
+    "Xiaoji Zheng",
+    "Xiaoyang Guo",
+    "Xiaoyu Yue",
+    "Jiawang Bai",
+    "Jiacheng Wei",
+    "Yixiao Ge",
+    "Dan Xu"
+   ],
+   "url": "https://arxiv.org/abs/2612.40603",
+   "pdf_url": "https://arxiv.org/pdf/2612.40603v1",
+   "doi": "",
+   "venue": "arXiv cs.RO",
+   "source": "arxiv",
+   "published": "2026-12-24",
+   "keyword_hits": 2,
+   "score": 1.0,
+   "relevant": false,
+   "reason": "机器人操作与VLA模型，不涉及LLM4GIS或SQL/代码生成，仅“空间推理”字面沾边，无借鉴价值。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "提出几何关系动作模型GRAM，用于机器人操作中的空间泛化与几何推理。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.40572",
+   "title": "An Onboard Earth-Observation Processing Chain on a Dual-DPU CubeSat Module",
+   "abstract": "Neural networks for Earth observation are reported by benchmark accuracy and parameter count, and neither tells whether a model will run on the accelerator a CubeSat carries. This paper reports the deployment of a five-stage onboard processing chain on flight-representative hardware: the processing module of a 1U CubeSat remote-sensing instrument, a Zynq UltraScale+ XCZU4EV device with two physically separate INT8 deep-learning processor unit (DPU) cores. The chain is intended for the next CubeSat mission of the authors' institute, planned for launch in February 2028. Its stages are scene screening, detection and multi-object tracking, learned and reference-guided compression, rule-based downlink gating, and restoration of cloud-covered optical imagery guided by a synthetic-aperture-radar (SAR) image supplied to the module as an input. All results are measurements on the hardware. First, a two-part admission test for fixed-operator accelerators is established: a model is admitted only if it compiles to a single DPU subgraph counted on the device and its device output agrees with the quantizer's bit-level simulation. The second part follows from a fault found in this work, in which a graph that passes every upstream check executes incorrectly on the device; it is traced to an up-sampled tensor with two consumers and removed by a bit-exact workaround. Second, new measurements on the module are reported: two workloads on the two cores each retain at least 98.7% of their stand-alone throughput, and a complete tracking pipeline reaches a tracking accuracy (MOTA) of 74.07 at 1.74 frames/s with the DPU taking one fifth of each frame. Third, a deployment-maturity table and an operator-compatibility matrix record what is measured, compiled only, or cited. The second core provides separation and not speed, and the items still to be characterized before flight are listed.",
+   "authors": [
+    "Trong-An Bui",
+    "Wei-Ming Chen",
+    "Shu-Hung Chou",
+    "Fang-Hao Hsu",
+    "Tien-Yu Chang",
+    "Hsin-Piao Lin",
+    "Yang-Lang Chang",
+    "Shih-Hsuan Yang"
+   ],
+   "url": "https://arxiv.org/abs/2612.40572",
+   "pdf_url": "https://arxiv.org/pdf/2612.40572v1",
+   "doi": "",
+   "venue": "arXiv cs.AR",
+   "source": "arxiv",
+   "published": "2026-12-24",
+   "keyword_hits": 2,
+   "score": 1.0,
+   "relevant": false,
+   "reason": "纯遥感硬件部署与神经网络加速，不涉及LLM，与地学代码生成/GeoSQL无关。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "在双DPU立方星模块上部署五阶段星上对地观测处理链并实测性能。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.40542",
+   "title": "Pix2Plan: A Set Prediction Approach for End-to-End Wireframe Parsing using Two-Level Polygon-Junction Matching",
+   "abstract": "Extracting accurate wireframes of built environments from remotely sensed data is essential for several tasks, such as urban reconstruction, mapping, indoor floorplan extraction, and building roof extraction. Despite significant progress in the area, extracting accurate tight-layout wireframes from remotely sensed data remains an open problem. In this paper, we introduce Pix2Plan, a single-stage end-to-end set prediction transformer for wireframe parsing using two-level polygon queries and junction matching. Pix2Plan employs a DETR-style encoder-decoder transformer to predict a set of two-level polygon queries and a global set of junction vertices. The polygon vertex proposals are matched to the predicted junctions in the scene to obtain a wireframe as a planar graph. Thus, Pix2Plan can retrieve the building roof / indoor room polygons in the wireframe in a tight layout. Evaluation on several challenging planar graph datasets demonstrates that Pix2Plan achieves the best roof IoU and corner and angle F1 scores for building roof wireframe extraction, while remaining competitive with existing single-stage methods for indoor floorplan extraction. Source code is available at https://github.com/yeshwanth95/Pix2Plan.",
+   "authors": [
+    "Yeshwanth Kumar Adimoolam",
+    "Charalambos Poullis",
+    "Melinos Averkiou"
+   ],
+   "url": "https://arxiv.org/abs/2612.40542",
+   "pdf_url": "https://arxiv.org/pdf/2612.40542v1",
+   "doi": "",
+   "venue": "arXiv cs.CV",
+   "source": "arxiv",
+   "published": "2026-12-24",
+   "keyword_hits": 2,
+   "score": 1.0,
+   "relevant": false,
+   "reason": "纯遥感影像线框提取的CV方法，不涉及LLM或代码生成，属低分不感兴趣类别。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "提出Pix2Plan端到端集合预测Transformer从遥感数据解析建筑线框。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.40841",
+   "title": "When Multi-Institutional Dataset Aggregation Masks Shortcut-like Behavior in Foundation Models for Medical Imaging",
+   "abstract": "Foundation Models are increasingly used in medical imaging, yet their behavior under severe domain heterogeneity remains poorly understood. We study pretrained image encoders as feature extractors for mammography classification across ten datasets spanning diverse acquisition pipelines, populations, and geographic regions. Classifiers trained on aggregated heterogeneous data exhibit dataset-dependent failure modes, with substantial disparities in error rates, confidence, and calibration across datasets. At the representation level, dataset identity is readily recoverable from Foundation Model embeddings, whereas clinical labels are less separable, indicating a low task-to-dataset signal ratio. These findings are consistent with shortcut-like behavior, where dataset-associated structure is more accessible to downstream classifiers than transferable clinical signal. Sequential vector decomposition further shows that much of the linearly recoverable task signal lies in dataset-aligned subspaces, limiting the task information that remains after suppressing dataset-related directions. An exploratory metadata-guided analysis identifies age-associated, label-dependent shifts in predicted probabilities, suggesting cohort-level candidate mediators of dataset-dependent behavior. Dataset-adversarial training, worst-group optimization, and balanced fine-tuning reduce some dataset-level disparities, but robustness gains often come at the expense of aggregate performance. Together, our results show that classifiers trained on Foundation Model features from aggregated datasets can exhibit shortcut-like behavior, highlighting the need for evaluation protocols and representation-learning objectives that explicitly assess and reduce entanglement between spurious and clinical signals.",
+   "authors": [
+    "Elodie Germani",
+    "Fatima Zeineddine",
+    "Charbel Mourad",
+    "Shadi Albarqounia"
+   ],
+   "url": "https://arxiv.org/abs/2612.40841",
+   "pdf_url": "https://arxiv.org/pdf/2612.40841v1",
+   "doi": "",
+   "venue": "arXiv cs.AI",
+   "source": "arxiv",
+   "published": "2026-12-24",
+   "keyword_hits": 1,
+   "score": 1.0,
+   "relevant": false,
+   "reason": "医学影像基础模型评估，虽涉及数据集偏差分析，但与GIS/GeoSQL/代码生成无关。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "研究多机构医学影像数据聚合下基础模型的捷径行为与域异质性。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.39911",
+   "title": "Scalable Decentralized Training on Heterogeneous GPU Clusters",
+   "abstract": "Large language models are typically trained on tightly interconnected, homogeneous GPU clusters, which requires large numbers of co-located accelerators and expensive, power-intensive networking. This makes it difficult to use compute that is spread across heterogeneous or geographically distributed environments. Distributed Low-Communication training (DiLoCo) offers an alternative: workers perform many local optimization steps before synchronizing, which enables training across decentralized, bandwidth-constrained clusters. Existing DiLoCo implementations, however, assume that every cluster has the same number of GPUs. In this work we extend DiLoCo to clusters of unequal size and heterogeneous hardware. We port the open-source Prime framework to AMD GPUs, show that cross-vendor training across AMD Instinct MI250 and NVIDIA V100 clusters matches a homogeneous run, and modify its device mesh so that clusters can contain different numbers of GPUs. To address the convergence problems caused by unequal compute throughput, we study throughput-based gradient weighting, learning-rate scaling, and a momentum look-ahead outer update. On Llama~2 models with 40M and 150M parameters across 8:1, 8:2 and 8:4 cluster configurations, these techniques train stably, and in the 8:1 setting every variant reaches a lower perplexity than an equal-sized synchronous DiLoCo baseline at the same global batch size. We also report two negative results: an asynchronous DiLoCo variant plateaus well above its synchronous counterpart, and a FedProx proximal term does not reduce local divergence enough to help convergence.",
+   "authors": [
+    "Mohammad Abdul Basit",
+    "Adeem Jassani",
+    "Steve Reinhardt",
+    "Tharun Aditya Srikrishnan",
+    "Gerald Penn",
+    "Gabriel Weisz"
+   ],
+   "url": "https://arxiv.org/abs/2612.39911",
+   "pdf_url": "https://arxiv.org/pdf/2612.39911v1",
+   "doi": "",
+   "venue": "arXiv cs.DC",
+   "source": "arxiv",
+   "published": "2026-12-23",
+   "keyword_hits": 2,
+   "score": 0.0,
+   "relevant": false,
+   "reason": "分布式训练系统论文，与GIS、Text-to-SQL、代码生成均无关。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "扩展DiLoCo支持异构GPU集群的去中心化大模型训练。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.39900",
+   "title": "SpecGS: Frequency-Spatial Support Coupled Gaussian Splatting for Memory-Efficient Large-Scale Scene Reconstruction",
+   "abstract": "Despite the success of 3D Gaussian Splatting (3DGS) in real-time rendering, reconstructing large-scale urban scenes remains challenging. Due to the inherent low-pass nature of Gaussian primitives, capturing high-frequency details (e.g., sharp edges and intricate textures) typically requires excessive primitive densification. Consequently, many existing methods rely on multi-GPU training or scene partitioning to scale reconstruction. We propose SpecGS, a 3DGS framework that improves scalability through frequency-guided Gaussian adaptation. SpecGS estimates Gaussian-level high-frequency evidence from image-space frequency responses and couples it with spatial-support regulation and densification prioritization, enabling representation capacity to be preferentially allocated to regions requiring fine-detail reconstruction. Moreover, to ensure stable optimization at scale, we introduce a three-stage optimization strategy with an Adaptive Convergence Trigger (ACT) that automatically schedules coarse-to-fine resolution progression based on optimization saturation. At the final stage, Difference-of-Gaussian (DoG) supervision further emphasizes high-frequency reconstruction while providing the frequency evidence used for Gaussian adaptation. Experiments on multiple urban datasets demonstrate that SpecGS achieves a favorable quality-efficiency trade-off with significantly fewer primitives and reduced memory consumption, enabling practical city-scale reconstruction on a single GPU.",
+   "authors": [
+    "Changbai Li",
+    "Shuo Yang",
+    "Huobin Tan",
+    "Linlin Yang",
+    "Kaiyao Zhu",
+    "Tongfei Chen",
+    "Shuwei Shao",
+    "Sheng Xu",
+    "Baochang Zhang"
+   ],
+   "url": "https://arxiv.org/abs/2612.39900",
+   "pdf_url": "https://arxiv.org/pdf/2612.39900v1",
+   "doi": "",
+   "venue": "arXiv cs.CV",
+   "source": "arxiv",
+   "published": "2026-12-23",
+   "keyword_hits": 2,
+   "score": 0.0,
+   "relevant": false,
+   "reason": "3D重建/渲染方法，虽用城市数据但无LLM成分，与研究方向无关。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "提出SpecGS频率-空间耦合高斯泼溅框架，实现单GPU大规模城市场景重建。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.39832",
+   "title": "A Randomized Sketching Framework for Weak-Form PDE Identification from Streaming Data",
+   "abstract": "Offline weak-form sparse identification of nonlinear dynamics (WSINDy) processes the full dataset in batch. We develop a streaming WSINDy formulation to identify partial differential equations (PDEs) from high-resolution data under memory constraints. Separable space-time test functions enable streaming assembly of the overdetermined linear system by separating spatial integration of incoming snapshots from deferred temporal integration. A snapshot records the field over the spatial grid at one sampling time. Each snapshot yields a block of $K_x$ rows, one per spatial query point. The block contains a target vector for the selected state component and a library matrix with one column per candidate PDE term. We use randomized sketching to reduce storage. A single fixed Gaussian sketch, shared by all snapshots, reduces each block from $K_x$ to $k$ rows. It combines only rows from the same sampling time. We integrate the retained blocks over the full observation interval. Sparse regression estimates PDE coefficients without reconstructing the original snapshots. For fixed $k$, storage per sketched block is independent of spatial resolution. The empirically selected $k$ is the only additional tuning parameter. We derive a sufficient condition on $k$ under which the relative difference between the solutions to the sketched and unsketched full-library least squares sub-problems associated with the sparse regression is bounded with high probability. Empirical tests on four benchmark PDEs show accuracy comparable to offline WSINDy with reduced memory requirements. The method provides more reliable recovery of the correct terms than an online variant of WSINDy under comparable, limited memory budgets.",
+   "authors": [
+    "Kyuwon Lee",
+    "Alireza Doostan"
+   ],
+   "url": "https://arxiv.org/abs/2612.39832",
+   "pdf_url": "https://arxiv.org/pdf/2612.39832v1",
+   "doi": "",
+   "venue": "arXiv cs.LG",
+   "source": "arxiv",
+   "published": "2026-12-23",
+   "keyword_hits": 2,
+   "score": 0.0,
+   "relevant": false,
+   "reason": "科学计算与PDE辨识，与LLM4GIS、GeoSQL无任何关联。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "提出流式弱形式PDE辨识的随机草图框架以降低内存。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.41175",
+   "title": "Strategic UAV Traffic Management For Inter-Operator Systems",
+   "abstract": "The growing low-altitude economy makes unmanned aerial vehicle (UAV) operations pivotal to urban mobility, yet sharing airspace among competing operators poses a challenge to commercial privacy. While centralized strategic management ensures flight safety, a single cost model cannot satisfy operators' distinct commercial preferences. This study proposes a two-tier decentralized strategic management aligned with the FAA's concept of operations. Operators plan locally via a cooperative heuristic shaped by their own commercial preferences, while a service provider arbitrates cross-operator conflicts through a rule-based protocol without observing those preferences. In a city-scale simulation with three heterogeneous operators, no uniformly imposed weight profile under centralized management can satisfy all operators, whereas the decentralized one satisfies each. To our knowledge, this is among the first frameworks in which operators generate trajectories under their undisclosed commercial objectives while cross-operator conflicts are blindly arbitrated, thereby bridging engineering feasibility and commercial viability for future UAV traffic management.",
+   "authors": [
+    "Yan-Wei Chen",
+    "Li-Hsing Yen",
+    "K. I. Wong"
+   ],
+   "url": "https://arxiv.org/abs/2612.41175",
+   "pdf_url": "https://arxiv.org/pdf/2612.41175v1",
+   "doi": "",
+   "venue": "arXiv cs.MA",
+   "source": "arxiv",
+   "published": "2026-12-24",
+   "keyword_hits": 1,
+   "score": 0.0,
+   "relevant": false,
+   "reason": "无人机空域管理多智能体系统，不涉及LLM或地理信息代码生成。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "提出面向多运营商UAV交通管理的两层去中心化战略管理框架。",
+   "deep_read": null,
+   "fulltext_used": false
+  }
+ ],
+ "generated_at": "2026-12-25T15:53:01+08:00"
+}
