@@ -12,8 +12,14 @@
   "其他"
  ],
  "relevant_threshold": 7,
- "updated": "2026-12-25T15:53:01+08:00",
+ "updated": "2026-12-26T15:29:51+08:00",
  "days": [
+  {
+   "date": "2026-12-26",
+   "total": 5,
+   "relevant": 0,
+   "deep": 0
+  },
   {
    "date": "2026-12-25",
    "total": 24,

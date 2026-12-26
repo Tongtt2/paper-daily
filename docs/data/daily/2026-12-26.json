@@ -1,0 +1,140 @@
+{
+ "date": "2026-12-26",
+ "papers": [
+  {
+   "id": "doi:10.5311/josis.2026.33.553",
+   "title": "Point-to-object direction relations: A field-based direction formalism",
+   "abstract": "Direction reasoning is a critical aspect of qualitative spatial reasoning. For decades, researchers have proposed both partition and trajectory models to explain directions in context. Current region-region direction relations fail to recognize that direction is not universal between regions themselves: the canonical example being that Nevada is thought of as east of California, yet Reno (a city in Nevada) and San Diego (a city in California) have a relationship between their longitudes that disagree with the relationship of their containers. In this paper, we propose a point-to-object direction formalism that represents this spatial variation through qualitative direction symbols. We identify 106 realizable relations, organize them into 22 normalized configurations, and establish their conceptual neighborhood structure. We further demonstrate how the geometry of a simple region induces a field-like spatial distribution of direction symbols, with transitions determined by the region's minimum bounding rectangle and local geometric extrema. A flood-reporting example illustrates how the representation can support direction-based spatial localization and conceptual-neighborhood-based query relaxation. The proposed formalism provides a foundation for representing point-dependent direction relations and supporting spatial retrieval, while relational composition and a general qualitative reasoning calculus remain topics for future research.",
+   "authors": [
+    "Thunendran Periyandy",
+    "Matthew P. Dube",
+    "Max J. Egenhofer"
+   ],
+   "url": "https://doi.org/10.5311/josis.2026.33.553",
+   "pdf_url": "https://josis.org/index.php/josis/article/download/553/221",
+   "doi": "10.5311/josis.2026.33.553",
+   "venue": "Journal of Spatial Information Science",
+   "source": "openalex",
+   "published": "2026-12-23",
+   "keyword_hits": 1,
+   "score": 4.0,
+   "relevant": false,
+   "reason": "定性空间推理与方向关系形式化，可为空间SQL中的方向谓词/查询松弛提供理论参考，但不涉及LLM。",
+   "tags": [
+    "空间推理"
+   ],
+   "tldr": "提出点-对象方向关系形式化，含106种关系与概念邻域结构。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "doi:10.1016/j.cities.2026.108011",
+   "title": "Who plans the algorithm? Human agency, algorithmic governance, and the future of urban planning education",
+   "abstract": "The integration of Artificial Intelligence (AI) into urban and regional planning education represents a profound epistemic shift, fundamentally reshaping curriculum design, learning modalities, and the competencies required of future practitioners. Yet the field lacks a systematic synthesis of how this transformation is unfolding across institutions globally, what pedagogical models are emerging, and what risks accompany them. This paper addresses that gap through a systematic qualitative synthesis following the PRISMA 2020 framework, drawing on a corpus of 43 studies published up to 2025. The analysis proceeds through multi-stage thematic coding, mapping AI technologies and pedagogical applications before critically interrogating ethical dilemmas and epistemological consequences, organised within a dualistic framework of affordances and constraints. Findings reveal that AI is enabling significant pedagogical innovation, including simulation-based experiential learning, GeoAI-enhanced spatial analytics, generative design studios, adaptive tutoring systems, and LLM-driven participatory exercises, while simultaneously introducing substantial risks: algorithmic bias rooted in historically inequitable datasets, intellectual deskilling through over-reliance on ‘copilot' tools, creative homogenisation in design outputs, and infrastructural inequities that disproportionately affect the Global South, constituting a form of algorithmic neocolonialism. The paper identifies ‘AI supervision’ and ‘algorithmic literacy’ as emergent core competencies, grounded in professional ethics codes spanning Australia, the United Kingdom, the United States, and Canada. It further examines anticipatory governance through City Brain platforms, data sovereignty, the black-box problem, and participatory distortion as under-taught challenges requiring curricular attention. A phased implementation roadmap is proposed, prioritising faculty development, evidence-based pilots, equity and privacy safeguards, and cross-sector collaboration. The paper contributes a conceptual framework for AI-supported planning pedagogy that balances technological capability with the humanistic, justice-oriented principles central to the planning profession.",
+   "authors": [
+    "Alì Soltani"
+   ],
+   "url": "https://doi.org/10.1016/j.cities.2026.108011",
+   "pdf_url": "https://www.sciencedirect.com/science/article/pii/S0264275126012448/pdf",
+   "doi": "10.1016/j.cities.2026.108011",
+   "venue": "Cities",
+   "source": "openalex",
+   "published": "2026-12-22",
+   "keyword_hits": 7,
+   "score": 3.0,
+   "relevant": false,
+   "reason": "仅泛泛提及GeoAI与LLM辅助教学，属教育治理议题，对GeoSQL/地学代码生成无方法借鉴。",
+   "tags": [
+    "LLM4GIS",
+    "其他"
+   ],
+   "tldr": "系统综述AI（含GeoAI、LLM）在城市规划教育中的应用与风险。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "doi:10.5311/josis.2026.33.667",
+   "title": "GIScience as a meta-science: Why we miss a theory of our geo-information practice",
+   "abstract": "When we use GIS, we employ it as a tool for thinking with geospatial data and models. This thinking enables us to answer spatially explicit questions and to justify those answers. Learning GIS therefore requires not only technical skills or domain knowledge, but also conceptual know-why and know-how concerning analytical purposes, appropriate means, and their justification. Yet GIScience still lacks a theory that adequately accounts for these aspects, which extend beyond both technical implementation and domain theories. GIScience has traditionally been conceived either positivistically as a spatial data science, formalistically as a computational science, or realistically as a mapping enterprise. We argue that, particularly in the era of GeoAI, these perspectives are insufficient. Instead, GIScience should be understood as a meta-science: the science of the information practices through which spatio-temporal questions are answered and answers are justified at geographic scales. Conceived in this way, GIScience is inherently cross-disciplinary and primarily normative and instrumental rather than empirical, similar to statistics. Because information purposes require interpretation, it is also a material rather than a purely formal science. Moreover, since these purposes generalize over representational form and technical implementation of spatio-temporal models, GIScience is uniquely positioned to evaluate such models in terms of their validity and suitability for answering particular questions. We show how the scientific aims of GIScience can be articulated as nested meta-questions about spatio-temporal questions. We also discuss which kind of theory would be needed to justify geographic information methods in light of such questions.",
+   "authors": [
+    "Simon Scheider",
+    "Jing Yao",
+    "Carlos Granell",
+    "Evelyn Uuemaa",
+    "Juha Oksanen",
+    "Carsten Keßler",
+    "Sabine Timpf",
+    "Rob L. G. Lemmens"
+   ],
+   "url": "https://doi.org/10.5311/josis.2026.33.667",
+   "pdf_url": "https://josis.org/index.php/josis/article/download/667/219",
+   "doi": "10.5311/josis.2026.33.667",
+   "venue": "Journal of Spatial Information Science",
+   "source": "openalex",
+   "published": "2026-12-23",
+   "keyword_hits": 15,
+   "score": 2.0,
+   "relevant": false,
+   "reason": "纯GIS理论/哲学讨论，不涉及LLM、代码生成或空间SQL，与GeoSQL无直接借鉴。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "论文主张将GIScience重新定义为研究地理信息实践与论证的元科学。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "doi:10.22034/gjesm.2027.02.04",
+   "title": "Flood susceptibility modeling of river overflow using an ensemble voting model",
+   "abstract": "",
+   "authors": [
+    "S. Sitthikankun",
+    "N. Suriyanon",
+    "C. Aryupong",
+    "D. Rinchumphu"
+   ],
+   "url": "https://doi.org/10.22034/gjesm.2027.02.04",
+   "pdf_url": "https://www.gjesm.net/article_736438_08f87514a5b4f98be8d04b5ab946b37f.pdf",
+   "doi": "10.22034/gjesm.2027.02.04",
+   "venue": "Global journal of environmental science and management",
+   "source": "openalex",
+   "published": "2027-04-01",
+   "keyword_hits": 0,
+   "score": 1.0,
+   "relevant": false,
+   "reason": "传统洪水敏感性建模，无LLM、无代码生成或空间SQL内容，与研究方向无关。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "用集成投票模型进行河流溢流洪水敏感性建模。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "doi:10.5281/zenodo.25560036",
+   "title": "Open Source Good Governance Handbook For Academia",
+   "abstract": "In this handbook, we propose a framework and method to help universities, research organismsand research labs to plan, build and deploy an Open Source Program Office (OSPO) to raiseawareness on open source and open science, and adopt good practices to get the most out oftheir investment. We build upon the experience of the Université Grenoble Alpes (Louvet et al.2026), who inaugurated their OSPO in October 2025, and the OSPO Alliance, publishers of theGood Governance Initiative handbook (OSPO Alliance 2021), to provide an adapted roadmapand specific guidance for the case of academia. To help newcomers to find their path, the Introduction reviews the foundational resources weuse, and identify and address specific characteristics of academia. Generic considerations setsthe stage to get started, addressing the first questions to be asked and providing backgroundcontext for the program. The Methodology section lays down a proposed sequence of steps andrecommendations to actually start planning and building the program. Finally, we list and dis-cuss in more details the recommended activities, organised in five goals or pillars, to implementthe OSPO and monitor its progress.",
+   "authors": [
+    "Boris Baldassari",
+    "Violaine Louvet"
+   ],
+   "url": "https://doi.org/10.5281/zenodo.25560036",
+   "pdf_url": "https://zenodo.org/records/25560037/files/ggi_academia_handbook_v1.0.pdf",
+   "doi": "10.5281/zenodo.25560036",
+   "venue": "Zenodo (CERN European Organization for Nuclear Research)",
+   "source": "openalex",
+   "published": "2027-01-12",
+   "keyword_hits": 1,
+   "score": 0.0,
+   "relevant": false,
+   "reason": "开源治理与科研管理文档，与LLM4GIS、空间SQL、代码生成完全无关。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "面向高校的开源项目办公室（OSPO）治理手册。",
+   "deep_read": null,
+   "fulltext_used": false
+  }
+ ],
+ "generated_at": "2026-12-26T15:29:51+08:00"
+}
