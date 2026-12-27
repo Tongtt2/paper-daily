@@ -1,0 +1,110 @@
+{
+ "date": "2026-12-27",
+ "papers": [
+  {
+   "id": "doi:10.1080/17538947.2026.2783920",
+   "title": "Multimodal geolocation inference for address-associated images leveraging multi-geometry spatial constraints",
+   "abstract": "",
+   "authors": [
+    "Zengli Wang Sishuo Xie Linfang Ding Jiaxin Jin \na \nJiangsu Key Laboratory of Soil and Water Processes in Watershed, College of Geography and Remote Sensing, Hohai University, Nanjing, China"
+   ],
+   "url": "https://www.tandfonline.com/doi/full/10.1080/17538947.2026.2783920?af=R",
+   "pdf_url": "",
+   "doi": "10.1080/17538947.2026.2783920",
+   "venue": "IJDE",
+   "source": "rss",
+   "published": "2026-12-26",
+   "keyword_hits": 0,
+   "score": 3.0,
+   "relevant": false,
+   "reason": "属地理空间推理与多模态，但聚焦图像地理定位而非代码/SQL生成，仅可作空间推理背景参考。",
+   "tags": [
+    "多模态/地图",
+    "空间推理"
+   ],
+   "tldr": "利用多几何空间约束对地址关联图像进行多模态地理定位推断。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "doi:10.5829/ije.2027.40.07a.19",
+   "title": "Graphical Notation Development for Modeling Multi-Model Databases",
+   "abstract": "The rapid expansion of unstructured data has driven the adoption of multi-model databases, which are capable of supporting multiple data models concurrently. A logical representation of a database's structure is fundamental to all subsequent development and querying operations. Currently, however, no graphical notations or modeling tools are explicitly designed for multi-model databases. This article investigates the adaptation of an existing notation—originally developed for core NoSQL data models—as a design instrument for multi-model systems, extending it with new symbols to capture their distinctive features. A selected subject area was analyzed separately within various data models before being synthesized into an integrated multi-model structure. The study demonstrates that, despite inherent differences among the constituent data models, the proposed representation facilitates unified access to the same underlying data through diverse conceptual views. The proposed notation was successfully applied to model two subject areas and to design the structures of multi-model NoSQL databases. Future work should investigate the applicability of this graphical notation to other NoSQL database types.",
+   "authors": [
+    "Ekaterina Viktorovna Zaytseva",
+    "О. М. Ромакина",
+    "Anna Arsenyeva",
+    "А.S. Klemesheva"
+   ],
+   "url": "https://doi.org/10.5829/ije.2027.40.07a.19",
+   "pdf_url": "https://www.ije.ir/article_245151_1bbc3e18e43d24fe6485eca794b05e35.pdf",
+   "doi": "10.5829/ije.2027.40.07a.19",
+   "venue": "International Journal of Engineering",
+   "source": "openalex",
+   "published": "2027-01-01",
+   "keyword_hits": 3,
+   "score": 1.0,
+   "relevant": false,
+   "reason": "纯数据库建模符号研究，不涉及LLM、SQL生成或空间数据，与GeoSQL无关。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "为多模型NoSQL数据库设计图形化建模符号，扩展已有NoSQL记法。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "doi:10.34382/0002007785",
+   "title": "The Silence of the Boundary : Coupling Success Rate as the Hidden Variable of Vehicle OS Governance in VW, Honda, Hyundai, Toyota, BMW and Mercedes-Benz",
+   "abstract": "This paper examines how six automotive OEMs (Volkswagen, Honda, Hyundai Motor Group, Toyota, BMW and Mercedes-Benz) seek to maintain or regain sovereignty over the vehicle OS while depending in part on external platformers. The vehicle OS is treated not as a software product but as a governance base that keeps updating and integration running at the same tempo inside and outside the vehicle. Drawing on the PDS (Platformer-Defined Sovereignty) framework, the paper takes the coupling success rate (T3) as its central variable and reads each company's strategy from how its governance is likely to break down. Layer 2, the abstraction / integration layer, emerges as the common battleground. The six companies differ in how they place conformance assessment (Ha), distribution (Hb) and isolation / abstraction (Hc) against the rising coupling intensity (A4) that external connections bring. The comparison shows that the companies are approaching the same strategic position by different paths: retaining residual control rights in the deep layers through process, and admitting external diversity through boundary management in the surface layer.",
+   "authors": [
+    "Akio Tokuda"
+   ],
+   "url": "https://ritsumei.repo.nii.ac.jp/records/2007785",
+   "pdf_url": "https://ritsumei.repo.nii.ac.jp/record/2007785/files/ba_65_5_tokuda.pdf",
+   "doi": "10.34382/0002007785",
+   "venue": "Institutional Repositories DataBase (IRDB)",
+   "source": "openalex",
+   "published": "2027-01-01",
+   "keyword_hits": 0,
+   "score": 0.0,
+   "relevant": false,
+   "reason": "产业治理研究，与LLM4GIS、Text-to-SQL均无关联。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "分析六家车企在车载OS治理中与外部平台方的控制权博弈。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "doi:10.5829/ije.2027.40.07a.02",
+   "title": "Method for Predicting Operating Time to Failure Considering the Distribution of Transport and Technological Machines Among Repair Units",
+   "abstract": "The use of Connected and Automated Vehicles (CAVs), including modern mining dump trucks, improves safety and mining efficiency. However, CAVs do not eliminate problems with predicting, planning, and organizing maintenance. Effective maintenance is necessary for high productivity and minimizing costly downtime. This paper proposes a new method for allocating CAVs among repair units using neural network-based failure time prediction. The method supports maintenance plan formation considering the current technical condition and predicted failure times. The developed approach focuses on creating a mobile service system for preventive and repair work. Unlike existing methods, it integrates predicted CAV repair times into planning, improving decision accuracy and validity. An approach is also proposed to increase the technical readiness coefficient of freight transport using onboard information and control systems. As a result, a neural network failure prediction model based on a one-dimensional convolutional architecture (1D-CNN) was developed, achieving an MSE of 0.0832 for residual life prediction of CAV components. A formalized combinatorial optimization model for CAV distribution was created, decomposed into a two-stage problem, and solved using a simulated annealing algorithm. An algorithm for forming an optimal repair plan was proposed, minimizing economic costs through efficient allocation of vehicles between stationary and mobile repair units.",
+   "authors": [
+    "Ravil Safiullin",
+    "Andrey Fadeevich Zalyubovskiy",
+    "Arthur R. Asoyan",
+    "Aleksandr Ungefuk",
+    "Артём Эдуардович Пеплер"
+   ],
+   "url": "https://doi.org/10.5829/ije.2027.40.07a.02",
+   "pdf_url": "https://www.ije.ir/article_244303_df20af20b58cf9ddf6add2833c94d977.pdf",
+   "doi": "10.5829/ije.2027.40.07a.02",
+   "venue": "International Journal of Engineering",
+   "source": "openalex",
+   "published": "2027-01-01",
+   "keyword_hits": 0,
+   "score": 0.0,
+   "relevant": false,
+   "reason": "工业运维与组合优化，不涉及LLM或地理信息，完全无关。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "用1D-CNN预测矿用自动驾驶车辆故障时间并优化维修分配。",
+   "deep_read": null,
+   "fulltext_used": false
+  }
+ ],
+ "generated_at": "2026-12-27T15:29:46+08:00"
+}
