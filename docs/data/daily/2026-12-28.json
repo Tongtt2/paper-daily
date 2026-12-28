@@ -1,0 +1,221 @@
+{
+ "date": "2026-12-28",
+ "papers": [
+  {
+   "id": "doi:10.5281/zenodo.25628489",
+   "title": "AI-Friendly Cartography: Conceptual Framework and Experimental Validation",
+   "abstract": "Maps serve as important external spatial representations connecting the geographic world with their users. Historically, maps have been designed primarily for human users, and theories of map design have largely been grounded in principles of human visual perception and spatial cognition. As artificial intelligence, represented by multimodal foundation models (FMs), increasingly acquires capabilities for map understanding, spatial reasoning, and decision support, the range of map users is expanding beyond humans to include AI models, raising new questions about the applicability of traditional human-centered map design theories. In response, this paper proposes AI-friendly Cartography, which aims to investigate and improve the suitability of cartographic representations for understanding and use by multimodal FMs, thereby supporting model-based spatial analysis and decision support. After examining the rationale for its proposal and defining its core concepts, we develop a conceptual framework and research agenda encompassing three key aspects: evaluating model map understanding, investigating the mechanisms through which cartographic representations influence model understanding, and exploring map design for collaborative use by humans and models. We further conduct controlled experiments addressing three fundamental issues—map representation, cartographic representation forms, and visual variables—to provide preliminary empirical validation of selected basic propositions of AI-friendly Cartography. The results show that, when the underlying geographic information and tasks are held constant, introducing map representations improves the spatial task performance of multimodal FMs; different forms of cartographic representation lead to significant differences in model understanding performance; and visual factors such as hue, color ordering, and lightness contrast affect model performance to varying degrees. These findings provide preliminary empirical support for the basic propositions of AI-friendly Cartography and suggest that map design principles developed for human users cannot be assumed to be equally applicable to AI models. It is therefore necessary to re-examine cartographic representation principles from the perspective of model understanding, extend traditional map design theory, and explore map design methods that support collaborative use by humans and models.",
+   "authors": [
+    "Zhi-Wei Wei",
+    "Wenjia Xu",
+    "Yonghe Sun",
+    "Nai Yang",
+    "Tianyu Yang",
+    "Weihua Dong",
+    "Hua Liao"
+   ],
+   "url": "https://doi.org/10.5281/zenodo.25628489",
+   "pdf_url": "https://zenodo.org/records/25628490/files/AI%E5%8F%8B%E5%A5%BD%E5%9C%B0%E5%9B%BE%E5%AD%A6%20%E6%A6%82%E5%BF%B5%E6%A1%86%E6%9E%B6%E4%B8%8E%E5%AE%9E%E9%AA%8C%E9%AA%8C%E8%AF%81%20%E5%AE%8C%E6%95%B4%E7%A8%BF.pdf",
+   "doi": "10.5281/zenodo.25628489",
+   "venue": "Zenodo (CERN European Organization for Nuclear Research)",
+   "source": "openalex",
+   "published": "2026-12-25",
+   "keyword_hits": 29,
+   "score": 6.5,
+   "relevant": false,
+   "reason": "属于多模态地图理解与空间推理评测，与次要方向4相关；其受控实验设计可借鉴到地图+代码/GeoSQL评测，但不涉及SQL生成。",
+   "tags": [
+    "多模态/地图",
+    "空间推理",
+    "Benchmark/评测"
+   ],
+   "tldr": "提出AI友好制图框架，实验验证地图表征与视觉变量对多模态模型空间任务表现的影响。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "doi:10.3390/ai0004754382",
+   "title": "Risk-Aware Geospatial Artificial Intelligence Under Spatial Distribution Shifts: Uncertainty Quantification, Selective Prediction, and the Limits of Multi-Signal Risk Screening",
+   "abstract": "Geospatial artificial intelligence may become unreliable outside its training region. We conduct an exploratory comparative evaluation of geospatial risk-aware selective prediction (GEO-RASP), combining ensemble dispersion, geographic distance and feature-space dissimilarity. Two housing benchmarks retain 37,709 of 42,253 records. Across 16 rotating geographical folds, 64 base models and 2016 original frozen rules were evaluated. At an error tolerance of 50,000 US dollars (USD) and 20% risk target, Extra Trees composite screening reduced pooled risk from 36.87% to 22.92% in California (13.51% acceptance) and from 53.35% to 47.61% in King County (4.74% acceptance). No original or retrospective logistic policy met all primary criteria in any King County test fold. Nominal 90% interval coverage ranged from 86.11% to 89.59%. Review-stage reconstruction and a longitude-based sensitivity analysis retained the ranking advantage of tree dispersion alone in California. Paired conditional spatial-block resampling did not resolve the small differences in area under the risk–coverage curve (AURC) between the composite and dispersion scores in King County. Neither universal composite superiority nor portable risk control was established. Joint reporting of risk, acceptance and geographic support is essential; retrospective ranking and conditional resampling cannot certify an operational policy.",
+   "authors": [
+    "Gabriel Badescu",
+    "Mihail SUSINSKI",
+    "Cristian Vasile"
+   ],
+   "url": "https://doi.org/10.3390/ai0004754382",
+   "pdf_url": "https://www.mdpi.com/2673-2688/8/1/7/pdf",
+   "doi": "10.3390/ai0004754382",
+   "venue": "AI",
+   "source": "openalex",
+   "published": "2026-12-24",
+   "keyword_hits": 9,
+   "score": 3.5,
+   "relevant": false,
+   "reason": "属GeoAI可靠性研究，非LLM方向；其空间交叉验证与风险筛选思路对空间评测设计有微弱参考。",
+   "tags": [
+    "LLM4GIS",
+    "空间推理"
+   ],
+   "tldr": "评估地理空间AI在空间分布偏移下的风险感知选择性预测与不确定性量化。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "doi:10.5281/zenodo.25587340",
+   "title": "The Role of Artificial Intelligence and Remote Sensing in GIS-Based Urban Infrastructure Planning: Emerging Applications and Future Prospects",
+   "abstract": "Urban infrastructure planning depends on timely information about where assets are, howthey are changing, who can reach them, and how exposed they are to environmental hazards. Geographic information systems (GIS) provide the spatial framework for combining thesequestions, while satellite, aerial, and in situ remote sensing supply observations at differentscales and intervals. Artificial intelligence (AI), including machine learning and deeplearning, can extract features from imagery, integrate heterogeneous data, and estimatepatterns that are difficult to map manually. This narrative review examines how thesecapabilities are being applied to infrastructure planning, with attention to roads and mobility,buildings and basic services, land-use change, and climate risk. It synthesizes methodologicalliterature on urban remote sensing and road extraction, a review of machine learning andremote sensing for urban sustainability, and recent planning guidance on geospatial AI. Thereview finds that the most mature uses support feature inventory, change detection, exposurescreening, and prioritization of field surveys. Their contribution is strongest when modeloutputs are connected to authoritative GIS layers, local knowledge, and a defined planningdecision. The principal limitations are uneven spatial and temporal coverage, domain shiftbetween cities, incomplete ground truth, uncertainty hidden by map products, and the riskthat proxy variables reproduce existing inequalities. Future progress therefore depends lesson automation alone than on validation across settings, uncertainty communication,interoperable data practices, and accountable human review. AI-enabled remote sensingshould be treated as a planning aid that improves the evidence available to public institutions,rather than as a substitute for engineering assessment or democratic decisions aboutinfrastructure priorities.",
+   "authors": [
+    "Nilofar Shaibaj Patel"
+   ],
+   "url": "https://doi.org/10.5281/zenodo.25587340",
+   "pdf_url": "https://zenodo.org/records/25587341/files/Paper%2010%20Nilofar%20Shaibaj%20Patel.pdf",
+   "doi": "10.5281/zenodo.25587340",
+   "venue": "Zenodo (CERN European Organization for Nuclear Research)",
+   "source": "openalex",
+   "published": "2026-12-31",
+   "keyword_hits": 19,
+   "score": 2.5,
+   "relevant": false,
+   "reason": "传统遥感+ML综述，未涉及LLM代码生成或空间SQL，仅泛泛提及geospatial AI，借鉴价值低。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "综述AI与遥感在GIS城市基础设施规划中的应用与局限。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "doi:10.46764/teknimedia.v7i2.595",
+   "title": "DEVELOPING AN AI-ASSISTED DEEP SPATIAL INQUIRY LEARNING MODEL GROUNDED IN ETHNOGEOGRAPHY TO ENHANCE UNDERGRADUATE STUDENTS' SPATIAL THINKING AND GEOGRAPHIC LITERACY",
+   "abstract": "The capacity to think spatially and to read places critically has emerged as a defining competence for graduates of the twenty-first century, yet undergraduate geography education in many Indonesian universities still leans on text-heavy lectures that detach concepts from the cultural-territorial realities of the students themselves. This study designed, developed, and validated an AI-Assisted Deep Spatial Inquiry Learning (AI-DSIL) model that braids ethnogeographic content from the Sasak and Mbojo communities of West Nusa Tenggara with deep-inquiry pedagogy and adaptive AI scaffolding. An adapted ADDIE design-based research framework was carried out across five phases over ten months, combining expert review (n = 9), a pilot study (n = 32), and a non-equivalent pre-test/post-test quasi-experiment (N = 168) on geography undergraduates at two universities. Validation evidence demonstrated strong content and construct validity (mean Aiken's V = 0.91; CFI = 0.95; KR-20 = 0.87) and high pedagogical practicality. ANCOVA controlling for pre-test scores indicated that the experimental group significantly outperformed the control group on both spatial thinking (F(1,165) = 342.18, p < .001, η²p = .675) and geographic literacy (F(1,165) = 335.06, p < .001, η²p = .670), with large effect sizes (Cohen's d > 1.7 overall). Qualitative findings revealed cultural-spatial reconnection, productive struggle with geospatial tools, and emerging civic-ecological agency. The AI-DSIL model offers a culturally rooted yet technologically advanced pathway for strengthening higher-order spatial thinking among university learners in Southeast Asia.",
+   "authors": [
+    "Junaidin Junaidin",
+    "Ravinesh Rohit Prasad"
+   ],
+   "url": "https://doi.org/10.46764/teknimedia.v7i2.595",
+   "pdf_url": "https://jurnal.stmiksznw.ac.id/index.php/teknimedia/article/download/595/235",
+   "doi": "10.46764/teknimedia.v7i2.595",
+   "venue": "TEKNIMEDIA: Teknologi Informasi dan Multimedia",
+   "source": "openalex",
+   "published": "2026-12-25",
+   "keyword_hits": 9,
+   "score": 2.0,
+   "relevant": false,
+   "reason": "教育学研究，AI仅作教学脚手架，不涉及LLM地学代码生成或空间SQL，借鉴价值有限。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "设计AI辅助深度空间探究学习模型，提升本科生空间思维与地理素养。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "doi:10.5281/zenodo.25607780",
+   "title": "Geographical science, education and practice: yesterday, today and tomorrow",
+   "abstract": "This article examines the history, current challenges and prospects of geographical science, education and practice. Using historical and comparative analysis, the author identifies eight stages in the evolution of geographical worldviews. The proposed framework for unified geography focuses on geosystems within the geographical envelope. It examines the spatial, temporal, systemic and integrative dimensions of the relationships between nature, society and human activity. The analysis identifies fragmentation across subdisciplines and weak links between research, education and practice. Examples from Uzbekistan and Central Asia illustrate the potential of remote sensing, geographical information systems and geospatial artificial intelligence. The case of water use shows how the choice of spatial unit affects data interpretation. Priorities for geography through 2050 include advancing geographical theory, adopting problem-based learning, building open geospatial data infrastructure and developing constructive geography. Key words: geography, history of geography, geosystems, geographical education, unified geography, spatial analysis, sustainable development, Central Asia. Аннотация. В статье рассматриваются история, современные проблемы и перспективы географической науки, образования и практики. На основе историко-сравнительного анализа автор выделяет восемь этапов смены географических воззрений. В концепции единой географии объектом исследования выступают геосистемы географической оболочки, а предметом — пространственные, временные, системные и комплексные взаимосвязи между природой, обществом и деятельностью человека. Выявлены отраслевая разобщённость и недостаточная связь научных исследований с образованием и практикой. На примерах Узбекистана и Центральной Азии рассмотрены возможности дистанционного зондирования, геоинформационных систем и геопространственного искусственного интеллекта. На примере водопользования показано, как выбор территориальной единицы влияет на интерпретацию данных. Предложены направления развития географии до 2050 года, включая обновление теории, проблемно-ориентированное обучение, создание открытой геоинформационной инфраструктуры и развитие конструктивной географии. Ключевые слова: география, история географии, геосистемы, географическое образование, единая география, пространственный анализ, устойчивое развитие, Центральная Азия.",
+   "authors": [
+    "A.N. Nigmatov"
+   ],
+   "url": "https://doi.org/10.5281/zenodo.25607780",
+   "pdf_url": "https://zenodo.org/records/25607781/files/%E2%84%96%203-4%202026-4-16.pdf",
+   "doi": "10.5281/zenodo.25607780",
+   "venue": "Центральноазиатский журнал географических исследований",
+   "source": "openalex",
+   "published": "2026-12-24",
+   "keyword_hits": 18,
+   "score": 1.5,
+   "relevant": false,
+   "reason": "地理学通论性文章，仅顺带提及GIS与地理空间AI，无LLM方法内容，与研究方向无关。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "讨论地理学历史、教育与研究范式演进，展望2050年发展方向。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "doi:10.3390/urbansci0004686596",
+   "title": "Quantum-Enabled Urban Planning: Reimagining Smart and Sustainable Cities Through Spatio-Temporal Big Data Intelligence",
+   "abstract": "Cities are generating spatio-temporal big data at a scale, complexity, and velocity that place increasing demands on conventional analytical capacity, driven by rapid urbanisation, climate pressures, and digitalisation. Classical high-performance computing has substantially advanced urban analytics, yet computational challenges remain in large-scale combinatorial optimisation, high-dimensional data integration, and real-time decision support. This paper examines how quantum computing and quantum AI can augment such analytics for smart and sustainable urban planning, through the paradigm of quantum urbanism. The study combines a bibliometric mapping of 358 Scopus-indexed records with a structured narrative review and conceptual synthesis. The bibliometric mapping identifies four dominant themes spanning quantum optimisation, quantum machine learning, quantum-secure smart city systems and quantum communication. The review identifies potential applications in land-use and mobility optimisation, energy and environmental monitoring, climate risk modelling, infrastructure resilience and urban decision support. The evidence remains largely at the simulation and proof-of-concept stage, with reported performance varying by task and classical comparator. The review suggests that quantum computing may offer a complementary capability rather than a replacement for existing planning systems, with hybrid quantum–classical workflows representing a promising near-term research and experimentation pathway. The study contributes a planning-oriented conceptual framework linking quantum technologies to planning practice and the Sustainable Development Goals, alongside a research agenda spanning hardware scalability, governance, and institutional readiness. The practical effectiveness and sustainability contributions of the proposed approaches remain subject to future empirical validation.",
+   "authors": [
+    "Tan Yiğitcanlar",
+    "Sk Tahsin Hossain",
+    "Abdulrazzaq Shaamala",
+    "Wenda Li"
+   ],
+   "url": "https://doi.org/10.3390/urbansci0004686596",
+   "pdf_url": "https://www.mdpi.com/2413-8851/11/1/12/pdf",
+   "doi": "10.3390/urbansci0004686596",
+   "venue": "Urban Science",
+   "source": "openalex",
+   "published": "2026-12-24",
+   "keyword_hits": 9,
+   "score": 1.5,
+   "relevant": false,
+   "reason": "量子计算+城市分析综述，与LLM4GIS核心方向无关，无代码生成或SQL内容。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "综述量子计算与量子AI在城市时空大数据规划中的应用前景。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "doi:10.21203/rs.3.rs-11785876/v1",
+   "title": "Where specialised care is out of reach: primary care gateways, referral flows and structural inequity in access to public hospital care in Morocco",
+   "abstract": "Background Morocco has extended compulsory health insurance to its population and reorganised public provision into territorial health groups with a compulsory referral pathway that starts in primary-care establishments. Whether patients referred from primary care can reach specialised hospital care has not been assessed at national scale. Methods We combined national open data on 184 public hospitals and 3,248 primary-care establishments with the 2024 census and social-insurance records for 82 provinces and prefectures and 1,527 communes. Inequality was measured with population-weighted Gini coefficients and decomposed Theil indices, potential referral flows with a Huff model and community detection, and accessibility with a Gaussian two-step floating catchment area method. Graph attention networks, including a relational commune-level model, estimated the hospital provision expected for each territory under leave-one-region-out cross-validation, and a Monte Carlo priority index combined the results. Results Inequality rose along the care pyramid, from a Gini coefficient of 0.30 for primary-care establishments to 0.43 for hospital capacity and 0.82 for specialised capacity, and lay mostly within regions. Sixty-seven provinces, home to 73% of the population, had no specialised hospital; 24% of residents lived more than 100 km from one and about 30% of specialised demand would be met outside the region of residence. The referral network formed six functional basins that only partly matched the twelve administrative regions (adjusted Rand index 0.47). Graph models performed on a par with the strongest tabular benchmarks, and their attention weights tracked modelled referral dependency (ρ = 0.41). Eight provinces remained investment priorities under at least 80% of random weightings. Conclusions Primary care in Morocco is spread fairly evenly, but the specialised services to which it refers are not. The gatekeeping pathway will deliver equitable access only if specialised capacity, cross-regional referral protocols, tele-expertise and patient transport are planned around functional referral basins rather than administrative borders.",
+   "authors": [
+    "Amine BOUGARNE"
+   ],
+   "url": "https://doi.org/10.21203/rs.3.rs-11785876/v1",
+   "pdf_url": "https://www.researchsquare.com/article/rs-11785876/v1.pdf?c=1798207029000",
+   "doi": "10.21203/rs.3.rs-11785876/v1",
+   "venue": "Research Square",
+   "source": "openalex",
+   "published": "2026-12-25",
+   "keyword_hits": 1,
+   "score": 1.0,
+   "relevant": false,
+   "reason": "纯空间分析与图神经网络应用，不涉及LLM、代码生成或空间SQL，与研究方向无关。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "用图注意力网络与空间可达性方法分析摩洛哥转诊流与医疗资源不平等。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "doi:10.18576/amis/210201",
+   "title": "Enhancing Learning Assessments with Generative AI: A GPT-4 Framework for Learning Outcomes-Driven Education",
+   "abstract": "The AIs rapid development is reshaping the education system through its astonishing capabilities, and the use of AI in learning assessment is a paradigm shift. This paper explores and discusses a system designed to help assess the learning outcomes of a program through the creation of questions and answers that are more specific to the course content and learning objectives. This system is based on a database that includes course materials, test banks, and syllabi, which are used by GPT-4 to create questions that relate to the pre-defined ,learning outcomes and evaluate student responses. The approach involves AI interacting with the database to pick out important data, construct questions covering the courses range of issues and depth, and use it to fine-tune the GPT-4. This aims to make the assessments complete and more aligned with the courses learning objectives. In addition, the systems capacity to offer immediate and contextualized feedback will help enhance the students learning experience and give meaningful feedback to the faculty. The paper explores the possibility of improving the effectiveness and relevance of the assessment process. This approach facilitates the development of more individualized and adaptive learning paths that contribute to better educational outcomes and equip students with the skills needed for the complexities of the present day. This approach has far-reaching applications beyond academic assessment. This technology moves schooling from memorization to critical thinking and tailored learning. This study is part of a bigger AI-education discussion. Generative AI can alter learning and assessment in the future.",
+   "authors": [
+    "Sufian A. Badawi",
+    "Maen Takruri",
+    "Khouloud Salameh",
+    "Mohammad Al-Badawi",
+    "Nowar Alani",
+    "Isam Elbadawi",
+    "Nasr Ullah Mahar",
+    "Ghaleb Aldoboni",
+    "Aws Al-Qaisi"
+   ],
+   "url": "https://doi.org/10.18576/amis/210201",
+   "pdf_url": "https://www.naturalspublishing.com/files/published/16522zndjs9l7k.pdf",
+   "doi": "10.18576/amis/210201",
+   "venue": "Applied Mathematics & Information Sciences",
+   "source": "openalex",
+   "published": "2027-03-01",
+   "keyword_hits": 0,
+   "score": 1.0,
+   "relevant": false,
+   "reason": "通用教育领域GPT-4应用，与地理无关，对Text-to-SQL/代码生成无方法借鉴价值。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "基于GPT-4构建学习成果驱动的课程问答与评估生成框架。",
+   "deep_read": null,
+   "fulltext_used": false
+  }
+ ],
+ "generated_at": "2026-12-28T16:27:13+08:00"
+}
