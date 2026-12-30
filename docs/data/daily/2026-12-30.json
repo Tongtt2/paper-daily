@@ -1,0 +1,254 @@
+{
+ "date": "2026-12-30",
+ "papers": [
+  {
+   "id": "arxiv:2612.46600",
+   "title": "Derivation-SQL: A Cost-Effective Graph-Based Framework for Text-to-SQL",
+   "abstract": "Text-to-SQL enables users to query relational databases in natural language and has broad applications. However, existing retrieval approaches based on question semantics may ignore the derivation relationships among SQL queries. In contrast, structure-based approaches that use predicted SQL require an additional generation step, increasing inference cost. To address these issues, we propose Derivation-SQL, a cost-effective Text-to-SQL framework that uses SQL derivation graphs to retrieve structurally relevant examples directly from natural language questions. We first construct an SQL derivation graph (DG) by decomposing training SQL queries into subqueries and connecting queries through derivation relationships. This process also expands the pool of few-shot candidates. We then design a DG-based embedding network (DGE) that encodes text semantics and SQL derivation relationships. The network encodes examples offline and maps natural language questions to the same embedding space online. A tailored pipeline with improved prompts seamlessly integrates these components into an end-to-end solution. Experiments on BIRD and Spider show that Derivation-SQL achieves competitive execution accuracy with low token consumption, reaching a Pareto-optimal balance between accuracy and cost. With GPT-4o, Derivation-SQL achieves execution accuracy of 72.56% on BIRD-Dev, which costs less than half the token usage of other representative approaches.",
+   "authors": [
+    "Junxiang Jiang",
+    "Longxu Sun",
+    "Xin Huang",
+    "Jianliang Xu"
+   ],
+   "url": "https://arxiv.org/abs/2612.46600",
+   "pdf_url": "https://arxiv.org/pdf/2612.46600v1",
+   "doi": "",
+   "venue": "arXiv cs.AI",
+   "source": "arxiv",
+   "published": "2026-12-29",
+   "keyword_hits": 20,
+   "score": 7.5,
+   "relevant": true,
+   "reason": "其基于SQL推导关系的示例检索方法可迁移到GeoSQL的few-shot示例选择，降低推理成本。",
+   "tags": [
+    "Text-to-SQL",
+    "Benchmark/评测"
+   ],
+   "tldr": "用SQL推导图检索结构相似示例，低成本提升Text-to-SQL准确率。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.46636",
+   "title": "From Queries to Missions: Learning When and What to Assess in Disaster Agents",
+   "abstract": "Existing geospatial-agent benchmarks largely evaluate how agents solve expert-specified problems. Yet the query has already determined which disaster impact warrants investigation. This leaves an upstream capability largely untested: whether an agent can identify assessments worth initiating when new observations arrive without a task-specific request. We formalize mission-driven disaster assessment, in which an agent selects a possibly empty set of assessments under a standing mission before gathering evidence and reporting findings. We introduce MiDA-Bench, a benchmark covering six assessment types, 1,359 training scenes, and 500 evaluation scenes. It provides expert-verified initiation labels, replayable geospatial tools, and stage-wise evaluation of assessment selection, evidence acquisition, and evidence-supported reporting. Experiments on 13 general-purpose models reveal substantial challenges, with the strongest achieving 45.51% strict supported completion. We additionally present MATER, a decision-first reference agent that achieves 88.09% selection micro-F1 and 65.97% strict supported completion. By extending evaluation beyond predefined problems to autonomous assessment initiation and completion, MiDA-Bench provides a foundation for developing geospatial agents that support timely, evidence-grounded disaster response.",
+   "authors": [
+    "Jianlong He",
+    "Chuanming Zhu",
+    "Liang Liao",
+    "Jing Xiao",
+    "Yue Zhou",
+    "Chaofeng Chen"
+   ],
+   "url": "https://arxiv.org/abs/2612.46636",
+   "pdf_url": "https://arxiv.org/pdf/2612.46636v1",
+   "doi": "",
+   "venue": "arXiv cs.AI",
+   "source": "arxiv",
+   "published": "2026-12-29",
+   "keyword_hits": 13,
+   "score": 6.5,
+   "relevant": false,
+   "reason": "属于LLM4GIS智能体与benchmark方向，可借鉴其分阶段评测设计，但与GeoSQL/代码生成关联较弱。",
+   "tags": [
+    "LLM4GIS",
+    "Benchmark/评测",
+    "AutoResearch/科研智能体"
+   ],
+   "tldr": "提出MiDA-Bench评测地理空间智能体自主发起灾害评估的能力。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.46826",
+   "title": "TopoBound: From Pixel Proximity to Path Topology for Vision-Language Reasoning on Dense Maps",
+   "abstract": "Parsing network connectivity and planning valid routes from dense 2D urban maps inherently suffers from a misalignment between 2D pixel proximity and 1D path topology. Although recent vision-language models (VLMs) incorporate local zooming, external tools, or reinforcement learning (RL) post-training, they remain constrained by two bottlenecks: vision encoders aggregate features by pixel proximity rather than true connectivity, while outcome-based post-training assigns uniform feedback such that a single step error invalidates the entire route, depriving rollouts of effective gradients and penalizing already correct connectivity judgments. To bridge this gap, we propose a Topology-Bounded framework (TopoBound). For perception, it leverages intrinsic cross-modal attention to focus on local regions and applies topological soft masking (TopoMask) before encoding to attenuate disconnected structures, reconstructing dense views into sparse visual subgraphs that highlight connected paths. Over these subgraphs, TopoBound stabilizes cold-start exploration via process supervised fine-tuning and employs topology-aware RL (Topo-GRPO) to route deterministic graph verification signals to their corresponding decision spans, enabling partially erroneous trajectories to yield independent policy updates. Experiments across public benchmarks show that TopoBound improves route planning accuracy by up to 35.9 percentage points, surpassing open-source and mainstream closed-source models with strong zero-shot generalization to cross-domain industrial piping diagrams. Our code will be publicly available soon.",
+   "authors": [
+    "Yixuan Wang",
+    "Pengyang Wang"
+   ],
+   "url": "https://arxiv.org/abs/2612.46826",
+   "pdf_url": "https://arxiv.org/pdf/2612.46826v1",
+   "doi": "",
+   "venue": "arXiv cs.AI",
+   "source": "arxiv",
+   "published": "2026-12-29",
+   "keyword_hits": 5,
+   "score": 5.0,
+   "relevant": false,
+   "reason": "地图理解与拓扑推理属LLM4GIS多模态方向，可借鉴其拓扑感知思路，但不涉及SQL或代码生成。",
+   "tags": [
+    "多模态/地图",
+    "空间推理"
+   ],
+   "tldr": "用拓扑感知掩码与RL提升VLM在密集地图上的路径规划能力。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.45247",
+   "title": "Millisecond Retrieval, Second-Scale Answers: Measuring and Reducing Latency in Hybrid Document-Tabular RAG",
+   "abstract": "We measure where the response time of a hybrid retrieval-augmented generation (RAG) system goes, and reduce it. Moqtarineen, whose name means coupled or linked together in Arabic, is a high-performance Rust engine that routes each question to vector retrieval, to SQL analytics behind a pluggable backend, or to both, followed by a cross-check of the document's claim against the data. On a geoscience corpus, retrieval takes 7.33 ms on average and a complete answer 880 to 1,076 ms. Under 1% of latency is retrieval, and the rest is sequential language-model round trips, each adding 403 ms (95% interval 362-449). A local lexical router that abstains when evidence is weak decides 8 of 13 questions without a model call, which lowers mean latency by 18.2% (396 ms per removed call in a paired test) with no observed change in accuracy. Running independent calls concurrently lowers median latency by 16 to 26% on cross-checks and from 1,064 to 718 ms on model-routed analytics questions, the latter at 17% more tokens when the local router runs first. On 159 held-out questions written without access to the system, the router's precision is 86% (73-94) for its first version and 100% (90-100) for its second. Under identical conditions, a document-only RAG answers none of 20 analytics requests, while the hybrid system answers all 20 at 2.2 times the median latency. Its median latency is also 8.5% lower than that of a model-routed hybrid of the same accuracy.",
+   "authors": [
+    "Marawan Yakout",
+    "Tannistha Maiti"
+   ],
+   "url": "https://arxiv.org/abs/2612.45247",
+   "pdf_url": "https://arxiv.org/pdf/2612.45247v1",
+   "doi": "",
+   "venue": "arXiv physics.geo-ph",
+   "source": "arxiv",
+   "published": "2026-12-28",
+   "keyword_hits": 2,
+   "score": 4.5,
+   "relevant": false,
+   "reason": "地学场景的SQL分析路由与混合RAG，与GeoSQL问答有间接关联，但重点是延迟优化而非SQL生成质量。",
+   "tags": [
+    "Text-to-SQL",
+    "LLM4GIS"
+   ],
+   "tldr": "在地学语料上构建文档-表格混合RAG系统并优化其延迟。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.45616",
+   "title": "When Offline Evaluation Picks the Wrong In-Context Agent",
+   "abstract": "Agents that learn in context, including AI scientists, are often evaluated offline, where each candidate reads a fixed history collected by someone else and is scored on its next decision. Once deployed, however, it must act in closed loop and read its own trajectories. We ask when such fixed-history evaluation still picks the best deployed agent, and show that it can fail even when its rankings look highly reliable. Offline tests measure how well an agent uses given evidence, not whether it collects informative evidence or reads its own noisy histories accurately. We formalize this closed-loop gap, split it into missing evidence and misread evidence, and bound it by how far the agent's own histories diverge from the logged ones. Across four settings, offline selection can fail under identifiable conditions. In one of three BoxingGym environments (peregrines), the LLM picked by our fixed-history variant (Qwen3 32B) incurs 1.7 times the error of the online pick (Phi-4) on 300 new tasks for this pair. In a constructed Dark Room task, an offline-picked Decision-Pretrained Transformer loses 0.51 more (0-1 scale) because it rarely explores the rare-goal region (7% of rare tasks). Fine-tuned LLMs on fault localization show a 0.24 gap across all six seeds, though below the corrected significance bar. By contrast, 15 off-the-shelf open LLMs and a bandit pool show no failure (gaps at most 0.03). Replaying an adaptive online check, successive halving at 10% of full online evaluation cost, avoids the fault-localization failure and picks a near-best agent.",
+   "authors": [
+    "Bahiskara Ananda Arryanto"
+   ],
+   "url": "https://arxiv.org/abs/2612.45616",
+   "pdf_url": "https://arxiv.org/pdf/2612.45616v1",
+   "doi": "",
+   "venue": "arXiv cs.LG",
+   "source": "arxiv",
+   "published": "2026-12-28",
+   "keyword_hits": 11,
+   "score": 3.0,
+   "relevant": false,
+   "reason": "讨论AI scientist/agent的离线评测偏差，与地学无关，仅对智能体评测方法有微弱借鉴。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "分析离线固定历史评测与在线闭环部署之间的选择偏差。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.45237",
+   "title": "SolidGeoGen: Advancing Multimodal Solid-Geometry and Spatial Reasoning through Verifiable Symbolic Generation",
+   "abstract": "Solid geometry requires multimodal large language models (MLLMs) to jointly interpret 3D structures and perform mathematical and spatial reasoning, yet high-quality data with aligned diagrams and verifiable solutions remains scarce. Existing data-generation methods focus primarily on plane geometry, while solid-geometry problem generation remains limited in both diversity and reliability. We present SolidGeoGen, a symbolic framework for generating diverse solid-geometry problems with aligned diagrams, formal representations, and verifiable reasoning traces. This design ensures high-quality, internally consistent data for both training and evaluation. Building on SolidGeoGen, we construct S$^2$Bench, a Solid-Spatial Benchmark comprising 2,000 problems across ten solid-geometry and spatial-reasoning tasks. We further build S$^2$Train, a training corpus containing 10,000 examples. Leveraging S$^2$Train, we propose VISTA, a Visual-structure-Informed and Symbolic-Trace-Assisted training framework. Extensive evaluation highlights the difficulty of S$^2$Bench: all evaluated open-source MLLMs achieve below 30% average accuracy, while even the strongest proprietary model reaches only 67.2%. VISTA substantially improves accuracy on S$^2$Bench at both 9B and 27B scales, while achieving consistent gains on external benchmarks for multimodal math reasoning and spatial intelligence. These results demonstrate that symbolic generation can provide scalable and reliable supervision for advancing complex multimodal reasoning in MLLMs.",
+   "authors": [
+    "Peijie Wang",
+    "Ming-Liang Zhang",
+    "Yinggao Wang",
+    "Jun Cao",
+    "Zhong-Zhi Li",
+    "Pi Bu",
+    "Hongda Sun",
+    "Houwen Peng",
+    "Fei Yin",
+    "Cheng-Lin Liu"
+   ],
+   "url": "https://arxiv.org/abs/2612.45237",
+   "pdf_url": "https://arxiv.org/pdf/2612.45237v1",
+   "doi": "",
+   "venue": "arXiv cs.AI",
+   "source": "arxiv",
+   "published": "2026-12-28",
+   "keyword_hits": 9,
+   "score": 3.0,
+   "relevant": false,
+   "reason": "涉及多模态空间推理，但为数学立体几何而非地理空间，与GIS代码生成/GeoSQL关联有限。",
+   "tags": [
+    "多模态/地图",
+    "空间推理"
+   ],
+   "tldr": "用符号化生成构建立体几何多模态空间推理benchmark与训练框架。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.46255",
+   "title": "Geofence expansion and uneven spatial inclusion in commercial Level 4 robotaxi deployment",
+   "abstract": "Commercial Level 4 robotaxi deployment relies on geofences that specify where mapped service eligibility applies, but larger territories need not distribute eligibility more evenly. We reconstructed 29 documented geofence snapshots from six operators in 11 US cities and linked them to Census urban land, tract population, income, minority share and OpenStreetMap accessibility. Urban coverage ranged from 1.5% to 30.2%, while potentially covered population ranged from 53,344 to 1,296,235. Larger geofences were associated with greater aggregate exposure, but not with consistent convergence in community composition or coverage gaps. Across 15 boundary changes in four cities, income, minority-share and accessibility results differed in direction. All three accessibility outcomes occupied the lower boundary of 15,000 topology-aware spatial alternatives matched on added and lost area. These findings distinguish territorial growth from spatial inclusion while remaining limited to mapped eligibility rather than realized service or operator intent.",
+   "authors": [
+    "Xiaodong Zhao",
+    "Xiao Wen",
+    "Ziyuan Pu"
+   ],
+   "url": "https://arxiv.org/abs/2612.46255",
+   "pdf_url": "https://arxiv.org/pdf/2612.46255v1",
+   "doi": "",
+   "venue": "arXiv cs.CV",
+   "source": "arxiv",
+   "published": "2026-12-29",
+   "keyword_hits": 5,
+   "score": 1.0,
+   "relevant": false,
+   "reason": "纯空间分析/城市研究，不涉及LLM，与研究方向无关。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "分析robotaxi地理围栏扩张与空间包容性不均的关系。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.45651",
+   "title": "How Much Context Do 3D Object Detectors Need? An Oracle-Based Sensitivity Analysis",
+   "abstract": "Modern LiDAR-based 3D object detection operates on increasingly dense point clouds, where background regions dominate the data, imposing a massive, often redundant computational burden. Our spatial analysis of the nuScenes dataset reveals that over 90\\% of points belong to background classes, which typically contribute zero value to bounding box localization. By leveraging pointwise semantic ground-truth annotations, we isolate the intrinsic impact of spatial context on deep perception stacks. We subject six distinct pillar- and voxel-based architectures to a clean-slate evaluation in fully filtered environments, alongside a controlled analysis of spatial context scaling to measure background dependence. Our empirical findings uncover a sharp architectural asymmetry: while pillar-based frameworks achieve the highest absolute gains in detection accuracy (up to $\\mathbf{+28.8\\%}$ mAP), voxel-based detectors exploit spatial sparsity to secure dramatic computational savings, slashing complexity by up to $\\mathbf{50.7\\%}$ GFLOPS. Furthermore, we track end-to-end carbon footprints, demonstrating an $\\mathbf{81.5\\%}$ drop in estimated $\\mathbf{CO_{2}}$ emissions for localized inference. This systematic exploration maps the trade-offs among geometric detail, localized context, and system latency, providing foundational insights for designing next-generation 3D object detectors. The source code for our experiments is publicly available at https://github.com/UFSCar-LaSID/bg_gt_filter.",
+   "authors": [
+    "Gregorio F. Azevedo",
+    "Tiago A. Almeida"
+   ],
+   "url": "https://arxiv.org/abs/2612.45651",
+   "pdf_url": "https://arxiv.org/pdf/2612.45651v1",
+   "doi": "10.1109/SIBGRAPI72550.2026.11799193",
+   "venue": "arXiv cs.CV",
+   "source": "arxiv",
+   "published": "2026-12-28",
+   "keyword_hits": 3,
+   "score": 0.5,
+   "relevant": false,
+   "reason": "纯3D感知效率研究，与LLM4GIS及GeoSQL完全无关。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "分析LiDAR 3D目标检测对空间上下文背景点的依赖与计算开销。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "doi:10.14295/bjs.v6i1.908",
+   "title": "Stable water isotope patterns in a micro-basin in the Panama Isthmus",
+   "abstract": "This study was conducted in the narrowest section of the Isthmus of Panama, between the Pacific Ocean and the Caribbean Sea, near the country's geographic center. Although groundwater plays an increasingly important role in economic development and water security, the application of isotope techniques to improve hydrological understanding in tropical regions has been quite a bit meager. Due to the close proximity of two immense oceans, the low latitude, the brisk dynamism of its atmospheric processes, and the limited baseline data, the isotope hydrology of the Isthmus of Panama opens a large room for further investigation. Accordingly, this study marks an initial investigation related to the isotopic composition of precipitation and groundwater in La Zanguenga, a micro-basin located in Panamá Oeste province inside the Panama Canal basin. Groundwater samples were collected during six monitoring campaigns in 2022, while precipitation was sampled in October and November 2024. All samples were analyzed for δ²H, δ¹⁸O, and deuterium excess to establish a local isotopic baseline. The results from seventeen wells distributed along the southern sector of the basin showed highly similar isotopic compositions, suggesting a relatively homogeneous groundwater signature. In addition, the results suggest the dominant influence of the amount effect on the isotopic composition of precipitation, as well as the possible contribution of moisture sources from both the Pacific Ocean and the Caribbean Sea.",
+   "authors": [
+    "Shantale Gómez",
+    "Rubens Martins Moreira",
+    "Leila Rodrigues de Araújo",
+    "Cláudio José Chagas",
+    "Alexander Esquivel-López"
+   ],
+   "url": "https://doi.org/10.14295/bjs.v6i1.908",
+   "pdf_url": "https://periodicos.cerradopub.com.br/bjs/article/download/908/695",
+   "doi": "10.14295/bjs.v6i1.908",
+   "venue": "Brazilian Journal of Science",
+   "source": "openalex",
+   "published": "2027-01-01",
+   "keyword_hits": 1,
+   "score": 0.0,
+   "relevant": false,
+   "reason": "纯水文同位素观测研究，不涉及LLM、代码生成或空间SQL，与LLM4GIS及GeoSQL方向无关。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "研究巴拿马地峡小流域降水与地下水的稳定水同位素特征，建立本地同位素基线。",
+   "deep_read": null,
+   "fulltext_used": false
+  }
+ ],
+ "generated_at": "2026-12-30T16:08:32+08:00"
+}
