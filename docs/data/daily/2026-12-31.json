@@ -1,0 +1,707 @@
+{
+ "date": "2026-12-31",
+ "papers": [
+  {
+   "id": "arxiv:2612.48898",
+   "title": "PAMPA: Photos And Multilingual Polygon Annotations",
+   "abstract": "Vision-language models (VLMs) are gaining traction across many computer vision applications, including remote sensing (RS). However, most existing geocoded text datasets used for RS-VLMs stem from either captions of very high resolution imagery or land cover maps, limiting their vocabulary and geographic coverage. We introduce PAMPA, an open, multilingual release of 118M geolocated texts describing the Earth's surface. Its first component is a corpus of 99.9M sentences in 88 languages tied to 2.60M OpenStreetMap polygons, drawn from websites, Wikipedia and Wikivoyage articles along with mappers' descriptions. All sentences carry two land-use relevance labels from two small language models, chosen on a human-annotated benchmark, together with an English translation when not already in English and an embedding when the sentence is relevant for land use. Its second component describes 8.9M geotagged photos from eight online platforms through 17.8M captions from two vision-language models, along with their embeddings. On a spatially held-out set, text predicts EUNIS habitats and ESA WorldCover classes better than baselines that ignore the text in most settings considered. We also find that sentences labeled as relevant for land use carry more signal than others while translating text barely impacts performance. PAMPA is designed as a training dataset for geospatial VLMs with a broader open vocabulary and geographic coverage than existing datasets.",
+   "authors": [
+    "Noé Y. Flandre",
+    "Ananthu Aniraj",
+    "Roberto Interdonato",
+    "Hugo Riffaud de Turckheim",
+    "Sara Beery",
+    "Sylvain Lobry",
+    "Diego Marcos"
+   ],
+   "url": "https://arxiv.org/abs/2612.48898",
+   "pdf_url": "https://arxiv.org/pdf/2612.48898v1",
+   "doi": "",
+   "venue": "arXiv cs.CV",
+   "source": "arxiv",
+   "published": "2026-12-30",
+   "keyword_hits": 8,
+   "score": 4.0,
+   "relevant": false,
+   "reason": "属地理空间VLM训练数据，与LLM4GIS沾边，但不涉及代码生成或空间SQL，借鉴价值有限。",
+   "tags": [
+    "多模态/地图",
+    "Benchmark/评测"
+   ],
+   "tldr": "发布1.18亿条多语言地理定位文本与照片描述数据集，用于训练地理空间视觉语言模型。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "doi:10.1038/s41597-026-08073-7",
+   "title": "A Pan-European Multimodal Dataset Linking Field Photos with Satellite Image Time Series for Agricultural Mapping",
+   "abstract": "AgroFusion is a continental-scale, multimodal, pixel-based reference dataset designed to support rigorous evaluation and reproducible research in agricultural remote sensing and geospatial Artificial Intelligence (AI). Built upon the 2018 and 2022 Land Use/Cover Area frame statistical Survey (LUCAS), the dataset integrates 211,483 field observations (107,642 in 2018 and 103,841 in 2022), each linked to field photos (four cardinal views, point centered view, and a close-up), LUCAS land-cover and land-use annotations, with monthly pixel-based Satellite Image Time Series (SITS) from Sentinel-2, Sentinel-1, and Landsat-8, agrometeorological data from ERA5-Land, topography from the Copernicus GLO-30 DEM, soil properties from AI4SoilHealth, and annual embeddings from AlphaEarth geo-foundation model. AgroFusion is the first continental-scale resource for pairing geo-tagged field photos with pixel-based SITS, semantically rich agricultural covariates, and precomputed foundation model embeddings. This combination will enable a wide range of applications, including multimodal and multiscale crop type classification and phenology retrieval, and the interpretation of satellite-derived agricultural products using ground-level visual context.",
+   "authors": [
+    "Mehmet Furkan Çelik",
+    "Stefano Maurogiovanni",
+    "Rocco Sedona",
+    "Gabriele Cavallaro",
+    "Valerio Marsocci",
+    "Ruben Cartuyvels",
+    "Momchil Yordanov",
+    "Marijn van der Velde",
+    "Claudia Paris"
+   ],
+   "url": "https://doi.org/10.1038/s41597-026-08073-7",
+   "pdf_url": "https://www.nature.com/articles/s41597-026-08073-7_reference.pdf",
+   "doi": "10.1038/s41597-026-08073-7",
+   "venue": "Scientific Data",
+   "source": "openalex",
+   "published": "2026-12-30",
+   "keyword_hits": 4,
+   "score": 4.0,
+   "relevant": false,
+   "reason": "地学多模态数据集，但面向遥感分类而非LLM代码生成或GeoSQL，仅属LLM4GIS外围。",
+   "tags": [
+    "多模态/地图",
+    "Benchmark/评测"
+   ],
+   "tldr": "构建泛欧田间照片与卫星时序等多模态农业遥感参考数据集。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "doi:10.1145/3840404.3848381",
+   "title": "NgramRL: Accelerating RL Post-Training for Structured Generation via Rollout-Aware N-gram Speculative Decoding",
+   "abstract": "Reinforcement learning (RL) post-training improves the reasoning capabilities of large language models, but its cost is dominated by autoregressive rollout generation, which can exceed 70% of training time. Existing speculative-decoding methods are poorly suited to this setting: model-based drafters consume scarce GPU memory and may become misaligned as the policy evolves, while existing model-free methods do not explicitly exploit repetition across training epochs. We observe that recent rollouts of the same prompt provide a high-quality, self-updating draft source. Based on this insight, we propose NgramRL, a per-prompt n-gram drafter constructed from bounded recent rollout history. NgramRL requires no auxiliary model, drafter training, or persistent GPU-resident drafter state, while target-model verification preserves the rollout distribution. To hide CPU cache lookup and scheduling, we further introduce an adaptive fan-out prefetcher that predicts likely verification outcomes (j, b), consisting of the accepted draft length j and target-emitted continuation token b. A causal budget allocator concentrates prefetches on high-probability outcomes, while uncovered outcomes fall back to sequential lookup without changing committed tokens. Across two model families and three reasoning and structured-generation workloads, NgramRL commits 3.60–7.77 tokens per target-model forward in the warm-cache regime, up to 1.99 × more than SuffixDecoding and 7.0 × more than prompt-lookup decoding. On Spider, the prefetcher covers 96.6% of Qwen3-8B outcomes at a candidate budget of 16 and improves measured rollout throughput by 1.38 × over synchronous NgramRL, approaching its 1.40 × overlap ceiling.",
+   "authors": [
+    "Nilesh Prasad Pandey",
+    "Jangseon Park",
+    "Jason Kong",
+    "Onat Güngör",
+    "Tajana Simunic Rosing"
+   ],
+   "url": "https://doi.org/10.1145/3840404.3848381",
+   "pdf_url": "",
+   "doi": "10.1145/3840404.3848381",
+   "venue": "Asia and South Pacific Design Automation Conference (ASP-DAC)",
+   "source": "openalex",
+   "published": "2027-01-24",
+   "keyword_hits": 1,
+   "score": 4.0,
+   "relevant": false,
+   "reason": "在Spider上评测，属Text-to-SQL训练加速基础设施，可间接用于GeoSQL模型训练但借鉴有限。",
+   "tags": [
+    "Text-to-SQL",
+    "其他"
+   ],
+   "tldr": "提出基于rollout历史的n-gram投机解码加速RL后训练中的结构化生成。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "doi:10.1002/arp.70076",
+   "title": "Geospatial Artificial Intelligence in Archaeological Landscape Detection and Prospection: A Scoping Review (2010–2026)",
+   "abstract": "Geospatial artificial intelligence (GeoAI) is now used to map archaeological features across whole landscapes. Existing syntheses are each bound by one sensor, method family or search window, and none charts methods, validation, model interpretation and geographic evaluation together. This PRISMA‐ScR scoping review searched Scopus and Web of Science for peer‐reviewed English‐language literature from 2010 to 26 May 2026 and retained 230 papers: 210 applied studies and 20 reviews used for context. Airborne light detection and ranging (LiDAR) is the most frequent primary sensor (77/210, 36.7%), and convolutional neural networks (CNNs) the largest method family (81/210, 38.6%). A named metric family is reported somewhere in the workflow by 147 studies (70.0%): 128 of 153 with a fitted learning model and 19 of 57 without. Twenty‐three studies report a source‐labelled false‐positive or false‐negative rate, nine of them both. Nineteen report an analysis of a fitted model, but 15 are default importance rankings; four apply a dedicated explanation method, one of them among the 84 CNN or Transformer studies. In a random sample of 30 studies coded by two coders, where their agreement on these fields was low, seven of the 21 with a fitted learner reported validation independent of both model fitting and label construction, three split random patches from one scene and four placed the same or derived samples in both training and test. Europe and Asia hold 141 of the 210 primary‐region assignments (67.1%). A nonexhaustive set of 30 studies evaluated beyond their training area falls into four designs (within‐study spatial holdouts, independent‐area tests, cross‐region or cross‐environment tests and transfer with adaptation), so ‘transfer’ covers evaluations of very different strength. Error reporting, model explanation, archaeological inference and geographic transfer therefore need separate evidence. Primary studies should report label provenance, spatial partitioning, task‐specific errors and the dimension of change a transfer test spans.",
+   "authors": [
+    "Georgios Alexandros Asvestas",
+    "Christos Vasilakos"
+   ],
+   "url": "https://doi.org/10.1002/arp.70076",
+   "pdf_url": "https://onlinelibrary.wiley.com/doi/pdfdirect/10.1002/arp.70076",
+   "doi": "10.1002/arp.70076",
+   "venue": "Archaeological Prospection",
+   "source": "openalex",
+   "published": "2026-12-29",
+   "keyword_hits": 7,
+   "score": 3.0,
+   "relevant": false,
+   "reason": "GeoAI综述但聚焦遥感CNN考古探测，非LLM方向；仅评测/空间划分规范讨论对benchmark设计有微弱参考。",
+   "tags": [
+    "LLM4GIS",
+    "Benchmark/评测"
+   ],
+   "tldr": "综述2010-2026年GeoAI在考古景观探测中的应用、验证与地理迁移评估。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.47971",
+   "title": "Game as Environment: Advancing Spatial Reasoning in VLMs with a 3D Open-World Game",
+   "abstract": "Spatial reasoning is essential for vision-language models (VLMs) in 3D scene understanding and embodied interaction, yet scalable data with exact 3D ground truth and diverse geometry remains scarce. Unlike costly real-world captures and bounded or slow 3D simulators, 3D open-world games offer deterministic geometry and expandable indoor-outdoor worlds via fast, low-cost rendering. We introduce Game as Environment to test whether a low-photorealism game can advance real-world spatial reasoning and complement real and simulated data. Our lightweight, CPU-only Minecraft data engine integrates procedural 3D world construction, exact geometry and visibility extraction, spatial VQA synthesis, and verification and quality control. On six benchmarks, 500K game examples lift 7B/8B VLMs by 12.8-15.5 percentage points without regression, beating untuned models up to 72B and matched-backbone specialists on average. Accuracy scales log-linearly from 10K to 500K examples, with larger backbones yielding steeper slopes and stronger transfer even at similar in-domain fit. Ablations show transfer relies primarily on coarse 3D scene layout, occlusion structure, and multi-view geometry rather than texture, requiring two-stage anti-shortcut control and a frozen visual front end to avoid domain drift. In joint training, game data acts as a geometric multiplier alongside retained real images, raising MindCube to 85.0%, and adds scene diversity to overcome indoor-simulator overfitting, reaching 83.7% on SAT-Real. These results establish Game as Environment as a verifiable, scalable, and complementary paradigm for VLM spatial reasoning.",
+   "authors": [
+    "Zecong Tang",
+    "Qing Zong",
+    "Junhao Shen",
+    "Haoran Li",
+    "Li Luo",
+    "Xingjian Ran",
+    "Guozheng Li",
+    "Yue Guo",
+    "Zhanqiu Zhang",
+    "Yiwen Guo",
+    "Bo Dai"
+   ],
+   "url": "https://arxiv.org/abs/2612.47971",
+   "pdf_url": "https://arxiv.org/pdf/2612.47971v1",
+   "doi": "",
+   "venue": "arXiv cs.CV",
+   "source": "arxiv",
+   "published": "2026-12-30",
+   "keyword_hits": 6,
+   "score": 3.0,
+   "relevant": false,
+   "reason": "VLM空间推理数据合成，与地理空间推理评测略沾边，但不涉及GIS代码或空间SQL。",
+   "tags": [
+    "空间推理",
+    "多模态/地图"
+   ],
+   "tldr": "用Minecraft开放世界游戏生成50万空间VQA样本提升VLM三维空间推理能力。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.47273",
+   "title": "View-to-Reason: Endowing Unified Multimodal Models with 3D Geometric Awareness",
+   "abstract": "Multimodal Large Language Models (MLLMs) achieve strong results on 2D multimodal benchmarks, yet they remain weak at 3D spatial reasoning. A key reason lies in how they are trained: they operate on individual 2D views, with no constraint enforcing 3D consistency across the scene. We introduce View-to-Reason (V2R), a two-stage distillation framework that first teaches a multimodal model 3D geometry and then transfers this knowledge to a model that reasons from images alone. In the first stage, we train the model on novel view synthesis: given a few posed views of a scene, the model must generate how the scene appears from a new camera viewpoint. This geometric signal learned during novel view synthesis directly shapes the representations the model uses for reasoning. In the second stage, to remove the need for camera poses at inference, we develop Look-Around Distillation, which transfers the spatial knowledge of this teacher to the student. During distillation, the teacher also generates in-between views that let the student ``look around'' the scene. Our comprehensive evaluation across diverse spatial reasoning and 3D scene understanding benchmarks demonstrates consistent improvements over existing baselines.",
+   "authors": [
+    "Srinjay Sarkar",
+    "Ozgur Kara",
+    "Samyak Jha",
+    "Bikram Boote",
+    "Junho Kim",
+    "James M. Rehg"
+   ],
+   "url": "https://arxiv.org/abs/2612.47273",
+   "pdf_url": "https://arxiv.org/pdf/2612.47273v1",
+   "doi": "",
+   "venue": "arXiv cs.CV",
+   "source": "arxiv",
+   "published": "2026-12-29",
+   "keyword_hits": 6,
+   "score": 3.0,
+   "relevant": false,
+   "reason": "属多模态空间推理，但面向通用3D场景而非地学代码或地图，对GeoSQL无直接借鉴。",
+   "tags": [
+    "空间推理",
+    "多模态/地图"
+   ],
+   "tldr": "用新视角合成蒸馏让多模态模型获得3D几何感知，提升空间推理。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.47836",
+   "title": "SpatialStream: Internal Structure-Guided Adaptive Spatial Injection for Vision-Language Models",
+   "abstract": "Large Vision-Language Models (VLMs) have achieved remarkable progress in multimodal understanding, yet they still struggle with spatial reasoning. Recent efforts primarily enhance spatial capabilities by empirically integrating representations from 3D foundation models through external fusion or manually selected layer injection. However, these approaches overlook the internal structures of both VLMs and 3D foundation models, which determine where spatial information is needed and what geometric representations should be injected. Inspired by the two-stream hypothesis of human visual processing, we investigate the intrinsic differences in the internal processing of visual-semantic and spatial reasoning tasks in VLMs. Through attention analysis and representation interventions, we identify a fundamental structural deficiency: current VLMs lack a stable internal pathway for spatial processing. Motivated by this finding, we propose SpatialStream, an internal structure-guided adaptive spatial injection framework for VLMs. Specifically, we first localize spatial-demand structures within VLMs using a gradient-informed structured importance metric, and verify these structures correspond to unstable regions for spatial processing through topological consistency analysis. We then identify multi-level representations in 3D foundation models that are topologically stable and geometrically informative. Accordingly, SpatialStream performs targeted injection of the identified geometric representations into the localized spatially deficient regions within VLMs, thereby establishing an internal spatial processing pathway for enhanced spatial reasoning. Extensive experiments demonstrate that SpatialStream substantially improves the spatial reasoning capabilities of VLMs while preserving their general multimodal performance.",
+   "authors": [
+    "Wanying Wang",
+    "Zeyu Ma",
+    "Yangchun Zhang",
+    "Mingang Chen",
+    "Yaxin Peng"
+   ],
+   "url": "https://arxiv.org/abs/2612.47836",
+   "pdf_url": "https://arxiv.org/pdf/2612.47836v1",
+   "doi": "",
+   "venue": "arXiv cs.CV",
+   "source": "arxiv",
+   "published": "2026-12-30",
+   "keyword_hits": 4,
+   "score": 3.0,
+   "relevant": false,
+   "reason": "多模态空间推理增强，属广义LLM4GIS边缘，但非地学代码或空间SQL，借鉴有限。",
+   "tags": [
+    "空间推理",
+    "多模态/地图"
+   ],
+   "tldr": "通过内部结构引导向VLM注入3D几何表征以增强空间推理。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.48867",
+   "title": "A Collaborative Platform for AI-Based Tourism Intelligence",
+   "abstract": "In this paper we present Review-based Understanding & Mining of Online Reputation (RUMOR), a collaborative platform for tourism intelligence based on generative and symbolic artificial intelligence (AI). We use generative language models to extract from online reviews information about the aspects of tourism experiences, the polarity of visitors' evaluations, and the emotions they express. A common information model integrates such information with reputation indicators and with information about tourism activities and their territorial context. On the basis of this model, we define the semantics of analytical operations that support reputational, semantic, geographical, temporal, and comparative investigations ranging from individual establishments to networks of operators and entire destinations. We complement these operations with declarative reasoning about the spatial context of places to identify candidate relationships between different components of tourism experiences. A distinctive feature of RUMOR is the role assigned to its analytical environment in collaboration between researchers and domain experts, whereby the exploration of analytical results and the examination of the underlying evidence can inform the evaluation and specialization of computational methods. We describe the architecture and implementation of the platform and discuss its role in applied research and technology transfer. RUMOR has been developed with the Sardinian tourism context in mind, adopting a place-based perspective with particular attention to small enterprises and marginal territories.",
+   "authors": [
+    "Luca Pulina",
+    "Maria Veronica Camerada"
+   ],
+   "url": "https://arxiv.org/abs/2612.48867",
+   "pdf_url": "https://arxiv.org/pdf/2612.48867v1",
+   "doi": "",
+   "venue": "arXiv cs.AI",
+   "source": "arxiv",
+   "published": "2026-12-30",
+   "keyword_hits": 1,
+   "score": 3.0,
+   "relevant": false,
+   "reason": "涉及LLM+地理语义推理，但偏应用平台，无代码生成或SQL生成方法可借鉴。",
+   "tags": [
+    "LLM4GIS",
+    "空间推理"
+   ],
+   "tldr": "用生成式与符号AI从旅游评论抽取信息并支持空间语义分析平台。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.48435",
+   "title": "Context-Aware LLM Agents as World-to-Game Bridges for Solving Open Games",
+   "abstract": "Game theory underpins many high-stakes applications---security, defense, resource allocation, auctions, and negotiation---yet practical deployment is blocked by a fundamental tension: models faithful enough to capture reality are typically intractable, while models simple enough to solve discard the information that actually matters. In real deployments the game is also dynamic and open: its parameters change over time, and the decisive information arrives as unstructured, semantic, and drifting context (traffic reports, road closures, observed trajectories, market signals). Existing solvers---equilibrium algorithms, deep RL, or pure LLM-generated policies---cannot consume such context, because they assume a fully specified, fixed, numeric game. We introduce the Context-Aware Game-Theoretic Agent (CAGTA), a general framework that resolves this tension. An LLM acts as a world-to-game bridge: it interprets the unstructured context stream and maps it into the numeric parameters of a game that a solver can handle, thereby deciding what to be robust against, while the solver decides how to be optimal. Experiments on urban network security games and repeated auctions with a changing market context demonstrate substantial gains over baselines.",
+   "authors": [
+    "Youzhi Zhang"
+   ],
+   "url": "https://arxiv.org/abs/2612.48435",
+   "pdf_url": "https://arxiv.org/pdf/2612.48435v1",
+   "doi": "",
+   "venue": "arXiv cs.AI",
+   "source": "arxiv",
+   "published": "2026-12-30",
+   "keyword_hits": 9,
+   "score": 2.0,
+   "relevant": false,
+   "reason": "属博弈论/智能体框架，与GIS及GeoSQL无关；仅LLM解析非结构化信息映射为结构化参数的思想略有启发。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "提出上下文感知博弈智能体，用LLM把非结构化上下文映射为博弈参数供求解器优化。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.47857",
+   "title": "Moonward: Toward a Versatile Foundation Model for Understanding the Moon's Surface",
+   "abstract": "Understanding the Moon's surface from remote sensing data is crucial for the rapidly evolving field of lunar exploration. In this work, we move toward a versatile foundation model for lunar remote sensing data analysis. The lunar surface is characterized by homogeneous textures with sparsely distributed geological structures. Meanwhile, these structures (particularly impact craters), whose actual sizes span multiple orders of magnitude, can appear morphologically similar across multi-resolution remote sensing data, posing challenges for learning geologically informative representations. To this end, we strengthen the bridge between multi-source remote sensing data and diverse lunar interpretation tasks with three key components: (1) Moonward-Pretrain, a large-scale lunar remote sensing pretraining dataset. It comprises approximately 3.29 million samples curated from optical imagery, topographic elevation data, and radar backscatter measurements, spanning sub-meter to hundred-meter resolutions. (2) Moonward-FM, a versatile foundation model capable of yielding representations that better characterize lunar landforms. It explicitly incorporates spatial resolution as metadata to condition visual encoding, and is pretrained with a geology-aware masking strategy. This strategy leverages sparse geological structures as both contextual cues and reconstruction targets to mitigate reconstruction bias toward homogeneous textures. (3) Moonward-Bench, a comprehensive benchmark comprising 12 downstream datasets. It supports standardized evaluation of lunar foundation models across diverse sensors, spatial scales, prediction granularities, and interpretation objectives. Comparisons with representative terrestrial and planetary foundation models show that Moonward-FM achieves strong performance across diverse downstream tasks, providing versatile representations to support lunar science and engineering.",
+   "authors": [
+    "Fang Xu",
+    "Ao Sun",
+    "Zhiang Xu",
+    "Huijin Fu",
+    "Ming Wang",
+    "Gui-Song Xia"
+   ],
+   "url": "https://arxiv.org/abs/2612.47857",
+   "pdf_url": "https://arxiv.org/pdf/2612.47857v1",
+   "doi": "",
+   "venue": "arXiv cs.CV",
+   "source": "arxiv",
+   "published": "2026-12-30",
+   "keyword_hits": 6,
+   "score": 2.0,
+   "relevant": false,
+   "reason": "月球遥感基础模型，属纯遥感表征学习，不涉及LLM代码生成或空间SQL。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "构建月球遥感预训练数据集、基础模型与12项下游任务基准。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.47348",
+   "title": "CausalMix: Benchmarking Hybrid Causal Discovery with Language Models",
+   "abstract": "Classical causal discovery methods infer structure from numerical data. Large language models (LLMs) can also draw on prior knowledge about variables and causal mechanisms. Does combining these sources improve graph recovery? When variable names and samples suggest the same graph, a correct prediction alone cannot reveal which source the model used. We formalize hybrid causal discovery as graph recovery from semantic information, numerical evidence, or both. To measure the contribution of each source, we introduce CausalMix, a simulation and evaluation suite that lets us vary one source while holding the other fixed. We benchmark seven LLMs on 31 causal graphs. Adding samples to metadata raises GPT-6-Astra's mean directed-edge $F_1$ from 53.32% to 62.63%, above the 59.48% achieved by GIES, the strongest data-only method evaluated on every graph. On the 21 graphs where both methods use the same full sample budget, GPT-6-Astra trails GIES with metadata alone (59.18% versus 69.61%) but outperforms it with samples (74.65%). GPT-6-Astra leads on small graphs and rivals classical methods on mid-sized graphs. Its accuracy drops sharply on large graphs, where only one of 11 full-budget prompts fits its context window. To understand how GPT-6-Astra uses numerical evidence, we examine its predictions when labels are hidden or misleading. With anonymous labels, interventional samples help GPT-6-Astra distinguish cause from effect. When we change causal relationships but keep variable names fixed, GPT-6-Astra rejects most obsolete edges yet recovers only 52.13% of new edges. These findings motivate four open problems in building models that can reason over large datasets and recognize when numerical evidence warrants revising prior knowledge.",
+   "authors": [
+    "Yuen Chen",
+    "Hari Sundaram",
+    "Han Zhao"
+   ],
+   "url": "https://arxiv.org/abs/2612.47348",
+   "pdf_url": "https://arxiv.org/pdf/2612.47348v1",
+   "doi": "",
+   "venue": "arXiv cs.AI",
+   "source": "arxiv",
+   "published": "2026-12-29",
+   "keyword_hits": 6,
+   "score": 2.0,
+   "relevant": false,
+   "reason": "因果发现与地理无关，也不涉及SQL或代码生成，仅评测方法可泛化参考，借鉴价值很低。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "提出CausalMix基准，评测LLM结合语义与数值证据做混合因果发现的能力。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.47387",
+   "title": "GeoModRank: A Controlled Study of Self-Supervised Spatial Embeddings for Multimodal Geospatial Interpolation",
+   "abstract": "Self-supervised embeddings of geographic regions are increasingly used as general-purpose inputs for environmental and health prediction, but it is often unclear how much of their benefit comes from learning. We study this question in a synthetic setting where the data-generating process and the irreducible noise are known. We present GeoModRank, a modality-aware graph neural network trained by masked reconstruction with a Laplacian smoothness term, and evaluate its embeddings on region-level interpolation over 20 independently generated datasets. GeoModRank with a ridge regressor outperforms inverse distance weighting, k-nearest neighbors, and kernel regression on coordinates, and its error is within 2% of the noise floor. This advantage does not isolate the effect of learning. A ridge regressor on the raw features and their neighborhood means matches GeoModRank, and so does the same network with random, untrained weights. When whole spatial clusters are held out, the neighborhood-mean baseline is significantly better than GeoModRank. Coordinate-only baselines therefore overstate the value of learned spatial embeddings when the embeddings also see covariates. We recommend three inexpensive controls for such studies: feature-aware baselines, untrained encoders, and spatially blocked splits. Code and data generators are public.",
+   "authors": [
+    "Ocheme Anthony Ekle"
+   ],
+   "url": "https://arxiv.org/abs/2612.47387",
+   "pdf_url": "https://arxiv.org/pdf/2612.47387v1",
+   "doi": "",
+   "venue": "arXiv cs.LG",
+   "source": "arxiv",
+   "published": "2026-12-29",
+   "keyword_hits": 3,
+   "score": 2.0,
+   "relevant": false,
+   "reason": "纯空间统计/嵌入方法研究，不涉及LLM、代码生成或SQL，与GeoSQL无借鉴价值。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "用合成数据检验自监督空间嵌入对区域插值的真实增益，发现简单基线即可匹敌。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "doi:10.4236/iim.2027.191001",
+   "title": "Spatial Prediction of Natural Gas Demand for Sustainable Urban Development Using Machine Learning, Case Study: Attica, Greece",
+   "abstract": "The integration of new technologies in urban areas supports the development of smart cities through the application of artificial intelligence to spatial planning and infrastructure management. This study investigates the spatial distribution of potential annual natural gas consumption in the Attica region of Greece using Geographic Information Systems (GIS), Machine Learning (ML) and multiple linear regression. The methodology combines natural gas consumption records from 2022 with demographic, socioeconomic and built-environment characteristics derived from the 2011 census. Spatial estimates are generated for areas without existing natural gas distribution infrastructure. Spatial autocorrelation analysis is subsequently applied to identify geographical patterns and clusters, while the results are compared with the officially planned natural gas network expansion projects. The findings demonstrate the potential of GIS-based spatial modelling as a decision-support tool for energy infrastructure planning and sustainable urban development. The results represent spatial estimates under the available data conditions rather than temporal forecasts for a specific future year.",
+   "authors": [
+    "Anna Papadima",
+    "Thomas Hatzichristos",
+    "Kyriakos Tzianetos"
+   ],
+   "url": "https://doi.org/10.4236/iim.2027.191001",
+   "pdf_url": "https://content.scirp.org/pdf/iim_8701876.pdf",
+   "doi": "10.4236/iim.2027.191001",
+   "venue": "Intelligent Information Management",
+   "source": "openalex",
+   "published": "2026-12-29",
+   "keyword_hits": 8,
+   "score": 1.0,
+   "relevant": false,
+   "reason": "传统GIS空间建模应用，不涉及LLM，属低分不感兴趣类别。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "用GIS、机器学习和回归模型预测希腊阿提卡地区天然气需求空间分布。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.48154",
+   "title": "Roadside-Aided Drift Correction for Streaming Visual Reconstruction",
+   "abstract": "Real-time streaming 3D reconstruction recovers locally consistent geometry from vehicle-mounted video, but over long urban drives its scale and heading errors accumulate. The map then drifts far from its true geographic position, and dense traffic, occlusions, and repetitive facades aggravate the drift. Roadside sensors observe vehicles in a fixed geographic frame, yet they are rarely used to aid streaming reconstruction. This paper investigates whether roadside LiDAR observations can correct this drift. Vehicle-position anchors from calibrated roadside LiDAR tracks are fused with consumer GNSS fixes and the relative motion of the streaming reconstruction in a reduced position--yaw--scale factor graph. The optimized poses and scales place the local point maps in a common geographic frame. On two long sequences in dense urban areas, the roadside-aided method reduces the 3D RMSE of the raw streaming reconstruction from 119.15 m and 379.48 m to 8.18 m and 11.81 m. It achieves the lowest error among all compared methods on the longer recording and among the methods with full-route output on the shorter one. Within 50 m of a roadside station, the roadside anchors reduce the remaining error by 74% and 60%. Our implementation will be publicly released at https://github.com/DarrenWong/rsi_recon.",
+   "authors": [
+    "Feng Huang",
+    "Qijun Qin",
+    "Wei Hu",
+    "Kevin Chen",
+    "Mengmeng Yang",
+    "Weisong Wen"
+   ],
+   "url": "https://arxiv.org/abs/2612.48154",
+   "pdf_url": "https://arxiv.org/pdf/2612.48154v1",
+   "doi": "",
+   "venue": "arXiv cs.CV",
+   "source": "arxiv",
+   "published": "2026-12-30",
+   "keyword_hits": 7,
+   "score": 1.0,
+   "relevant": false,
+   "reason": "纯视觉/定位重建方法，与LLM4GIS无关。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "利用路侧LiDAR锚点校正车载流式三维重建的漂移误差。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "doi:10.3390/systems0004665530",
+   "title": "A Release-Conditioned Sensitivity Grading Model for Person-Linked Geospatial Data",
+   "abstract": "Geospatial records can disclose additional information through data linkage, finer spatial or temporal resolution, and generative artificial intelligence. Data-category labels alone do not represent these release-dependent capabilities, complicating sensitivity review. We propose Disclosure-Capability Sensitivity Grading (DCSG), a rule-based decision-support model for person-linked geospatial releases. DCSG describes four ordinal capabilities: identity anchoring, spatial specificity, temporal reconstruction, and semantic disclosure. Non-compensatory rules map their joint profile to five review tiers; incomplete evidence yields an exact set of possible tiers. We establish structural properties analytically and verify Reference Policy 1 (RP1) through exhaustive enumeration. No monotonicity violations occurred across 216 elementary transitions or 1215 strict dominance comparisons. Among 2401 incomplete-evidence configurations, 439 produced a unique tier and 1962 produced multiple possible tiers. Fifteen constructed cases illustrate how linkage, transformations, and text-response detail affect assignments. A worked example using public GPS records derives the four-channel profile and tier from observed fields. The findings establish internal consistency under RP1 and demonstrate the evidence-to-tier procedure.",
+   "authors": [
+    "Siqi Xiong",
+    "Jichao Ma",
+    "Yunbo Li",
+    "Shiyuan Cheng",
+    "Jiayao Wang"
+   ],
+   "url": "https://doi.org/10.3390/systems0004665530",
+   "pdf_url": "https://www.mdpi.com/2079-8954/15/1/31/pdf",
+   "doi": "10.3390/systems0004665530",
+   "venue": "Systems",
+   "source": "openalex",
+   "published": "2026-12-29",
+   "keyword_hits": 5,
+   "score": 1.0,
+   "relevant": false,
+   "reason": "地理数据隐私治理规则研究，不涉及LLM、SQL或代码生成，与研究方向无关。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "提出面向个人关联地理空间数据的发布条件敏感度分级规则模型。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.48892",
+   "title": "City-Mesh3R-v2: Efficient and High-Quality City-Scale 3D Mesh Reconstruction",
+   "abstract": "High-fidelity, simulation-ready city-scale 3D mesh reconstruction from multi-view RGB images remains an open challenge due to the scale and geometric complexity of recovering fine-grained urban surfaces solely from 2D image cues. Existing scalable approaches typically adopt hierarchical pipelines based on scene partitioning, per-partition Gaussian or mesh reconstruction, and subsequent global geometry merging. However, these methods often produce irregular mesh surfaces and structural distortions that limit their suitability for downstream simulation applications. In this paper, we propose a novel mesh optimization framework based on a three-stage hybrid optimization strategy that jointly improves convergence, geometric fidelity, and surface regularity while preserving fine-grained urban details. We further introduce a detail-aware surface regularization loss that suppresses local mesh artifacts, including noise and geometric distortions. City-Mesh3R-v2 also enhances the scalability of city-scale reconstruction through boundary-aware partition optimization, which stabilizes mesh refinement. Experiments on large-scale urban reconstruction benchmarks demonstrate that City-Mesh3R-v2 achieves higher geometric accuracy and superior mesh quality than the compared state-of-the-art city-scale reconstruction methods. The proposed frozen boundary support band enables up to a 3$\\times$ speedup in mesh refinement relative to City-Mesh3R, while the complete pipeline achieves the lowest average end-to-end runtime to reconstruct the mesh surface from the sparse SFM, among the evaluated methods. These results highlight the effectiveness of City-Mesh3R-v2 for scalable, efficient, and simulation-ready city-scale 3D mesh reconstruction.",
+   "authors": [
+    "Sourav Ghosh",
+    "Sayan Paul",
+    "Soumyadip Maity",
+    "Siddharth Katageri",
+    "Sanjana Sinha"
+   ],
+   "url": "https://arxiv.org/abs/2612.48892",
+   "pdf_url": "https://arxiv.org/pdf/2612.48892v1",
+   "doi": "",
+   "venue": "arXiv cs.CV",
+   "source": "arxiv",
+   "published": "2026-12-30",
+   "keyword_hits": 4,
+   "score": 1.0,
+   "relevant": false,
+   "reason": "纯三维重建CV方法，不含LLM，与LLM4GIS及GeoSQL无关。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "提出城市尺度3D网格重建的混合优化框架，提升几何精度与效率。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.48263",
+   "title": "Bus travel time prediction in mixed traffic: a multisource big data approach with multiple modelling strategies",
+   "abstract": "This study examines the prediction of bus travel times within urban corridors, using an extensive dataset from transit management databases and on-street sensors. The analysis focuses on a range of variables, including corridor configuration, general traffic conditions, and intrinsic bus transit factors. Employing Multiple Linear Regression (MLR), Artificial Neural Networks (ANN), Support Vector Regression (SVR), and Random Forest (RF), bus travel times are modelled across four distinct urban corridors in A Coruña, Spain, considering dynamic variables like traffic flow rate, general travel time, and average stream patronage per bus stop, with patronage showing the strongest influence on bus travel time in three of the four corridors, similar to the sum of all general traffic variables. Furthermore, these models are applied to a joint dataset encompassing all corridors, incorporating static variables such as bus stops per kilometre, and, for the first time in the field, the percentage of corridors with adjacent parking and percentage with one lane, both considered as an interaction. This allows predictions of bus travel time changes due to corridor modifications and travel times for new bus routes in unserved areas. Findings reveal that, for our dataset, none of the three ML approaches has consistently proven to be preferable in bus travel time predictions, while MLR provides competitive results, balancing accuracy and interpretability despite its flexibility constraints. The study underscores the importance of selecting models based on data range and transit context, advocating for simplicity in constrained scenarios. This developed methodology provides a valuable planning tool for transport agencies, adaptable to other urban contexts, and highlights the benefits of optimising corridor configurations to enhance bus travel time performance.",
+   "authors": [
+    "Yaiza Montero-Lamas",
+    "Alberto Fernandez",
+    "Marcos Gestal",
+    "Margarita Novales",
+    "Alfonso Orro"
+   ],
+   "url": "https://arxiv.org/abs/2612.48263",
+   "pdf_url": "https://arxiv.org/pdf/2612.48263v1",
+   "doi": "10.1186/s12544-026-00815-3",
+   "venue": "arXiv cs.LG",
+   "source": "arxiv",
+   "published": "2026-12-30",
+   "keyword_hits": 3,
+   "score": 1.0,
+   "relevant": false,
+   "reason": "传统交通预测建模，不涉及LLM、SQL或代码生成，与研究方向无关。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "用多源大数据与多种机器学习模型预测混合交通下的公交行程时间。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.47753",
+   "title": "Predictive Energy-Based Attractors for Open-Ended Streaming Visual Memory",
+   "abstract": "Long-horizon perception from monocular RGB streams requires organizing observations online into persistent, content-addressable scene memories--without 3D sensors, camera pose, segmentation masks, or a preset scene count. Existing memory mechanisms face three structural bottlenecks: (i) competitive slot models fix the slot count under zero-sum softmax, diluting co-visible scenes and preventing quiescence on unseen places; (ii) flat key-value and Hopfield stores grow linearly as $O(T)$ without scene-level grouping or explaining away shared objects across scenes; and (iii) binding distinct co-occurring landmarks into a shared representation averages retrieved features into blurred \"feature soup.\" We introduce Predictive Energy-Based Attractors (PEBA), an $O(1)$-state streaming visual memory atop frozen backbone patches. Online, PEBA infers non-exclusive scene activations via gradient-free, closed-form relaxation of a Noisy-OR Predictive Energy and spawns new scene registers when unexplained visual surprise remains high. By decoupling learned contextual place keys and foreground weights from frozen appearance values, PEBA routes memory writes across multi-facet registers by visual similarity--preventing feature soup while waking dormant memories across long excursions--and trains its lightweight adapter self-supervised across video streams. Across indoor (ScanNet, HM3D, ScanNet++), egocentric (EPIC-KITCHENS), and urban driving (KITTI) streams, diverse frozen visual backbones, and plug-and-play memory routing for SAM 2.1 and StreamVGGT, PEBA consistently improves long-horizon revisit recall and downstream tracking and 3D consistency.",
+   "authors": [
+    "Qing Su",
+    "Jiaxin Yuan",
+    "Shihao Ji"
+   ],
+   "url": "https://arxiv.org/abs/2612.47753",
+   "pdf_url": "https://arxiv.org/pdf/2612.47753v1",
+   "doi": "",
+   "venue": "arXiv cs.CV",
+   "source": "arxiv",
+   "published": "2026-12-30",
+   "keyword_hits": 3,
+   "score": 1.0,
+   "relevant": false,
+   "reason": "纯视觉记忆与3D感知方法，不含LLM与地理任务，与GeoSQL无关。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "提出能量吸引子流式视觉记忆机制，用于长时程场景记忆与追踪。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.48267",
+   "title": "CraneGuard: A Geometric Interference and Clearance Analysis Tool for Multi-Crane Operations on Constrained Construction Sites",
+   "abstract": "Tower crane planning in densely built urban areas requires balancing crane working coverage with safe distances between cranes. However, planners often lack interactive tools for testing crane arrangements and identifying potential conflicts before preparing lifting plans. This study presents CraneGuard, a browser-based simulation tool that combines a computer-generated 3D urban environment with real-time conflict detection for up to four tower cranes. The tool measures overlapping working areas, minimum distances between crane masts and crane coverage of proposed building footprints. Results are classified into three operational status levels, with potential conflict areas displayed visually. Functional testing, sensitivity analysis and scenario exploration demonstrate its capabilities and limitations, providing a basis for further development.",
+   "authors": [
+    "Kingsley Ofori"
+   ],
+   "url": "https://arxiv.org/abs/2612.48267",
+   "pdf_url": "https://arxiv.org/pdf/2612.48267v1",
+   "doi": "",
+   "venue": "arXiv cs.SI",
+   "source": "arxiv",
+   "published": "2026-12-30",
+   "keyword_hits": 2,
+   "score": 1.0,
+   "relevant": false,
+   "reason": "传统GIS几何分析工具，无LLM成分，与地学代码生成和空间SQL无关。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "面向受限工地多塔吊作业的几何干涉与净距分析浏览器工具。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.48954",
+   "title": "Mobformer: A Spatiotemporal Mobility Behavior-Guided Transformer for Shared Bike Status Identification Using GPS Trajectories and Trip Records",
+   "abstract": "The rapid expansion of Dockless Bike-Sharing Systems has greatly improved urban last-mile connectivity, yet large-scale deployments face growing challenges in fleet maintenance and service reliability, creating a need for accurate shared bike status identification. Existing approaches often rely on aggregated representations that obscure dynamic behavioral patterns or inadequately capture how movement relates to actual usage and spatiotemporal context. Class imbalance and the limited availability of faulty training samples further complicate reliable status identification. To address these limitations, this paper proposes Mobformer, a spatiotemporal mobility behavior-guided Transformer using GPS trajectories and trip records. Its core innovation is to interpret movement through usage context, recognizing that similar movement patterns may have different implications for bike condition under different usage circumstances. A movement-usage interaction encoding module generates dynamic convolution kernels from local usage patterns to aggregate displacement and elapsed-time features into behavior representations. Within the encoder, self-attention captures dependencies among behavior observations, while cross-attention uses the updated behavior representations as queries to integrate separately encoded and fused spatial and temporal context. Padding masks exclude artificial observations from representation learning and aggregation, and class-weighted training accounts for unequal class frequencies. Comprehensive experiments on a real-world dataset of 42,000 shared bikes from Chengdu, China, show that Mobformer achieves a favorable precision-recall balance compared with the evaluated ML and DL baselines. Extensive ablation studies and analyses further validate the effectiveness of each core component and its superior performance in scenarios with sparse faulty samples.",
+   "authors": [
+    "Yin Huang",
+    "Yongqi Dong",
+    "Youhua Tang",
+    "Zhiyuan Liu"
+   ],
+   "url": "https://arxiv.org/abs/2612.48954",
+   "pdf_url": "https://arxiv.org/pdf/2612.48954v1",
+   "doi": "",
+   "venue": "arXiv cs.AI",
+   "source": "arxiv",
+   "published": "2026-12-30",
+   "keyword_hits": 1,
+   "score": 1.0,
+   "relevant": false,
+   "reason": "纯时空深度学习应用，不涉及LLM或代码/SQL生成，与研究方向无关。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "用时空Transformer结合GPS轨迹与骑行记录识别共享单车状态。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.48175",
+   "title": "Does the Validation Protocol Change the Verdict? Spatial and Temporal Transferability of Machine-Learning Air-Quality Models Across Beijing's Monitoring Network",
+   "abstract": "How much does the choice of validation protocol change estimated performance in urban air-quality modelling? We compared LightGBM and ridge regression on four years of hourly data from 12 Beijing stations. With meteorological and calendar predictors alone, LightGBM achieved a PM$_{2.5}$ RMSE of 33.2 $μ\\mathrm{g}/\\mathrm{m}^3$ under random five-fold validation and 34.2 under leave-one-station-out validation. Holding out time blocks raised RMSE to 61.3, close to ridge regression at 62.6. This pattern is consistent with shared pollution episodes influencing validation scores, although temporal shifts and training-set differences may also contribute. With concurrent observations from other stations, LightGBM improved on inverse-distance weighting at held-out sites by 3.8% for PM$_{2.5}$ and 3.2% for NO$_2$. For O$_3$, the ordering reversed when 16 hours with extreme readings were excluded from evaluation. Across the 12 sites, station-level $R^2$ decreased with nearest-neighbour distance (Spearman $ρ$ from $-0.83$ to $-0.56$). These results support matching validation to the intended prediction task and reporting simple interpolation baselines when concurrent monitoring data are available.",
+   "authors": [
+    "Yusen Huang",
+    "Andi Dou",
+    "Han Huang",
+    "Shaoxu Zheng"
+   ],
+   "url": "https://arxiv.org/abs/2612.48175",
+   "pdf_url": "https://arxiv.org/pdf/2612.48175v1",
+   "doi": "",
+   "venue": "arXiv cs.LG",
+   "source": "arxiv",
+   "published": "2026-12-30",
+   "keyword_hits": 1,
+   "score": 1.0,
+   "relevant": false,
+   "reason": "传统机器学习空间插值验证研究，无LLM成分，与GeoSQL无关。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "比较不同验证协议对北京空气质量机器学习模型性能评估的影响。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "doi:10.1038/s41597-026-08569-2",
+   "title": "Open Synthetic University Assignment Rubric and Submission Dataset for LLM Educational Feedback Research",
+   "abstract": "Using Large Language Models (LLMs) to provide educational feedback to students on their assignments has attracted significant attention in the Artificial Intelligence in Education (AIED) field. Yet, there is currently no large-scale open-source dataset of student assignments that includes detailed assignment descriptions, rubrics, and student submissions across diverse courses. As a result, empirical research on automated methodologies for generating effective educational feedback remains constrained by data availability. In this paper, we introduce a large-scale synthetic computer science university assignment dataset for LLM-based educational feedback research, called SCALEFeedback (Synthetic Computer science Assignments for LLM Educational Feedback Research). The dataset is generated via the Sophisticated Assignment Mimicry (SAM) framework, specifically designed to synthesize educational artifacts through one-to-one LLM-based imitation of authentic assignment descriptions, rubrics, and student submissions, aiming to minimize student privacy and intellectual property risks associated with releasing raw educational artifacts. Our open-source dataset contains 10,000 synthetic student submissions spanning 155 assignments across 59 university-level computer science courses. Technical validation demonstrates that the synthetic dataset closely approximates the linguistic characteristics and macro-score distributions of the source data while effectively preventing the leakage of direct personal identifiers under automated verification. The release of this dataset is a valuable contribution to researchers who aim to develop LLM-based methods for offering high-quality, automated computing education assignment feedback in a scalable way.",
+   "authors": [
+    "Keyang Qian",
+    "Kaixun Yang",
+    "Dai Wei",
+    "Jin Flora",
+    "Yixin CHENG",
+    "Guan Rui",
+    "Sadia Nawaz",
+    "Swiecki Zachari",
+    "Guanliang Chen",
+    "Lixiang Yan",
+    "Gaševic Dragan"
+   ],
+   "url": "https://doi.org/10.1038/s41597-026-08569-2",
+   "pdf_url": "https://www.nature.com/articles/s41597-026-08569-2_reference.pdf",
+   "doi": "10.1038/s41597-026-08569-2",
+   "venue": "Scientific Data",
+   "source": "openalex",
+   "published": "2026-12-30",
+   "keyword_hits": 8,
+   "score": 0.0,
+   "relevant": false,
+   "reason": "教育反馈数据集，与GIS、空间SQL、地学代码生成均无关。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "构建合成大学编程作业与评分标准数据集，用于LLM教育反馈研究。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.47982",
+   "title": "Return on Technology: A TOGAF-Aligned Reference Architecture for AI-Enabled Digital Twins and Green Energy-as-a-Service",
+   "abstract": "Digitalisation of energy systems has become a matter of statutory obligation as much as of commercial strategy. European Union law sets binding 2030 targets for renewable penetration and energy efficiency, requires interoperable access to machine-generated data, assigns a smart-readiness rating to buildings, and classifies artificial-intelligence components of electricity, gas and heating infrastructure as high-risk. The investment case for the enabling layer of digital twins, data platforms and machine-learning pipelines nevertheless remains weakly articulated, because conventional return-on-investment appraisal is applied to individual projects and therefore omits data reuse, optionality, avoided compliance cost and learning effects that materialise only across a portfolio and over time. This paper consolidates a decade of applied architecture work into a single evaluable framework. It defines Return on Technology as a portfolio-level discounted measure decomposing benefit into operational, energy, carbon, compliance, availability and optionality components; presents a TOGAF-aligned reference architecture traced element by element to obligations drawn from European Commission instruments; specifies a cloud-native data and analytics realisation terminating in a Return on Technology engine; and reports evidence from European industrial and urban deployments, from the instantiation of the architecture in two commercial product lines, and from an illustrative quantification in which a 35\\% increase in benefit raises the ratio by 0.48 whereas a 24-month delay in value realisation reduces it by 0.41 and eliminates payback within a ten-year horizon. Architectural decisions therefore dominate long-run returns, and compliance by design constitutes the earliest reliable source of quantifiable benefit.",
+   "authors": [
+    "John O.",
+    "Abe"
+   ],
+   "url": "https://arxiv.org/abs/2612.47982",
+   "pdf_url": "https://arxiv.org/pdf/2612.47982v1",
+   "doi": "",
+   "venue": "arXiv cs.DC",
+   "source": "arxiv",
+   "published": "2026-12-30",
+   "keyword_hits": 1,
+   "score": 0.0,
+   "relevant": false,
+   "reason": "企业架构与能源数字化论文，与LLM4GIS及空间SQL完全无关。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "提出面向AI数字孪生与绿色能源服务的TOGAF对齐参考架构与投资评估框架。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "doi:10.1038/s41597-026-08883-9",
+   "title": "DICOM-harmonized anatomy and pathology annotations for the National Lung Screening Trial cohort",
+   "abstract": "Large-scale public medical imaging datasets contribute critically to translational research. When accompanied by rich clinical and multi-omics data, they can stimulate exploratory research and enable secondary analyses. Expert annotations of such imaging collections can support the development of new image analysis tools. Continuous enrichment of images with image-derived data makes them more usable for researchers without expertise in image analysis or access to large-scale computational resources. The National Lung Screening Trial (NLST) released a rich longitudinal dataset that includes Computed Tomography (CT) images for over 26,000 patients. We introduce three Digital Imaging and Communications in Medicine (DICOM) formatted datasets, complementing NLST CT images, shared as analysis results in the National Cancer Institute Imaging Data Commons (IDC). Two of those (IDC NLSTSeg and IDC NLST-Sybil) contain DICOM-harmonized annotations and extracted measurements (for 601 and 581 NLST patients, respectively) shared earlier using research formats (NLSTseg and Sybil). The third one (TotalSegmentator-CT-Segmentations) contains volumetric segmentations generated using TotalSegmentator and radiomics features for each segment for 26,194 NLST patients.",
+   "authors": [
+    "Deepa Krishnaswamy",
+    "Vamsi Krishna Thiriveedhi",
+    "Suraj Pai",
+    "David A. Clunie",
+    "Igor Octaviano",
+    "Christopher P. Bridge",
+    "Steve D. Pieper",
+    "Ron Kikinis",
+    "Andrey Fedorov"
+   ],
+   "url": "https://doi.org/10.1038/s41597-026-08883-9",
+   "pdf_url": "https://www.nature.com/articles/s41597-026-08883-9_reference.pdf",
+   "doi": "10.1038/s41597-026-08883-9",
+   "venue": "Scientific Data",
+   "source": "openalex",
+   "published": "2026-12-30",
+   "keyword_hits": 0,
+   "score": 0.0,
+   "relevant": false,
+   "reason": "医学影像数据集论文，与地理信息、LLM及SQL生成均无关。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "发布NLST肺癌筛查队列的DICOM格式解剖与病理标注数据集。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "doi:10.47772/ijriss.2026.101200876",
+   "title": "Artificial Intelligence in Intangible Cultural Heritage: A Systematic Literature Review",
+   "abstract": "With the development of artificial intelligence (AI), computer vision, deep learning, knowledge graphs, and generative AI have increasingly been applied to the digital preservation, knowledge dissemination, cultural presentation, and innovative design of intangible cultural heritage (ICH). Although research in this field has continued to grow, existing studies remain fragmented in terms of application areas, research themes, and methodologies, with limited systematic synthesis and analysis. This study adopts a systematic literature review (SLR) approach, using the Web of Science Core Collection as the primary database to identify and analyse English-language empirical studies on AI and ICH published between 2017 and 2026. The initial search retrieved 238 publications. Following screening based on publication year, subject category, thematic relevance, language, and full-text eligibility, 41 empirical studies were included in the final analysis. The findings identify five major research themes: digital identification and documentation of ICH, cultural knowledge organisation and intelligent retrieval, digital presentation and interactive learning, generative AI-assisted innovative design, and evaluation of AI application effectiveness. In terms of research methodologies, quantitative, qualitative, and mixed-methods approaches coexist in this field. Quantitative studies primarily focus on algorithm performance, generation outcomes, and technological application evaluation. Qualitative studies emphasise cultural meaning, design practices, and participants' experiences, while mixed-methods studies examine the relationships between technological application outcomes and cultural practices. The findings further suggest that future research should strengthen the integration of technological and cultural evaluation, comparisons across different ICH categories, the participation of heritage practitioners and inheritors, and the assessment of long-term application outcomes. This study systematically synthesises the major research themes and methodological characteristics of AI applications in ICH, providing a reference for future research.",
+   "authors": [
+    "Xing Jia",
+    "Muhammad Zaffwan Bin Idris"
+   ],
+   "url": "https://doi.org/10.47772/ijriss.2026.101200876",
+   "pdf_url": "https://rsisinternational.org/journals/ijriss/uploads/vol10-iss12-pg13109-13122-202612_pdf.pdf",
+   "doi": "10.47772/ijriss.2026.101200876",
+   "venue": "International Journal of Research and Innovation in Social Science",
+   "source": "openalex",
+   "published": "2026-12-29",
+   "keyword_hits": 0,
+   "score": 0.0,
+   "relevant": false,
+   "reason": "与GIS、GeoSQL、地学代码生成及LLM4GIS均无关，属于文化遗产领域的AI综述，无可借鉴内容。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "系统综述AI在非物质文化遗产保护、传播与创新设计中的应用研究。",
+   "deep_read": null,
+   "fulltext_used": false
+  }
+ ],
+ "generated_at": "2026-12-31T16:10:17+08:00"
+}
