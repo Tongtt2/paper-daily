@@ -1,0 +1,523 @@
+{
+ "date": "2027-01-01",
+ "papers": [
+  {
+   "id": "doi:10.1016/j.array.2026.101734",
+   "title": "A knowledge-grounded and rule-constrained large language model for compliance-oriented decision support in whole-region comprehensive land consolidation",
+   "abstract": "Whole-Region Comprehensive Land Consolidation (WCLC) has emerged as a central spatial instrument for territorial pattern optimization, farmland preservation, and sustainable rural revitalization. However, building reliable decision-support systems for WCLC remains challenging due to the heterogeneity of multi-source geospatial, socio-economic, and regulatory data, as well as the susceptibility of general large language models (LLMs) to factual hallucinations and policy drift. To address these limitations, this study proposes a knowledge-grounded and rule-constrained multi-agent decision-support framework tailored for compliance-oriented spatial governance. The framework first establishes a county-level spatiotemporal data standardization pipeline and a hard-constrained knowledge distillation paradigm with immutable anchor locking, which are integrated with LoRA-based parameter-efficient fine-tuning to align foundation models with statutory land-governance logic. Building on this adapted backbone, a decoupled multi-agent reasoning architecture coordinates an Assessor Agent, an Agricultural Auditor (Sinong Agent), a Dual-Track Retrieval-Augmented Generation (RAG) and Web-Search Agent, a General Logic Monitor, and a priority-governed Synthesizer Agent under a dynamic \"Triple-Check\" supervision mechanism. To rigorously validate the framework, we conducted a comprehensive suite of empirical evaluations across county and township consolidation archives in Guangdong Province, encompassing baseline comparisons against foundational, RAG, and dense fine-tuned models, component-level ablation studies, statutory compliance and evidence-attribution audits, double-blind multidisciplinary expert evaluations, cross-regional generalization tests across pilot and non-pilot jurisdictions, and fine-grained sub-task analyses. Results confirm that the proposed architecture substantially improves policy compliance, factual traceability, reasoning interpretability, and cross-regional stability compared with monolithic alternatives, offering an auditable and scalable decision-support paradigm for modern territorial spatial governance.",
+   "authors": [
+    "Xiaoqiang Zhang",
+    "Fu-Ming Xie",
+    "Yueming Hu",
+    "Hao Yang",
+    "Lu Wang",
+    "Yuejiao Ji",
+    "Qicai Xie"
+   ],
+   "url": "https://doi.org/10.1016/j.array.2026.101734",
+   "pdf_url": "https://www.sciencedirect.com/science/article/pii/S259000562601057X/pdf",
+   "doi": "10.1016/j.array.2026.101734",
+   "venue": "Array",
+   "source": "openalex",
+   "published": "2026-12-30",
+   "keyword_hits": 11,
+   "score": 6.0,
+   "relevant": false,
+   "reason": "LLM+空间治理多智能体与规则约束，属LLM4GIS应用；其规则约束/检索增强思路可迁移到空间SQL合规校验。",
+   "tags": [
+    "LLM4GIS",
+    "AutoResearch/科研智能体"
+   ],
+   "tldr": "面向全域土地整治合规决策的知识约束多智能体LLM框架。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.50152",
+   "title": "Agentic Data Quality Control for Geospatial In-Situ Time Series",
+   "abstract": "Global in-situ sensor networks provide essential observations for environmental modeling and forecasting, yet station records suffer from diverse quality defects requiring careful preprocessing. Here we introduce an unsupervised two-stage detect-and-classify pipeline for automated quality control in geospatial in-situ time series. First, modular and interpretable programmatic detectors flag candidate anomalies. Second, an ensemble of vision-language model agents inspects diagnostic plots and classifies candidates into sensor corruptions, physical extremes, or benign fluctuations in a zero-shot manner. To corroborate their decisions, the agents access station metadata and autonomously query atmospheric reanalysis, hazard-warning, event-catalog, and web-search tools. We evaluate the quality control pipeline across three expert-labeled datasets spanning oceanography and hydrology: (1) global, real-time tide gauges at 1-minute resolution, (2) regional river gauge records at 15-minute resolution, and (3) global, multi-decadal hourly archives of sea level. Evaluated end-to-end against archival and blind expert verdicts, the pipeline achieves 0.71-0.93 F1 and reduces false-positive rates by 87.1%-97.3% at minor true-positive trade-offs. Agents retain 88.0%-98.5% of expert-annotated artifacts. Finally, as a byproduct of outlier classification, the pipeline compiles a database of time-series intervals linked to genuine physical extremes recorded in the respective datasets.",
+   "authors": [
+    "Patrick Ebel",
+    "Oleg Zlydenko",
+    "Amitay Sicherman",
+    "Justin Ginnetti",
+    "Frederik Kratzert",
+    "Grey Nearing",
+    "Gila Loike",
+    "Deborah Cohen",
+    "Shmulik Fronman",
+    "Reuven Sayag",
+    "Avinatan Hassidim",
+    "Yossi Matias",
+    "Martin Gauch"
+   ],
+   "url": "https://arxiv.org/abs/2612.50152",
+   "pdf_url": "https://arxiv.org/pdf/2612.50152v1",
+   "doi": "",
+   "venue": "arXiv cs.CV",
+   "source": "arxiv",
+   "published": "2026-12-31",
+   "keyword_hits": 8,
+   "score": 6.0,
+   "relevant": false,
+   "reason": "LLM智能体做地学数据质控，属LLM4GIS；其工具调用与多智能体协作模式对空间分析智能体有参考。",
+   "tags": [
+    "LLM4GIS",
+    "AutoResearch/科研智能体"
+   ],
+   "tldr": "用VLM智能体检查诊断图并调用工具，自动质控地理原位时间序列。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.49766",
+   "title": "Where on Earth Was That? Aligning Maps through Time",
+   "abstract": "From Ptolemy's world map to Google Maps, maps have served for centuries as one of the most fundamental representations for depicting geographic reality. Yet for maps spanning diverse geographic regions and eras, answering a seemingly simple question-\"where on Earth was that?\"-remains challenging, as their alignment with modern geographic coordinates still relies heavily on manually identified correspondences. To address this challenge, we introduce a new dataset, Atlas through Time, that assembles maps depicting places around the world across several centuries into an atlas grounded to modern geographic coordinates through crowdsourced point correspondences. Building on our dataset, we propose MapAligner, a fully automated coarse-to-fine pipeline that uses a multimodal large language model for coarse geographic localization and a fine-tuned 2D foundation model for estimating fine-grained correspondences. We demonstrate that our approach outperforms existing methods and generalizes to unseen cartographic styles, even supporting direct alignment between maps drawn in different eras, despite being trained only to match historical maps with modern maps rendered in a single style. Moreover, we show that our method can bootstrap its own training using predicted correspondences from additional maps that lack ground-truth point matches, yielding further improvements in alignment accuracy.",
+   "authors": [
+    "Hua Zhou",
+    "Junho Kim",
+    "Junhyeong Cho",
+    "Hadar Averbuch-Elor"
+   ],
+   "url": "https://arxiv.org/abs/2612.49766",
+   "pdf_url": "https://arxiv.org/pdf/2612.49766v1",
+   "doi": "",
+   "venue": "arXiv cs.CV",
+   "source": "arxiv",
+   "published": "2026-12-31",
+   "keyword_hits": 19,
+   "score": 5.0,
+   "relevant": false,
+   "reason": "属多模态地图理解方向，数据集构建与VLM定位思路可参考，但与GeoSQL/地学代码生成关联弱。",
+   "tags": [
+    "多模态/地图",
+    "Benchmark/评测"
+   ],
+   "tldr": "构建跨时代历史地图数据集，用多模态大模型自动对齐到现代地理坐标。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.49971",
+   "title": "Discovering Sequential Color Encodings for Machine Map Reading through Vision-Language Model Feedback",
+   "abstract": "Cartographic color design has traditionally been guided by human visual perception, but as machines increasingly become map readers, whether they can guide color design for themselves remains unclear. Moving beyond evaluating predefined encodings, we develop a closed-loop framework using vision-language model (VLM) reading feedback to optimize sequential choropleth palettes. We employ Bayesian optimization guided by four VLMs to refine four-class lightness configurations across three hues with fixed chroma. Final Top-25 palettes outperform initial Top-25 palettes by 7.74-8.01 percentage points (pp), with median lightness spans covering 95.9-97.5% of feasible ranges and contrast allocation varying across hues and models. On 100 independent maps, learned palettes achieve accuracy differences of +1.01, -1.14, and -3.74 pp relative to ColorBrewer Purples, YlGn, and GnBu, respectively, despite distinct lightness configurations and task-specific performance profiles. These findings demonstrate the potential of machine-reading feedback to discover alternative cartographic color encodings beyond human-oriented designs.",
+   "authors": [
+    "Chengyun Zhou",
+    "Yonghe Sun",
+    "Hua Liao",
+    "Wenjia Xu",
+    "Kaichun Zhou",
+    "Mengjie Zhou",
+    "Weihua Dong",
+    "Zhiwei Wei"
+   ],
+   "url": "https://arxiv.org/abs/2612.49971",
+   "pdf_url": "https://arxiv.org/pdf/2612.49971v1",
+   "doi": "",
+   "venue": "arXiv cs.CV",
+   "source": "arxiv",
+   "published": "2026-12-31",
+   "keyword_hits": 6,
+   "score": 5.0,
+   "relevant": false,
+   "reason": "多模态地图理解与制图优化，属次要方向；与GeoSQL无直接关联，仅体现VLM地图感知能力。",
+   "tags": [
+    "多模态/地图"
+   ],
+   "tldr": "用VLM读图反馈闭环优化分级设色地图配色方案。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "doi:10.7906/indecs.25.1.9",
+   "title": "Why Modern GIS Professionals Must Become Full-Stack Developers",
+   "abstract": "The rapid evolution of geospatial technologies has transformed the professional profile of GIS specialists from map designers to full-stack developers capable of integrating spatial, analytical, and programming competencies. This study examines how programming extends the analytical and operational scope of GIS beyond the limits of traditional graphical interfaces such as ArcGIS and QGIS. Through a conceptual framework supported by four schematic figures and a comparative table, the research identifies key dimensions automation, scalability, reproducibility, and interoperability that distinguish code-driven workflows from GUI-based operations. Practical demonstrations using Google Earth Engine and QGIS/PyQGIS further illustrate how scripting enables tasks unattainable through manual tools, including real-time data ingestion, artificial intelligence-assisted classification, and dynamic web-map generation. The results confirm that programming functions as the connective layer linking data acquisition, modeling, and visualization across cloud and desktop environments. Consequently, GIS education and practice must adopt a full-stack paradigm, preparing professionals to bridge spatial reasoning with software engineering, and positioning GIS as a dynamic, data-driven discipline within the broader ecosystem of digital science.",
+   "authors": [
+    "Medjon Hysenaj",
+    "Siditë Duraj"
+   ],
+   "url": "https://hrcak.srce.hr/356935",
+   "pdf_url": "https://hrcak.srce.hr/file/515340",
+   "doi": "10.7906/indecs.25.1.9",
+   "venue": "University of Zagreb University Computing Centre (SRCE)",
+   "source": "openalex",
+   "published": "2027-01-01",
+   "keyword_hits": 14,
+   "score": 4.0,
+   "relevant": false,
+   "reason": "强调GIS代码化与自动化，呼应地学代码生成动机，但无LLM方法或评测，借鉴有限。",
+   "tags": [
+    "LLM4GIS"
+   ],
+   "tldr": "论述GIS从业者需转向全栈编程，展示GEE与PyQGIS脚本化工作流。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "doi:10.1021/acs.est.6c10278",
+   "title": "Emission-GPT: A Domain-Specific Agent for Emission Knowledge Retrieval, Emission Factor Recommendation, and Inventory Analysis",
+   "abstract": "Understanding and analyzing air pollutants and greenhouse gas emissions are essential for improving air quality and addressing climate change. However, current workflows for locating and interpreting emission-related knowledge remain fragmented and labor-intensive, introducing subjectivity and uncertainty into the emission inventory (EI) development. Here, we present Emission-GPT (Generative Pipeline and Tooling), a fine-tuning-free domain-specific agent designed to improve the efficiency of emission-specific knowledge integration, the objectivity of emission factor (EF) evaluation, and the accuracy of inventory analysis and reporting. By integrating retrieval-augmented generation, function calling, chain-of-thought reasoning, and a curated knowledge base of over 11 000 documents, Emission-GPT grounds responses in traceable evidence and reproducible analysis. Against six mainstream large language models, Emission-GPT improved factual grounding, increasing faithfulness from 0.562 to 0.822 and decreasing hallucination by 0.081 on average. Expert assessment yielded a 72% pairwise win rate with the largest improvements in accuracy and citation quality. In expert workflow studies, the EF recommendation reduced data collection time by 49% and confirmation time by 60%. Using national and provincial EIs as case studies, Emission-GPT enables standard EI analysis and reporting while minimizing uncertainty through a database retrieval. Overall, Emission-GPT provides a scalable approach to improving the objectivity, accuracy, and reproducibility of the EI practice.",
+   "authors": [
+    "Jiashu Ye",
+    "Tong Wu",
+    "Weiwen Chen",
+    "Hao Zhang",
+    "Jingjie Li",
+    "Shujuan Weng",
+    "Manni Zhu",
+    "Zeteng Lin",
+    "Xingxing Li",
+    "Xin Yuan",
+    "Xinlong Hong",
+    "Junyu Zheng",
+    "Zhijiong Huang",
+    "Jing Ping Tang"
+   ],
+   "url": "https://doi.org/10.1021/acs.est.6c10278",
+   "pdf_url": "https://arxiv.org/pdf/2510.02359",
+   "doi": "10.1021/acs.est.6c10278",
+   "venue": "Environmental Science & Technology",
+   "source": "openalex",
+   "published": "2026-12-31",
+   "keyword_hits": 4,
+   "score": 4.0,
+   "relevant": false,
+   "reason": "领域智能体+RAG+函数调用框架可借鉴到GIS智能体设计，但无空间SQL或地学代码生成内容，仅沾边。",
+   "tags": [
+    "LLM4GIS",
+    "其他"
+   ],
+   "tldr": "构建排放领域智能体，融合RAG、函数调用与思维链做排放因子推荐与清单分析。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "doi:10.53941/tgina.2027.100008",
+   "title": "A Comprehensive Survey on Graphs, LLMs and Agents: From Graph Learning to Graph Engineering",
+   "abstract": "Large language models (LLMs) have demonstrated strong capabilities in language understanding and reasoning, but they still process information primarily as token sequences, which can obscure structural dependencies. Graphs provide a natural representation for structural information by encoding objects as nodes and their relations as edges. This has motivated a growing body of work integrating graphs with LLMs and, more recently, with LLM-based agents. Existing surveys usually examine the integration of graphs and LLMs separately from the use of graphs in LLM-based agent systems, making it difficult to compare the roles assigned to graphs and identify challenges shared across the two settings. We review these research directions within a common taxonomy comprising three functional roles of graphs, namely graph as data, graph as knowledge, and graph as infrastructure. We also define graph engineering as an umbrella concept encompassing the diverse roles of graphs in LLM-based agent systems. We organise the review into three categories covering the use of LLMs for graph learning, the incorporation of graph structure into LLM-based language understanding and reasoning, and the integration of graphs into LLM-based agent systems. We synthesise representative methods, compare their integration mechanisms, and connect design choices that are often studied in isolation. We also identify shared challenges and emerging opportunities for graph integration into LLMs and LLM-based agents.",
+   "authors": [
+    "Suxue Ma",
+    "Charų C. Aggarwal",
+    "João Manuel Portela da Gama",
+    "Nitesh V. Chawla",
+    "Jia Wu",
+    "Philip S. Yu"
+   ],
+   "url": "https://doi.org/10.53941/tgina.2027.100008",
+   "pdf_url": "https://media.sciltp.com/articles/2612005980/2612005980.pdf",
+   "doi": "10.53941/tgina.2027.100008",
+   "venue": "Transactions on Graph Intelligence and Network Applications",
+   "source": "openalex",
+   "published": "2027-01-01",
+   "keyword_hits": 21,
+   "score": 3.0,
+   "relevant": false,
+   "reason": "与GIS无关，但图作为知识/基础设施的agent框架思路对GeoSQL的schema图建模有微弱借鉴。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "综述图学习、LLM与智能体融合，按图作数据/知识/基础设施分类。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.50114",
+   "title": "When Perspective Becomes Control: Verifying Role-Conditioned Image Generation",
+   "abstract": "Role prompts are increasingly used in image generation as a soft form of control, allowing users to render scenes from perspectives such as a newcomer, visitor, local resident, or urban planner. Unlike explicit controls such as masks, poses, layouts, or object instructions, role prompts do not define a fixed visual target, making their effects difficult to verify. We frame role-conditioned image generation as a verification problem for open-ended semantic controllability and pluralistic visual exploration. Using preliminary urban-scene examples across multiple roles and models, we show that role prompts may materialise through foreground embodiment, local salience, spatial emphasis, demographic cues, occupational proxies, or broader scene reconstruction, while caption-level descriptions often collapse these differences into generic summaries. We propose an evaluation lens based on emergence, consistency, recoverability, and semantic appropriateness, arguing that such generation requires both computational analysis and interpretive engagement with humanities and social sciences.",
+   "authors": [
+    "Hyunsuk Chung",
+    "Soyeon Caren Han",
+    "Kyungreem Han",
+    "Sang-Wook Yi"
+   ],
+   "url": "https://arxiv.org/abs/2612.50114",
+   "pdf_url": "https://arxiv.org/pdf/2612.50114v1",
+   "doi": "",
+   "venue": "arXiv cs.CV",
+   "source": "arxiv",
+   "published": "2026-12-31",
+   "keyword_hits": 2,
+   "score": 2.0,
+   "relevant": false,
+   "reason": "涉及城市角色提示与生成验证，但非地学代码或地图理解，借鉴价值很低。",
+   "tags": [
+    "多模态/地图"
+   ],
+   "tldr": "研究角色提示词对图像生成的可控性验证，含城市场景示例。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "doi:10.26599/ocean.2026.9470032",
+   "title": "Artificial intelligence in offshore wind geotechnical engineering: A lifecycle-oriented review",
+   "abstract": "As offshore wind development moves toward deeper waters and larger turbine capacities, geotechnical challenges are becoming increasingly complex due to greater seabed variability, larger foundation dimensions, and stricter lifecycle reliability and cost-control requirements. Accordingly, artificial intelligence (AI) has increasingly been explored as a complementary computational and analytical tool in offshore wind geotechnical engineering owing to its capabilities in data fusion, surrogate modeling, and monitoring-informed inference. Particular attention is given to spatially variable ground characterization, surrogate-based response and reliability assessment, and the monitoring-informed evaluation of installation and service states. This article presents a lifecycle-oriented review of AI applications, informed by systematically screened research articles published between 2001 and 2025 and selected project- and industry-level practices. The main AI application pathways are synthesized across site investigation, foundation design, installation, and operation and maintenance (O&M); these are related to stage-specific geotechnical problems rather than algorithm categories alone. The synthesis shows a differentiated engineering maturity pattern across the lifecycle. Foundation design accounts for the largest share of the reviewed studies, whereas project-level digital ground modeling in site investigation and surrogate-based design analysis demonstrate the clearest pathways toward engineering adoption. In contrast, closed-loop installation control and below-mudline state inference in O&M remain largely at the research or validation stage. Across these applications, several cross-cutting limitations remain, including sparse offshore data, insufficient physical constraints, limited cross-site generalizability, incomplete standardization, and limited engineering acceptance. Future progress will depend on implementing measures, including physics-integrated models, high-quality data ecosystems supported by standardized benchmark datasets, certification-oriented validation, and reviewable agent-assisted workflows to support more reliable and cost-effective offshore wind development.",
+   "authors": [
+    "Jie Shi",
+    "Yimin Lu",
+    "Hongjiang Li",
+    "Songyu Liu",
+    "Mu Linlong",
+    "Hualei Feng",
+    "Chuqian Qin",
+    "Yunuo Liu",
+    "Zhifeng Qin",
+    "Zhongkun Ouyang"
+   ],
+   "url": "https://doi.org/10.26599/ocean.2026.9470032",
+   "pdf_url": "https://www.sciopen.com/local/article_pdf/10.26599/OCEAN.2026.9470032.pdf",
+   "doi": "10.26599/ocean.2026.9470032",
+   "venue": "Ocean",
+   "source": "openalex",
+   "published": "2026-12-30",
+   "keyword_hits": 2,
+   "score": 2.0,
+   "relevant": false,
+   "reason": "工程领域AI综述，仅末尾提及agent辅助工作流，与LLM4GIS核心方向无关。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "综述AI在海上风电岩土工程全生命周期的应用与局限。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.50404",
+   "title": "SFI-YOLO: Shallow Feature Injection for Detecting Closely Spaced Objects in Remote Sensing Imagery",
+   "abstract": "Detecting closely spaced objects in remote sensing images requires resolving the narrow gaps between adjacent instances. Adding a detection head at stride 4 typically changes both the spatial detail available to the detector and the density of its prediction grid, obscuring the contribution of each. We propose SFI-YOLO, a detector based on YOLOv10n that allows the original heads to use shallow features independently of the additional head. Shallow feature injection (SFI) fuses backbone and neck features at stride 4 and returns the result to the neck at stride 8 through a residual connection. A high-resolution detection layer (HRDL) predicts directly from the same fused map before downsampling. On VisDrone test-dev, SFI alone improves mean average precision (mAP50:95) by 1.05 percentage points, and HRDL adds 0.66 points. Relative to YOLOv10n, SFI-YOLO gains 4.42 points on RS-STOD validation and 1.71 points on VisDrone test-dev, with larger gains for neighboring objects than for isolated ones on both datasets.",
+   "authors": [
+    "Muyang Li"
+   ],
+   "url": "https://arxiv.org/abs/2612.50404",
+   "pdf_url": "https://arxiv.org/pdf/2612.50404v1",
+   "doi": "",
+   "venue": "arXiv cs.CV",
+   "source": "arxiv",
+   "published": "2026-12-31",
+   "keyword_hits": 5,
+   "score": 1.0,
+   "relevant": false,
+   "reason": "纯遥感目标检测，不涉及LLM，与研究方向无关。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "改进YOLO浅层特征注入以检测遥感影像中密集相邻目标。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.50277",
+   "title": "Delineating Metropolitan Areas from Nighttime Light Imagery via Temporally Persistent Activity Segmentation",
+   "abstract": "Delineating metropolitan areas is a central task in urban economics because labor markets often extend beyond administrative boundaries. Where commuting data are scarce, monthly nighttime light imagery helps trace economic activity. The challenge is to distinguish persistent spatial patterns from fluctuations in brightness. We introduce Temporally Persistent Activity Segmentation (TPAS), a self-supervised method that couples cross-month prediction with spatial consensus. By predicting brightness in unseen months, TPAS learns recurring patterns of activity. Aligning features across complementary sets of months helps preserve urban edges. We compare TPAS with alternative methods across multiple years in mainland China, using classical urban economic theories to evaluate the resulting metropolitan boundaries and centers. Tests on geographically held-out imagery evaluate the learned features, while ablations isolate the contribution of each mechanism. We show how the resulting maps can help local governments coordinate transit across cities, allocate healthcare resources, and choose locations for emergency supply centers.",
+   "authors": [
+    "Longhua Zou",
+    "Yunxi Qiu"
+   ],
+   "url": "https://arxiv.org/abs/2612.50277",
+   "pdf_url": "https://arxiv.org/pdf/2612.50277v1",
+   "doi": "",
+   "venue": "arXiv cs.CV",
+   "source": "arxiv",
+   "published": "2026-12-31",
+   "keyword_hits": 5,
+   "score": 1.0,
+   "relevant": false,
+   "reason": "纯遥感/城市分析方法，无LLM成分，与GeoSQL及地学代码生成无关。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "用夜间灯光影像自监督分割刻画都市区边界。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.50793",
+   "title": "FRAC: Global-Local Evidence Fusion With Relation-Aware Signed Residual Correction for Low-Altitude Referring Remote Sensing Image Segmentation",
+   "abstract": "Referring remote sensing image segmentation in low-altitude drone imagery requires both scene-level disambiguation and fine boundary delineation under small targets, oblique viewpoints, and cluttered backgrounds. Whole-image inference preserves global context but blurs small-target contours; crop-based inference sharpens local structure yet risks contextual drift. However, even spatially adaptive global-local fusion remains a pointwise convex combination and cannot correct shared errors, where all predictions fall on the wrong side of the decision threshold. We propose Fusion with Relation-Aware Correction (FRAC), a two-stage framework that decouples global-local evidence integration from residual error correction, adding only 1.37M parameters to a frozen foundation model. First, to reconcile the context-resolution trade-off, an adaptive evidence fusion stage reuses cropped visual features within a prediction-guided region of interest to generate three semantically conditioned mask hypotheses, which are fused with the whole-image prediction via pixel-wise weighting and multi-level acceptance gating to build a reliable fusion anchor. Second, to repair shared errors beyond the convex hull, a relation-aware signed residual correction stage encodes anchor-relative deviations together with directional and absolute inter-candidate conflicts, predicting gated signed logit-space updates for bidirectional foreground recovery and false-positive suppression. On DRSeg and RIS-LAD, FRAC achieves state-of-the-art results, reaching 79.82% generalized and 76.88% cumulative intersection-over-union (IoU) on DRSeg, and 55.04% mean and 58.41% overall IoU on RIS-LAD. Compared with matched global baselines, FRAC improves instance-level IoU by 2.10% and 2.49%, and raises precision at an IoU threshold of 0.9 by 7.26% and 10.72%, respectively. Code is available at https://github.com/phy709/FRAC.",
+   "authors": [
+    "Huaiyuan Peng",
+    "Bimei Wang",
+    "Jingwen Zhao",
+    "Wenjun Ma"
+   ],
+   "url": "https://arxiv.org/abs/2612.50793",
+   "pdf_url": "https://arxiv.org/pdf/2612.50793v1",
+   "doi": "",
+   "venue": "arXiv cs.CV",
+   "source": "arxiv",
+   "published": "2026-12-31",
+   "keyword_hits": 3,
+   "score": 1.0,
+   "relevant": false,
+   "reason": "纯遥感影像分割，不涉及LLM，与GeoSQL/代码生成无关。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "提出全局-局部证据融合与关系感知残差校正的遥感指代分割框架。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "doi:10.4274/jems.2026.76258",
+   "title": "Data-Driven Spatial Analysis and Temporal Prediction of Piracy and Armed Robbery Against Ships",
+   "abstract": "Piracy and armed robbery against ships remain critical threats to global supply chains, evolving in response to economic pressures and enforcement measures. This study applies a multi-method quantitative design, combining spatial density analysis, global Moran’s I, bias-corrected Cramér’s V, and autoregressive integrated moving average (ARIMA) forecasting, using International Maritime Bureau data. The analysis used International Maritime Bureau reports for 2015-2025, while the annual forecasting series covered 1993-2025. Among 1,677 geocoded incidents with usable positions, 1,319 (78.7%) occurred within 20 km of the physical shoreline, and global Moran’s I indicated positive spatial autocorrelation (I=0.1226; permutation p=0.001). In the incident-level records, Boarded incidents were the dominant incident category, and tankers were the most frequently recorded vessel category. The hold-out validation selected ARIMA(0,2,3) (root mean square error=21.18), but its forecast of 103.5 incidents for 2025 underestimated the realised total of 137 incidents by 24.5%. The 2026-2030 forecasts have wide intervals and are interpreted as an exploratory baseline. Overall, the findings show geographically concentrated reporting patterns and substantial uncertainty in medium-term forecasts.",
+   "authors": [
+    "Onur Uca",
+    "Taha Talip Türkistanlı",
+    "Nur Jale Ece",
+    "Okan Demir",
+    "Güler Alkan",
+    "Ayşenur Karakas"
+   ],
+   "url": "https://doi.org/10.4274/jems.2026.76258",
+   "pdf_url": "https://jemsjournal.org/pdf/17d041fe-057c-4c8e-a75d-948e33c0152a/articles/jems.2026.76258/2-2026-76258.pdf",
+   "doi": "10.4274/jems.2026.76258",
+   "venue": "Journal of ETA Maritime Science",
+   "source": "openalex",
+   "published": "2026-12-31",
+   "keyword_hits": 3,
+   "score": 1.0,
+   "relevant": false,
+   "reason": "传统空间统计与时间序列分析，无LLM成分，与研究方向无关。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "用空间密度、Moran's I与ARIMA分析海盗事件的空间分布与时间预测。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.51007",
+   "title": "Houston, We Have a Maybe: Reliable And Resource-Aware Uncertainty In Orbit",
+   "abstract": "Satellites increasingly run deep networks onboard, yet these models cannot tell when their own predictions are wrong. Uncertainty quantification (UQ) can flag such errors, but most methods multiply inference cost, while onboard compute, energy, and processing time are constrained by the mission. We introduce a deployment-oriented framework that evaluates UQ methods jointly on uncertainty quality and measured onboard cost, and retains those that preserve task performance within a mission budget. We apply it to cloud segmentation of thermal infrared imagery from a commercial satellite constellation, comparing eight UQ methods on a Jetson Xavier NX across PyTorch and TensorRT FP32/FP16 backends. Within this framework, we adapt the evidential transformation network (ETN) to dense prediction and find that it gives the best error detection of all methods (AUROC 0.88, against 0.83 for the next best) at less than half the latency of that runner-up. Finally, we demonstrate that selected UQ methods can identify difficult samples for active fine-tuning, with gains over random selection. In our cloud segmentation use case, these include samples with low surface-cloud radiance contrast or from cold regions. Our findings show that trustworthy uncertainty is affordable on flight-class hardware, paving the way for more autonomous and reliable Earth-observation missions.",
+   "authors": [
+    "Alexis Apostolakis",
+    "Georgios Athanasiou",
+    "Simon Vellas",
+    "Vasileios Botsos",
+    "Matthias Rötzer",
+    "Niklas Wölki",
+    "Pavlos Demetriou",
+    "Ioannis Papoutsis"
+   ],
+   "url": "https://arxiv.org/abs/2612.51007",
+   "pdf_url": "https://arxiv.org/pdf/2612.51007v1",
+   "doi": "",
+   "venue": "arXiv cs.CV",
+   "source": "arxiv",
+   "published": "2026-12-31",
+   "keyword_hits": 0,
+   "score": 1.0,
+   "relevant": false,
+   "reason": "遥感云分割与UQ部署，不涉及LLM，与GeoSQL/代码生成无关。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "评估星载不确定性量化方法在云分割中的质量与计算开销。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "doi:10.1016/j.aei.2026.105626",
+   "title": "Building Energy Graphs (BEGs): How graph representation design impacts GNN-based building energy prediction",
+   "abstract": "Building design, retrofit and energy policy decisions rely on accurate estimates of building energy use. Physics-based simulation provides them, but at a high computational and time cost. Data-driven surrogates are faster, though their accuracy depends on training data and on how buildings are represented for machine learning. We introduce Building Energy Graphs (BEGs), which represent building energy models (BEMs) as graphs, and a reproducible pipeline to derive them. Using this pipeline, we compare BEG configurations as inputs to graph neural network (GNN) surrogates. From 13,260 EnergyPlus BEMs in 713 European cities, we derive ten BEG configurations that differ in spatial granularity (zones or surfaces and apertures), graph typing (homogeneous or heterogeneous), and weather encoding (none, graph-level features, a building-weather node, or an external weather node). GNNs are trained under identical conditions to predict each building’s Energy Use Intensity (EUI). The graph configuration of the same BEMs substantially affects GNN accuracy. Component-level graphs do not consistently outperform zone-level graphs but are more sensitive to architecture and hyperparameters. Supplying the same weather descriptor as graph-level features or through an external weather node linked to exposed elements reduces mean validation error by 19%–50%, and heterogeneous configurations have lower mean validation error than homogeneous ones. Training all 816 runs took 11.9% of the simulation time, the model packages occupy 0.051% of the simulation-result storage, and a trained model predicts a building’s EUI in 1.81 ms on average. These findings offer guidance on constructing BEGs for surrogate prediction in early-stage design.",
+   "authors": [
+    "Agata Dalach",
+    "Zijian Wang",
+    "Stavros Nousias",
+    "André Borrmann"
+   ],
+   "url": "https://doi.org/10.1016/j.aei.2026.105626",
+   "pdf_url": "https://www.sciencedirect.com/science/article/pii/S1474034626013182/pdf",
+   "doi": "10.1016/j.aei.2026.105626",
+   "venue": "Advanced Engineering Informatics",
+   "source": "openalex",
+   "published": "2026-12-30",
+   "keyword_hits": 0,
+   "score": 1.0,
+   "relevant": false,
+   "reason": "GNN建筑能耗预测，无LLM成分，与研究方向无关。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "设计建筑能量图表示并比较不同图配置对GNN能耗预测的影响。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "doi:10.54388/jkues.v5i4.451",
+   "title": "A Multi-Temporal NDVI Approach for Agricultural Change Detection and Future Land Use/Land Cover Projection in the Middle Gedaref Area, Sudan",
+   "abstract": "Agricultural land dynamics in semi-arid regions are important for food security, environmental management, and sustainable land-use planning, particularly in areas experiencing rapid socioeconomic change. This study assessed vegetation and agricultural land transformations in the Middle Gedaref Area, Sudan, from 2016 to 2025 and projected vegetation conditions for 2030 using multi-temporal Landsat-derived Normalized Difference Vegetation Index (NDVI). Annual Landsat 8 and 9 imagery acquired during the growing season was used to derive NDVI and classify water (-0.70–0.00), built-up land (0.00–0.10), bare land (0.10-0.22), and agricultural land (0.22–0.90). Land-cover changes were quantified, while CHIRPS rainfall data and Pearson correlation were used to examine relationships among rainfall, NDVI, and agricultural area. Future NDVI conditions for 2030 were projected using a linear regression model fitted to the 2016–2025 annual NDVI time series. Model validation was conducted through hindcasting, whereby 2021–2022 NDVI observations were used to predict 2023 and compared with the observed 2023 value. Agricultural land changed from 2,579.73 km² in 2016 to 2,586.95 km² in 2025, a net increase of 7.22 km² (0.28%), despite substantial interannual variability. Rainfall showed weak negative correlations with NDVI (r = -0.364) and agricultural area (r = -0.304), whereas NDVI and agricultural area were strongly positively correlated (r = 0.993). The observed and predicted NDVI values for 2023 were 0.1854 and 0.2225, respectively, yielding an RMSE of 0.0371. The 2030 projection suggests continued vegetation change if the historical linear trajectory persists. These findings demonstrate the value of multi-temporal NDVI, quantitative change detection, and trend-based prediction for agricultural monitoring and land-use planning in semi-arid environments.",
+   "authors": [
+    "Mohammed Ibrahim Abdallah",
+    "Abdelrahim Elhag Abdelaziz"
+   ],
+   "url": "https://doi.org/10.54388/jkues.v5i4.451",
+   "pdf_url": "https://journals.karary.edu.sd/index.php/JKUES/article/download/451/151",
+   "doi": "10.54388/jkues.v5i4.451",
+   "venue": "Journal of Karary University for Engineering and Science",
+   "source": "openalex",
+   "published": "2026-12-30",
+   "keyword_hits": 0,
+   "score": 1.0,
+   "relevant": false,
+   "reason": "纯遥感NDVI变化检测与回归预测，不涉及LLM、代码生成或空间SQL，与GeoSQL无借鉴价值。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "用多时相Landsat NDVI分析苏丹农业变化并线性外推2030年植被状况。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "url:https://www.sciencedirect.com/science/article/pii/S2210670726011534?dgcid=rss_sd_all",
+   "title": "Multi-Agent Reinforcement Learning for Collaborative Decision-Making in Smart Cities: A Comprehensive Review",
+   "abstract": "",
+   "authors": [],
+   "url": "https://www.sciencedirect.com/science/article/pii/S2210670726011534?dgcid=rss_sd_all",
+   "pdf_url": "",
+   "doi": "",
+   "venue": "SCS",
+   "source": "rss",
+   "published": "",
+   "keyword_hits": 2,
+   "score": 1.0,
+   "relevant": false,
+   "reason": "智慧城市MARL综述，无LLM、无地理代码生成或SQL内容，与研究方向基本无关。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "综述多智能体强化学习在智慧城市协同决策中的应用。",
+   "deep_read": null,
+   "fulltext_used": false
+  },
+  {
+   "id": "arxiv:2612.50024",
+   "title": "STGSD: Street Gaussians with DIFIX for High-Quality Novel View Synthesis",
+   "abstract": "Photorealistic reconstruction of dynamic urban scenes is important for autonomous driving simulation and novel-view synthesis. Although Street Gaussians provides an efficient compositional representation of static backgrounds and moving vehicles, its performance is still limited by the narrow camera trajectories and insufficient viewpoint coverage of driving datasets. Consequently, renderings from novel viewpoints often contain blurry textures, floating artifacts, and incomplete structures. To address this problem, we propose Street Gaussians with DIFIX (STGSD), a DIFIX-enhanced Street Gaussian framework for high-quality dynamic street-scene reconstruction. During training, STGSD leverages DIFIX in two complementary ways: enhancing renderings from observed views to improve overall image quality, and generating high-quality pseudo novel-view targets around the captured trajectory to improve the reconstruction fidelity of static scene regions. The former improves the clarity of captured-view supervision, while the latter provides high-quality auxiliary supervision for under-constrained viewpoints. Together, these two forms of supervision enable STGSD to produce fewer artifacts, sharper renderings, and higher-quality 3D reconstruction. The resulting Gaussian representation directly supports novel-view rendering without additional diffusion-based post-processing at inference time. Experiments on the Waymo Open Dataset and KITTI demonstrate that STGSD improves novel-view rendering quality and reduces reconstruction artifacts while retaining an efficient compositional representation for autonomous-driving scene reconstruction.",
+   "authors": [
+    "Wenhao Chen",
+    "Shenxin Wu",
+    "Feipeng Zhang",
+    "Zequan Bao",
+    "Yongxin Ge"
+   ],
+   "url": "https://arxiv.org/abs/2612.50024",
+   "pdf_url": "https://arxiv.org/pdf/2612.50024v1",
+   "doi": "",
+   "venue": "arXiv cs.CV",
+   "source": "arxiv",
+   "published": "2026-12-31",
+   "keyword_hits": 1,
+   "score": 0.0,
+   "relevant": false,
+   "reason": "纯3D重建/新视角合成，与LLM及GIS研究无关。",
+   "tags": [
+    "其他"
+   ],
+   "tldr": "用DIFIX增强Street Gaussians实现动态街景新视角合成。",
+   "deep_read": null,
+   "fulltext_used": false
+  }
+ ],
+ "generated_at": "2027-01-01T16:39:09+08:00"
+}
